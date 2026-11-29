@@ -673,6 +673,26 @@
     background:#8C2F23;color:#fff;font-size:13px;font-weight:600;line-height:1.4;
     padding:9px 16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.28);}
   #sbavviso.on{display:block;}
+  /* il riquadro del conflitto */
+  #sbconf{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;
+    background:rgba(27,30,33,.55);padding:20px;}
+  #sbconf.on{display:flex;}
+  #sbconf .box{background:#fff;border-radius:14px;padding:22px 24px;max-width:520px;width:100%;
+    box-shadow:0 18px 50px rgba(27,42,58,.35);}
+  #sbconf h3{margin:0 0 10px;font-size:17px;}
+  #sbconf p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--ink2);}
+  #sbconf p.sez{color:var(--ink);}
+  #sbconf table{width:100%;border-collapse:collapse;margin:12px 0 4px;}
+  #sbconf td{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;
+    font-family:var(--num);color:var(--ink2);line-height:1.6;vertical-align:top;width:50%;}
+  #sbconf td b{font-family:inherit;color:var(--ink);font-size:11px;letter-spacing:1.2px;
+    text-transform:uppercase;display:block;margin-bottom:4px;}
+  #sbconf .az{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;}
+  /* chi altro sta lavorando su questo cliente */
+  #presenza{display:none;align-items:center;gap:12px;margin-left:14px;font-size:11.5px;color:var(--ink2);}
+  #presenza.on{display:inline-flex;}
+  #presenza i{color:var(--brass);font-style:normal;margin-right:4px;}
+  #presenza em{font-style:normal;color:#9A958A;}
   #sbavviso button{margin-left:12px;border:1px solid rgba(255,255,255,.55);background:transparent;
     color:#fff;font:inherit;font-size:12px;font-weight:600;border-radius:7px;padding:3px 11px;cursor:pointer;}
   #sbavviso button:hover{background:rgba(255,255,255,.15);}
@@ -2335,7 +2355,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v159</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v160</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud">☁ <span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -17662,7 +17682,9 @@ async function sbScrivi(righe){
   const r=await fetch(SB_URL+'/rest/v1/'+SB_TAB,{method:'POST',
     headers:await sbTeste({'Prefer':'resolution=merge-duplicates,return=minimal'}),
     body:JSON.stringify(righe.map(x=>({chiave:x.k, valore:x.v, aggiornato:quando})))});
-  if(r.ok){ righe.forEach(x=>{ sbViste[x.k]=quando; }); sbVisteSalva(); }
+  /* solo le chiavi di lavoro hanno una versione da ricordare: le copie
+     dello storico e la presenza non entrano nel registro */
+  if(r.ok){ righe.forEach(x=>{ if(x.k.indexOf('planetone')===0) sbViste[x.k]=quando; }); sbVisteSalva(); }
   return r.ok;
 }
 async function sbCancella(k){
@@ -17715,20 +17737,364 @@ async function sbSvuota(){
   if(!sbCoda.size) return true;
   if(!SB.token){ sbSegna(); return false; }
   sbInvio=true;
-  const righe=[...sbCoda.entries()].map(([k,v])=>({k,v}));
-  let ok=false;
-  try{ ok=await sbScrivi(righe); }catch(e){ ok=false; }
-  if(ok){
-    /* esce dalla coda solo quello che e' salito davvero: mentre la richiesta
-       era in volo puo' essere arrivata una modifica nuova sulla stessa
-       chiave, e quella deve restare in coda */
-    righe.forEach(x=>{ if(sbCoda.get(x.k)===x.v) sbCoda.delete(x.k); });
-    sbCodaSalva();
+  let tutto=true;
+  /* una riga alla volta, ognuna con la sua versione da difendere: in un
+     invio unico non si saprebbe quale delle righe ha trovato la strada
+     occupata, e si finirebbe per riscrivere sopra il lavoro di un altro */
+  for(const [k,v] of [...sbCoda.entries()]){
+    if(sbConf[k]){ tutto=false; continue; }      /* gia' in conflitto: si aspetta */
+    let e;
+    try{ e=await sbScriviUna(k,v); }catch(ex){ e={ok:false}; }
+    if(e.ok){
+      if(sbCoda.get(k)===v) sbCoda.delete(k);
+      sbCodaSalva();
+      continue;
+    }
+    tutto=false;
+    if(!e.conflitto) continue;                   /* linea caduta: si ritenta dopo */
+    if(k==='planetone-clients'){
+      const f=await sbFondiClienti(v);           /* la lista si fonde, non si ferma */
+      if(!f || !f.ok) tutto=false;
+      continue;
+    }
+    await sbConflitto(k, v, e.remoto);
   }
   sbInvio=false;
   sbSegna();
-  return ok;
+  return tutto;
 }
+
+
+/* ================= LA VERSIONE DI UNA RIGA =================
+   La colonna «aggiornato» fa da numero di versione. Perche' regga, ogni
+   scrittura andata a buon fine deve produrre un valore diverso dal
+   precedente: se due scritture di fila scrivessero lo stesso istante, una
+   versione vecchia continuerebbe a sembrare valida e la protezione
+   salterebbe. Qui l'istante e' sempre strettamente crescente dentro la
+   sessione, e non coincide mai con la versione che sta sostituendo.
+   Le righe scritte dalle versioni precedenti hanno la stessa precisione
+   (millesimi di secondo), quindi il confronto torna anche su quelle.      */
+let sbUltimoQuando=0;
+function sbQuando(visto){
+  let t=Date.now();
+  if(t<=sbUltimoQuando) t=sbUltimoQuando+1;
+  let q=new Date(t).toISOString();
+  if(visto && q===visto){ t++; q=new Date(t).toISOString(); }
+  sbUltimoQuando=t;
+  return q;
+}
+/* una riga sola, con la sua versione */
+async function sbUna(k){
+  const u=SB_URL+'/rest/v1/'+SB_TAB+'?select=chiave,valore,aggiornato&chiave=eq.'+encodeURIComponent(k);
+  const r=await fetch(u,{headers:await sbTeste()});
+  if(!r.ok) return null;
+  const j=await r.json().catch(()=>[]);
+  return j.length ? j[0] : null;
+}
+
+/* ================= SCRITTURA CONDIZIONATA =================
+   Si scrive solo se nel database c'e' ancora la versione che avevamo letto.
+   Il filtro sta nella richiesta, quindi il controllo e la scrittura sono
+   la stessa operazione e il database li esegue insieme: fra il «guarda» e
+   lo «scrivi» non puo' infilarsi nessuno.
+   Se nessuna riga corrisponde, qualcun altro ha scritto nel frattempo:
+   non si sovrascrive, si dichiara il conflitto.                           */
+async function sbScriviUna(k,v){
+  const visto=sbViste[k], quando=sbQuando(visto);
+  if(visto){
+    const u=SB_URL+'/rest/v1/'+SB_TAB+'?chiave=eq.'+encodeURIComponent(k)
+          +'&aggiornato=eq.'+encodeURIComponent(visto);
+    const r=await fetch(u,{method:'PATCH',
+      headers:await sbTeste({'Prefer':'return=representation'}),
+      body:JSON.stringify({valore:v, aggiornato:quando})});
+    if(r.status===401||r.status===403){ sbEsci(); return {ok:false}; }
+    if(!r.ok) return {ok:false};
+    const j=await r.json().catch(()=>[]);
+    if(j.length){ sbViste[k]=quando; sbVisteSalva(); return {ok:true}; }
+    return {ok:false, conflitto:true, remoto: await sbUna(k)};
+  }
+  /* riga mai vista: si inserisce, e se esiste gia' e' comunque un conflitto */
+  const r=await fetch(SB_URL+'/rest/v1/'+SB_TAB,{method:'POST',
+    headers:await sbTeste({'Prefer':'return=minimal'}),
+    body:JSON.stringify([{chiave:k, valore:v, aggiornato:quando}])});
+  if(r.status===401||r.status===403){ sbEsci(); return {ok:false}; }
+  if(r.ok){ sbViste[k]=quando; sbVisteSalva(); return {ok:true}; }
+  if(r.status===409) return {ok:false, conflitto:true, remoto: await sbUna(k)};
+  return {ok:false};
+}
+
+/* ================= LA LISTA DEI CLIENTI =================
+   E' l'unica riga che tocchiamo tutti: se andasse in conflitto come le
+   altre si bloccherebbe a ogni salvataggio. Qui si fonde invece di
+   fermarsi, con una regola sola ma importante — le eliminazioni vincono.
+   Chi ha ancora in lista un cliente che un altro ha cancellato non lo fa
+   tornare a galla: l'elenco dei cancellati e' l'unione dei due, e da li'
+   si tolgono dalla lista.                                                */
+function sbUnisciClienti(mio, loro){
+  let A={}, B={};
+  try{ A=JSON.parse(mio)||{}; }catch(e){}
+  try{ B=JSON.parse(loro)||{}; }catch(e){}
+  const morti=new Set([...(A.deleted||[]), ...(B.deleted||[])]);
+  const per=new Map();
+  /* prima i loro, poi i miei: a parita' di data vince quello che ho qui */
+  [...(B.list||[]), ...(A.list||[])].forEach(c=>{
+    if(!c || !c.id || morti.has(c.id)) return;
+    const gia=per.get(c.id);
+    if(!gia || (num(c.updated)||0) >= (num(gia.updated)||0)) per.set(c.id, c);
+  });
+  return JSON.stringify({list:[...per.values()], deleted:[...morti],
+                         ordine: A.ordine || B.ordine || 'alfa'});
+}
+async function sbFondiClienti(mio){
+  for(let giro=0; giro<4; giro++){
+    const remoto=await sbUna('planetone-clients');
+    if(!remoto){ delete sbViste['planetone-clients']; sbVisteSalva();
+                 return await sbScriviUna('planetone-clients', mio); }
+    const fuso=sbUnisciClienti(mio, remoto.valore);
+    sbViste['planetone-clients']=remoto.aggiornato; sbVisteSalva();
+    await stSetLocale('planetone-clients', sbConAttivoLocale(fuso));
+    sbCoda.set('planetone-clients', fuso); sbCodaSalva();
+    const e=await sbScriviUna('planetone-clients', fuso);
+    if(e.ok){ sbCoda.delete('planetone-clients'); sbCodaSalva(); return e; }
+    if(!e.conflitto) return e;
+    mio=fuso;     /* qualcuno ha scritto ancora mentre fondevamo: si rifonde */
+  }
+  return {ok:false};
+}
+
+/* ================= QUALI SEZIONI SONO DIVERSE =================
+   Ricavi, mesi, persone e voci non bastano a riconoscere due versioni:
+   possono coincidere e differire nei turni o nelle schede costo. Qui si
+   confrontano le sezioni una per una, con un confronto che non si lascia
+   ingannare dall'ordine delle chiavi.                                     */
+const SCHE_SEZ=[
+  ['Conto economico',  ['ce','salesSplit','ivaInc','merch','anno','cliente']],
+  ['Risorse umane',    ['ru']],
+  ['Spese generali',   ['sg','sgSplit']],
+  ['Turni e presenze', ['turni','pian','weekSales','incassi']],
+  ['Obiettivi',        ['targets','obm','leve','stag']],
+  ['Costi nascosti',   ['cn','cnx']],
+  ['Schede costo',     ['mpSchede']],
+  ['Simulazione',      ['sim']],
+  ['Storico',          ['storico']]
+];
+function sbCanon(v){
+  if(v===undefined) return 'u';
+  if(v===null || typeof v!=='object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '['+v.map(sbCanon).join(',')+']';
+  return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+sbCanon(v[k])).join(',')+'}';
+}
+function sbSezioniDiverse(mio, loro){
+  let A, B;
+  try{ A=JSON.parse(mio); B=JSON.parse(loro); }catch(e){ return null; }
+  if(!A || !B || typeof A!=='object' || typeof B!=='object') return null;
+  const fuori=[];
+  SCHE_SEZ.forEach(([nome,campi])=>{
+    if(campi.some(c=>sbCanon(A[c])!==sbCanon(B[c]))) fuori.push(nome);
+  });
+  /* qualunque altro campo non classificato, per non dire «uguali» a vuoto */
+  const noti=new Set(SCHE_SEZ.reduce((a,x)=>a.concat(x[1]),[]));
+  const altri=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(k=>!noti.has(k));
+  if(altri.some(k=>sbCanon(A[k])!==sbCanon(B[k]))) fuori.push('Altri dati');
+  return fuori;
+}
+
+/* ================= IL CONFLITTO =================
+   Quando arriva, non si sovrascrive niente. La versione locale finisce in
+   «Versioni precedenti» PRIMA di qualunque altra cosa, la modifica resta
+   in coda, e si chiede all'utente quale delle due tenere. Finche' non ha
+   deciso, quella chiave non viene piu' ritentata: altrimenti il riquadro
+   ricomparirebbe ogni quindici secondi.                                   */
+const SB_CONF='p1:sb:conflitti';
+let sbConf={};
+function sbConfLeggi(){ try{ sbConf=JSON.parse(localStorage.getItem(SB_CONF)||'{}')||{}; }catch(e){ sbConf={}; } }
+function sbConfSalva(){ try{ localStorage.setItem(SB_CONF, JSON.stringify(sbConf)); }catch(e){} }
+function sbCliente(k){
+  let m=/^planetone-fb:(.+)$/.exec(k);      if(m) return m[1];
+  m=/^planetone-mp:([^:]+):/.exec(k);       if(m) return m[1];
+  return null;
+}
+function sbNomeCliente(cid){
+  const c=(CLIENTS.list||[]).find(x=>x.id===cid);
+  return c ? c.nome : 'questa scheda';
+}
+/* La copia di salvataggio va messa dove si potra' davvero ritrovarla, e
+   soprattutto dove non fara' danni. Le schede cliente vanno in «Versioni
+   precedenti», che e' fatta per loro. Le altre righe — l'archivio di
+   ingredienti e ricette, per esempio — finirebbero in una pagina che
+   ripristina nella scheda del cliente: ci scriverebbe dentro la cosa
+   sbagliata. Quelle vanno in una chiave loro. */
+const sbScheda = k => /^planetone-fb:/.test(k);
+async function sbSalvaCopia(k, mio){
+  const cid=sbCliente(k);
+  if(sbScheda(k) && cid){
+    const et=snapOra('x');
+    try{ await snapScrivi(cid, mio, et); return {et, dove:'storico'}; }catch(e){ return {et:null}; }
+  }
+  const et='conflitto:'+k+':'+new Date().toISOString();
+  try{ await sbScrivi([{k:et, v:mio}]); return {et, dove:'chiave'}; }catch(e){ return {et:null}; }
+}
+async function sbConflitto(k, mio, remoto){
+  if(sbConf[k]) return;                       /* gia' aperto: non si raddoppia */
+  const cid=sbCliente(k);
+  /* la copia locale si mette al sicuro per prima: da qui in poi, qualunque
+     cosa si scelga, la versione di chi ha perso resta recuperabile */
+  const copia=await sbSalvaCopia(k, mio);
+  sbConf[k]={et:copia.et, dove:copia.dove, cid, quando:Date.now()};
+  sbConfSalva();
+  sbSegna();
+  await sbRiquadro(k, mio, remoto);
+}
+/* il riquadro: che cosa e' successo, che cosa cambia, due strade */
+async function sbRiquadro(k, mio, remoto){
+  const info=sbConf[k]; if(!info) return;
+  if(!remoto) remoto=await sbUna(k);
+  if(!remoto){ delete sbConf[k]; sbConfSalva(); sbSegna(); return; }
+  const scheda=sbScheda(k);
+  const sez=scheda ? sbSezioniDiverse(mio, remoto.valore) : null;
+  const ra=scheda?snapRiassunto(mio):null, rb=scheda?snapRiassunto(remoto.valore):null;
+  /* per le righe che non sono schede cliente — ingredienti e ricette — i
+     quattro numeri del cruscotto non vogliono dire niente: si conta quello
+     che c'e' dentro */
+  const quanti=v=>{ try{ const x=JSON.parse(v)||{};
+      return Object.keys(x).map(c=>Array.isArray(x[c])?fmtNum(x[c].length)+' '+c:null)
+        .filter(Boolean).join('<br>') || 'nessun elenco'; }catch(e){ return '—'; } };
+  const col=(t,r,v)=>`<td><b>${t}</b><br>${scheda
+      ? (r?fmtE(r.ric)+'<br>'+fmtNum(r.mesi)+' mesi<br>'+fmtNum(r.pers)+' persone<br>'+fmtNum(r.voci)+' voci':'—')
+      : quanti(v)}</td>`;
+  const el=document.getElementById('sbconf') || (()=>{
+    const d=document.createElement('div'); d.id='sbconf'; document.body.appendChild(d); return d; })();
+  el.innerHTML=`<div class="box">
+    <h3>Conflitto su ${escH(sbNomeCliente(info.cid))}</h3>
+    <p>Qualcun altro ha salvato ${scheda?'questa scheda':'gli ingredienti e le ricette di questo cliente'}
+       mentre ci stavi lavorando. La tua versione &egrave; gi&agrave; al sicuro
+       ${scheda?'in <b>Versioni precedenti</b>':'nell\'archivio condiviso'}:
+       qualunque cosa scegli, non si perde niente.</p>
+    ${sez && sez.length ? `<p class="sez">Differiscono: <b>${sez.map(escH).join(', ')}</b></p>`
+      : sez ? `<p class="sez">Le due versioni hanno gli stessi dati in tutte le sezioni.</p>` : ''}
+    <table><tr>${col('La mia', ra, mio)}${col('La loro', rb, remoto.valore)}</tr></table>
+    <div class="az">
+      <button class="btn small ghost" data-conf="dopo">Decido dopo</button>
+      <button class="btn small ghost" data-conf="loro">Prendi la loro</button>
+      <button class="btn small" data-conf="mia">Tieni la mia</button>
+    </div></div>`;
+  el.dataset.k=k;
+  el.classList.add('on');
+}
+document.addEventListener('click', async e=>{
+  const b=e.target.closest('[data-conf]'); if(!b) return;
+  const el=document.getElementById('sbconf'); const k=el && el.dataset.k; if(!k) return;
+  const scelta=b.dataset.conf;
+  el.classList.remove('on');
+  if(scelta==='dopo'){ sbSegna(); return; }
+  const esito=await sbRisolvi(k, scelta);
+  if(!esito) { toast('Non sono riuscito a risolvere il conflitto: riprova.', true); sbSegna(); }
+});
+/* Le due strade sono tutte e due scritture condizionate: se mentre il
+   riquadro era aperto e' arrivata un'altra modifica, la risoluzione non
+   passa e si riparte dalla versione nuova invece di sovrascriverla. */
+async function sbRisolvi(k, come){
+  const info=sbConf[k]; if(!info) return false;
+  for(let giro=0; giro<3; giro++){
+    const remoto=await sbUna(k);
+    if(come==='mia'){
+      const mio=sbCoda.get(k);
+      if(mio==null){ delete sbConf[k]; sbConfSalva(); sbSegna(); return true; }
+      if(remoto){
+        sbViste[k]=remoto.aggiornato;
+        /* prima di coprire la loro versione la si mette da parte: «tieni la
+           mia» resta una scelta reversibile, non una cancellazione */
+        try{ await sbSalvaCopia(k, remoto.valore); }catch(ex){}
+      } else { delete sbViste[k]; }
+      sbVisteSalva();
+      const e=await sbScriviUna(k, mio);
+      if(e.ok){
+        sbCoda.delete(k); sbCodaSalva();
+        delete sbConf[k]; sbConfSalva(); sbSegna();
+        return true;
+      }
+      if(!e.conflitto) return false;
+      continue;                 /* ha scritto ancora qualcun altro: si rilegge */
+    }
+    /* prendi la loro: la mia e' gia' nello storico, quindi si puo' cedere */
+    if(!remoto) return false;
+    await stSetLocale(k, k==='planetone-clients' ? sbConAttivoLocale(remoto.valore) : remoto.valore);
+    sbViste[k]=remoto.aggiornato; sbVisteSalva();
+    sbCoda.delete(k); sbCodaSalva();
+    delete sbConf[k]; sbConfSalva(); sbSegna();
+    /* se la scheda e' quella aperta, i dati in memoria sono vecchi */
+    if(info.cid && info.cid===sOwner){ location.reload(); return true; }
+    await loadClients(); renderClientSelect();
+    return true;
+  }
+  return false;
+}
+/* si riapre il riquadro dal banner, anche dopo un «decido dopo» */
+async function sbRiapriConflitto(){
+  const k=Object.keys(sbConf)[0]; if(!k) return;
+  const mio=sbCoda.get(k); if(mio==null){ delete sbConf[k]; sbConfSalva(); sbSegna(); return; }
+  await sbRiquadro(k, mio, null);
+}
+
+/* ================= CHI C'E' SU QUESTO CLIENTE =================
+   Un cartello, non una serratura: dice chi altro ha aperto la scheda, non
+   impedisce di lavorarci. Una riga per persona e per cliente, rinfrescata
+   ogni mezzo minuto e considerata viva per un minuto e mezzo. Le chiavi
+   non cominciano per «planetone», quindi restano fuori dalla
+   sincronizzazione e dalla rotazione dello storico.                       */
+const PRES_VIVA=90000, PRES_RINFRESCO=30000;
+function presId(){
+  let d=null; try{ d=localStorage.getItem('p1:disp'); }catch(e){}
+  if(!d){ d='d'+Math.random().toString(36).slice(2,9); try{ localStorage.setItem('p1:disp', d); }catch(e){} }
+  return d;
+}
+function presChi(){ try{ return localStorage.getItem('p1:chi')||''; }catch(e){ return ''; } }
+async function presChiediNome(){
+  if(presChi()) return presChi();
+  const n=await uiPrompt('Come ti chiami?\n\nServe solo per dire ai colleghi chi sta lavorando su un cliente.','');
+  const v=(n||'').trim().slice(0,24);
+  if(v){ try{ localStorage.setItem('p1:chi', v); }catch(e){} }
+  return v;
+}
+async function presBatti(cid){
+  if(!SB.token || !cid) return;
+  const nome=presChi(); if(!nome) return;
+  try{ await sbScrivi([{k:'presenza:'+cid+':'+presId(), v:JSON.stringify({nome, quando:Date.now()})}]); }catch(e){}
+}
+async function presLeggi(cid){
+  if(!SB.token || !cid) return [];
+  const u=SB_URL+'/rest/v1/'+SB_TAB+'?select=chiave,valore&chiave=like.presenza:'+encodeURIComponent(cid)+':*';
+  try{
+    const r=await fetch(u,{headers:await sbTeste()});
+    if(!r.ok) return [];
+    const mia='presenza:'+cid+':'+presId();
+    return (await r.json()).filter(x=>x.chiave!==mia)
+      .map(x=>{ try{ return JSON.parse(x.valore); }catch(e){ return null; } })
+      .filter(x=>x && (Date.now()-num(x.quando)) < PRES_VIVA);
+  }catch(e){ return []; }
+}
+function presDisegna(gente){
+  let el=document.getElementById('presenza');
+  if(!el){
+    const dove=document.querySelector('.clientline') || document.querySelector('.topaz');
+    if(!dove) return;
+    el=document.createElement('span'); el.id='presenza'; dove.appendChild(el);
+  }
+  if(!gente.length){ el.classList.remove('on'); el.textContent=''; return; }
+  const da=q=>{ const m=Math.round((Date.now()-num(q))/60000); return m<1?'ora':'da '+m+' min'; };
+  el.innerHTML=gente.map(g=>`<i>&#9679;</i>${escH(g.nome)} <em>${da(g.quando)}</em>`).join('');
+  el.classList.add('on');
+}
+let presUltimo=null;
+async function presGiro(){
+  const cid=CLIENTS && CLIENTS.activeId; if(!cid) return;
+  await presBatti(cid);
+  presDisegna(await presLeggi(cid));
+  presUltimo=cid;
+}
+setInterval(()=>{ presGiro(); }, PRES_RINFRESCO);
+/* cambiando cliente il cartello si aggiorna subito, senza aspettare il giro */
+setInterval(()=>{ if(CLIENTS && CLIENTS.activeId && CLIENTS.activeId!==presUltimo) presGiro(); }, 2000);
 
 function sbStato(txt, guaio){
   const el=document.getElementById('cloudstato'); if(!el) return;
@@ -17752,8 +18118,21 @@ function sbAvvisoEl(){
   return el;
 }
 function sbSegna(){
-  const n=sbCoda.size;
+  const n=sbCoda.size, nc=Object.keys(sbConf).length;
   const el=sbAvvisoEl();
+  if(nc){
+    const q = nc===1 ? 'Una scheda &egrave; in conflitto' : fmtNum(nc)+' schede sono in conflitto';
+    el.querySelector('.t').innerHTML = q + ': qualcun altro l\'ha salvata mentre ci lavoravi. '
+      + 'La tua versione &egrave; al sicuro in Versioni precedenti.';
+    el.querySelector('button').id='sbrisolvi';
+    el.querySelector('button').textContent='Risolvi adesso';
+    el.classList.add('on');
+    document.documentElement.classList.add('sbfuori');
+    sbStato(q, true);
+    return;
+  }
+  el.querySelector('button').id='sbriprova';
+  el.querySelector('button').textContent='Riprova adesso';
   if(!n){
     el.classList.remove('on');
     document.documentElement.classList.remove('sbfuori');
@@ -17771,6 +18150,7 @@ function sbSegna(){
 }
 /* il tasto dell'avviso: se manca la sessione la si rifa', poi si riprova */
 document.addEventListener('click', async e=>{
+  if(e.target && e.target.id==='sbrisolvi'){ await sbRiapriConflitto(); return; }
   if(e.target && e.target.id==='sbriprova'){
     if(!SB.token){ await schermataAccesso('La sessione era scaduta: rientra e riprendo da dove eravamo.'); }
     await sbSvuota();
@@ -17852,11 +18232,12 @@ function snapOggi(){
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function snapEtichetta(et){
-  const m=String(et).match(/^(\d{4})-(\d{2})-(\d{2})(?:_(\d{2})(\d{2})([rc])?)?$/);
+  const m=String(et).match(/^(\d{4})-(\d{2})-(\d{2})(?:_(\d{2})(\d{2})([rcx])?)?$/);
   if(!m) return String(et);
   const testo=m[3]+' '+MESI[+m[2]-1].toLowerCase()+' '+m[1];
   if(!m[4]) return testo;
-  const perche = m[6]==='r' ? 'prima di un ripristino' : m[6]==='c' ? 'prima di un caricamento' : 'copia aggiuntiva';
+  const perche = m[6]==='r' ? 'prima di un ripristino' : m[6]==='c' ? 'prima di un caricamento'
+               : m[6]==='x' ? 'la tua versione, da un conflitto' : 'copia aggiuntiva';
   return testo+' · ore '+m[4]+':'+m[5]+' ('+perche+')';
 }
 function snapOra(suffisso){
@@ -17898,7 +18279,12 @@ async function snapScrivi(cid, raw, et){
   return await sbScrivi([{k:'snap:'+cid+':'+et, v:raw}, {k:'snapx:'+cid+':'+et, v:JSON.stringify(info)}]);
 }
 async function snapPulisci(cid, etichette){
-  const extra=etichette.slice(SNAP_GIORNI);
+  /* le copie nate da un conflitto ancora aperto non girano: sono l'unica
+     copia della versione che ha perso, e devono restare raggiungibili
+     anche se nel frattempo si aprono trenta giornate nuove */
+  const salve=new Set(Object.keys(sbConf)
+    .map(k=>sbConf[k]).filter(x=>x && x.cid===cid && x.et && x.dove==='storico').map(x=>x.et));
+  const extra=etichette.filter(et=>!salve.has(et)).slice(SNAP_GIORNI);
   if(!extra.length) return;
   const chiavi=[]; extra.forEach(et=>chiavi.push('"snap:'+cid+':'+et+'"', '"snapx:'+cid+':'+et+'"'));
   try{ await fetch(SB_URL+'/rest/v1/'+SB_TAB+'?chiave=in.('+chiavi.join(',')+')',
@@ -17999,7 +18385,7 @@ function schermataAccesso(messaggio){
 }
 
 async function cloudAvvio(){
-  sbLeggi(); sbCodaLeggi();
+  sbLeggi(); sbCodaLeggi(); sbConfLeggi();
   if(SB.token && Date.now()>SB.scad) await sbRinnova();
   while(!SB.token) await schermataAccesso();
   try{
@@ -18010,6 +18396,8 @@ async function cloudAvvio(){
     const r=await sbScarica();
     if(r.righe===0) await sbCarica();      // archivio vuoto: si parte da quello che c'è qui
     sbSegna();
+    await presChiediNome();
+    presGiro();
   }catch(e){
     if(/scaduta/.test(e.message)){ await schermataAccesso('La sessione era scaduta: rientra.'); return cloudAvvio(); }
     sbStato('archivio non raggiungibile: stai lavorando in locale', true);
