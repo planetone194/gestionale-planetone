@@ -668,6 +668,17 @@
   .btn.savemini{padding:8px 10px;font-size:14px;line-height:1;background:#fff;color:var(--brand);border:1.5px solid var(--brand);}
   .btn.savemini:hover{background:var(--brand);color:#fff;}
   .savewrap{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:10px;}
+  /* la riga rossa delle modifiche non salite: sta sopra tutto e non si chiude */
+  #sbavviso{position:fixed;top:0;left:0;right:0;z-index:300;display:none;
+    background:#8C2F23;color:#fff;font-size:13px;font-weight:600;line-height:1.4;
+    padding:9px 16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.28);}
+  #sbavviso.on{display:block;}
+  #sbavviso button{margin-left:12px;border:1px solid rgba(255,255,255,.55);background:transparent;
+    color:#fff;font:inherit;font-size:12px;font-weight:600;border-radius:7px;padding:3px 11px;cursor:pointer;}
+  #sbavviso button:hover{background:rgba(255,255,255,.15);}
+  /* la pagina scende per non finire sotto l'avviso */
+  html.sbfuori body{padding-top:36px;}
+  @media print{ #sbavviso{display:none!important;} html.sbfuori body{padding-top:0;} }
   .spia{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:999px;padding:5px 11px;
     background:#fff;border:1.5px solid var(--line);color:var(--ink);box-shadow:0 2px 8px rgba(27,30,33,.10);}
   .spia::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);flex:0 0 auto;}
@@ -2324,7 +2335,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v158</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v159</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud">☁ <span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -17640,16 +17651,18 @@ async function sbTeste(extra){
 }
 async function sbTutto(){
   /* solo le chiavi di lavoro: le copie dello storico restano nell'archivio */
-  const r=await fetch(SB_URL+'/rest/v1/'+SB_TAB+'?select=chiave,valore&chiave=like.planetone*',{headers:await sbTeste()});
+  const r=await fetch(SB_URL+'/rest/v1/'+SB_TAB+'?select=chiave,valore,aggiornato&chiave=like.planetone*',{headers:await sbTeste()});
   if(r.status===401||r.status===403){ sbEsci(); throw new Error('sessione scaduta'); }
   if(!r.ok) throw new Error('lettura non riuscita ('+r.status+')');
   return await r.json();
 }
 async function sbScrivi(righe){
   if(!righe.length) return true;
+  const quando=new Date().toISOString();
   const r=await fetch(SB_URL+'/rest/v1/'+SB_TAB,{method:'POST',
     headers:await sbTeste({'Prefer':'resolution=merge-duplicates,return=minimal'}),
-    body:JSON.stringify(righe.map(x=>({chiave:x.k, valore:x.v, aggiornato:new Date().toISOString()})))});
+    body:JSON.stringify(righe.map(x=>({chiave:x.k, valore:x.v, aggiornato:quando})))});
+  if(r.ok){ righe.forEach(x=>{ sbViste[x.k]=quando; }); sbVisteSalva(); }
   return r.ok;
 }
 async function sbCancella(k){
@@ -17657,31 +17670,119 @@ async function sbCancella(k){
     {method:'DELETE', headers:await sbTeste()}); }catch(e){}
 }
 
-/* ---- coda di invio: l'app salva spesso, il database si aggiorna a gruppi ---- */
-const sbCoda=new Map(); let sbTimer=null, sbInvio=false;
+/* ================= LA CODA DI INVIO =================
+   L'app salva spesso e il database si aggiorna a gruppi. Il punto delicato e'
+   che cosa succede a quello che e' in coda quando qualcosa va storto.
+
+   Prima la coda viveva in memoria: chiudere la scheda, perdere la linea o
+   restare senza sessione voleva dire buttarla via senza che nessuno lo
+   dicesse. Adesso la coda sta nel browser e sopravvive a tutto: al riavvio
+   si riprende da li', e finche' non e' vuota l'app lo scrive in faccia.
+
+   Accanto alla coda c'e' un secondo registro, «viste»: per ogni chiave la
+   data dell'ultima versione del database che abbiamo visto passare. Serve a
+   distinguere due cose che prima erano indistinguibili — una riga che e'
+   cambiata davvero da una che e' sempre la stessa — e quindi a scaricare
+   solo quello che e' nuovo invece di sovrascrivere tutto ogni volta.
+==================================================== */
+const SB_CODA='p1:sb:coda';      /* {chiave: valore} ancora da mandare su   */
+const SB_VISTE='p1:sb:viste';    /* {chiave: aggiornato} l'ultima vista      */
+let sbCoda=new Map(), sbViste={}, sbTimer=null, sbInvio=false;
+
+function sbCodaLeggi(){
+  try{ sbCoda=new Map(Object.entries(JSON.parse(localStorage.getItem(SB_CODA)||'{}')||{})); }
+  catch(e){ sbCoda=new Map(); }
+  try{ sbViste=JSON.parse(localStorage.getItem(SB_VISTE)||'{}')||{}; }catch(e){ sbViste={}; }
+}
+function sbCodaSalva(){
+  try{ localStorage.setItem(SB_CODA, JSON.stringify(Object.fromEntries(sbCoda))); }catch(e){}
+}
+function sbVisteSalva(){
+  try{ localStorage.setItem(SB_VISTE, JSON.stringify(sbViste)); }catch(e){}
+}
+
+/* si accoda SEMPRE, anche senza sessione: e' proprio quando la sessione non
+   c'e' che il dato va tenuto da parte invece che lasciato cadere */
 function sbAccoda(k,v){
-  if(!SB.token) return;
   sbCoda.set(k, k==='planetone-clients' ? sbSenzaAttivo(v) : v);
+  sbCodaSalva();
+  sbSegna();
   clearTimeout(sbTimer); sbTimer=setTimeout(sbSvuota, 1200);
 }
+
 async function sbSvuota(){
-  if(sbInvio || !sbCoda.size || !SB.token) return;
+  if(sbInvio) return false;
+  if(!sbCoda.size) return true;
+  if(!SB.token){ sbSegna(); return false; }
   sbInvio=true;
   const righe=[...sbCoda.entries()].map(([k,v])=>({k,v}));
-  sbCoda.clear();
-  try{
-    const ok=await sbScrivi(righe);
-    sbStato(ok?'salvato nell\'archivio condiviso':'archivio non raggiungibile', !ok);
-    if(!ok) righe.forEach(x=>sbCoda.set(x.k,x.v));       // riprova al prossimo giro
-  }catch(e){ righe.forEach(x=>sbCoda.set(x.k,x.v)); sbStato('archivio non raggiungibile', true); }
+  let ok=false;
+  try{ ok=await sbScrivi(righe); }catch(e){ ok=false; }
+  if(ok){
+    /* esce dalla coda solo quello che e' salito davvero: mentre la richiesta
+       era in volo puo' essere arrivata una modifica nuova sulla stessa
+       chiave, e quella deve restare in coda */
+    righe.forEach(x=>{ if(sbCoda.get(x.k)===x.v) sbCoda.delete(x.k); });
+    sbCodaSalva();
+  }
   sbInvio=false;
+  sbSegna();
+  return ok;
 }
+
 function sbStato(txt, guaio){
   const el=document.getElementById('cloudstato'); if(!el) return;
   const ora=new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
   el.textContent=txt+' · '+ora;
   el.style.color = guaio ? 'var(--bad)' : '#8C8A85';
 }
+
+/* ---- l'avviso che non si puo' non vedere ----
+   Una riga rossa in cima alla pagina finche' c'e' qualcosa che non e' salito.
+   Prima questa situazione era muta, ed e' il motivo per cui un pomeriggio di
+   lavoro poteva sembrare salvato senza esserlo. */
+function sbAvvisoEl(){
+  let el=document.getElementById('sbavviso');
+  if(!el){
+    el=document.createElement('div');
+    el.id='sbavviso';
+    el.innerHTML='<span class="t"></span><button type="button" id="sbriprova">Riprova adesso</button>';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function sbSegna(){
+  const n=sbCoda.size;
+  const el=sbAvvisoEl();
+  if(!n){
+    el.classList.remove('on');
+    document.documentElement.classList.remove('sbfuori');
+    sbStato('tutto salvato nell\'archivio' + (SB.email ? ' · '+SB.email : ''));
+    return;
+  }
+  const quante = n===1 ? 'Una modifica non è ancora salvata nell\'archivio'
+                       : fmtNum(n)+' modifiche non sono ancora salvate nell\'archivio';
+  const perche = !SB.token ? 'la sessione è scaduta: rientra per salvarle'
+                           : 'l\'archivio non risponde: riprovo da solo';
+  el.querySelector('.t').textContent = quante + ' — ' + perche + '. Non chiudere la scheda.';
+  el.classList.add('on');
+  document.documentElement.classList.add('sbfuori');
+  sbStato(quante, true);
+}
+/* il tasto dell'avviso: se manca la sessione la si rifa', poi si riprova */
+document.addEventListener('click', async e=>{
+  if(e.target && e.target.id==='sbriprova'){
+    if(!SB.token){ await schermataAccesso('La sessione era scaduta: rientra e riprendo da dove eravamo.'); }
+    await sbSvuota();
+  }
+});
+/* si riprova da soli: ogni quindici secondi e appena torna la linea */
+setInterval(()=>{ if(sbCoda.size && SB.token && !sbInvio) sbSvuota(); }, 15000);
+window.addEventListener('online', ()=>{ if(sbCoda.size) sbSvuota(); });
+/* e se si prova a chiudere con qualcosa ancora in coda, il browser avvisa */
+window.addEventListener('beforeunload', e=>{
+  if(sbCoda.size){ e.preventDefault(); e.returnValue=''; }
+});
 
 /* ---- ogni scrittura dell'app passa anche dal database ---- */
 const stSetLocale=stSet, stDelLocale=stDel;
@@ -17702,13 +17803,27 @@ function sbConAttivoLocale(valore){
     return JSON.stringify(o);
   }catch(e){ return valore; }
 }
+/* Scaricare non vuol dire sovrascrivere. Due casi si lasciano stare:
+     - la chiave e' ancora in coda: il browser e' piu' avanti del database,
+       prendere il remoto cancellerebbe lavoro non ancora salito;
+     - la versione remota e' la stessa che avevamo gia' visto: non c'e'
+       niente di nuovo da prendere.
+   Restituisce quante righe ci sono nell'archivio e quante ne sono state
+   davvero applicate: la prima dice se l'archivio e' vuoto, la seconda se
+   vale la pena ridisegnare la pagina. */
 async function sbScarica(){
   const righe=await sbTutto();
+  let presi=0;
   for(const r of righe){
+    if(sbCoda.has(r.chiave)) continue;
+    if(sbViste[r.chiave]===r.aggiornato) continue;
     const v = r.chiave==='planetone-clients' ? sbConAttivoLocale(r.valore) : r.valore;
     await stSetLocale(r.chiave, v);
+    sbViste[r.chiave]=r.aggiornato;
+    presi++;
   }
-  return righe.length;
+  sbVisteSalva();
+  return {righe:righe.length, presi};
 }
 async function sbCarica(){                 // il contrario: manda su quello che c'è qui
   const righe=[];
@@ -17884,13 +17999,17 @@ function schermataAccesso(messaggio){
 }
 
 async function cloudAvvio(){
-  sbLeggi();
+  sbLeggi(); sbCodaLeggi();
   if(SB.token && Date.now()>SB.scad) await sbRinnova();
   while(!SB.token) await schermataAccesso();
   try{
-    const n=await sbScarica();
-    if(n===0) await sbCarica();            // archivio vuoto: si parte da quello che c'è qui
-    sbStato('archivio condiviso · '+(SB.email||''));
+    /* PRIMA si manda su quello che era rimasto in sospeso, POI si scarica.
+       L'ordine inverso — che e' quello di prima — cancellava il lavoro non
+       ancora salito sostituendolo con la versione vecchia del database. */
+    await sbSvuota();
+    const r=await sbScarica();
+    if(r.righe===0) await sbCarica();      // archivio vuoto: si parte da quello che c'è qui
+    sbSegna();
   }catch(e){
     if(/scaduta/.test(e.message)){ await schermataAccesso('La sessione era scaduta: rientra.'); return cloudAvvio(); }
     sbStato('archivio non raggiungibile: stai lavorando in locale', true);
@@ -17902,7 +18021,8 @@ async function cloudAvvio(){
 document.addEventListener('click', async e=>{
   if(e.target.id==='cloudsync'){
     e.preventDefault(); sbStato('sincronizzazione…');
-    await sbSvuota();
+    const salito=await sbSvuota();
+    if(!salito && sbCoda.size){ sbSegna(); return; }   /* non si ricarica con roba in sospeso */
     try{ await sbScarica(); location.reload(); }
     catch(ex){ sbStato('archivio non raggiungibile', true); }
   }
@@ -17914,7 +18034,7 @@ document.addEventListener('click', async e=>{
 /* quando si torna sulla scheda, si controlla se i colleghi hanno caricato qualcosa */
 document.addEventListener('visibilitychange', async ()=>{
   if(document.visibilityState==='visible' && SB.token && !dirty){
-    try{ const n=await sbScarica(); if(n) { await loadClients(); renderClientSelect(); if(current==='home') renderHome(); } }catch(e){}
+    try{ const r=await sbScarica(); if(r.presi) { await loadClients(); renderClientSelect(); if(current==='home') renderHome(); } }catch(e){}
   }
 });
 (async ()=>{
