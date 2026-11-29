@@ -48,7 +48,7 @@
   .logo{display:flex;align-items:baseline;gap:12px;}
   .logo .p1{font-family:'Fraunces',serif;font-weight:700;font-size:24px;letter-spacing:.5px;color:var(--brand);}
   .logo .sub{font-size:10.5px;text-transform:uppercase;letter-spacing:2.5px;color:var(--brass);font-weight:600;}
-  .clientline h1{font-family:var(--num);font-weight:600;font-size:25px;line-height:1.15;letter-spacing:-.8px;}
+  .clientline h1{font-family:var(--sans);font-weight:var(--w-md);font-size:26px;line-height:1.15;letter-spacing:-.7px;}
   .clientline h1 input{font:inherit;color:inherit;border:none;background:transparent;border-bottom:1px dashed transparent;max-width:560px;}
   .clientline h1 input:hover,.clientline h1 input:focus{border-bottom-color:var(--brass);outline:none;}
   .clientline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
@@ -59,13 +59,21 @@
   .namepen:hover{border-color:var(--brass);color:var(--brass);}
   .btn.ghost.ico{padding:8px 11px;font-size:15px;line-height:1;min-width:38px;text-align:center;}
   .topbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
-  .btn{background:var(--brand);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit;transition:background .15s;}
+  .btn{background:var(--brand);color:#fff;border:1.5px solid var(--brand);border-radius:var(--r-sm);
+    padding:8px 15px;font-weight:var(--w-md);font-size:var(--t-md);cursor:pointer;font-family:inherit;
+    transition:background .15s,border-color .15s,color .15s;}
+  .btn:focus-visible,.iconbtn:focus-visible,.vistabtn:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+  /* le azioni che cancellano dati non hanno l'aspetto di quelle che le creano */
+  .btn.pericolo{background:transparent;color:var(--bad);border-color:#E7B3AC;}
+  .btn.pericolo:hover{background:#FBEDEB;border-color:var(--bad);}
   .btn:hover{background:var(--brand-dk)}
   .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);}
   .btn.ghost:hover{background:#ECEAE6}
-  .btn.small{padding:5px 11px;font-size:12.5px;border-radius:7px;}
+  .btn.small{padding:5px 11px;font-size:var(--t-sm);border-radius:var(--r-xs);min-height:30px;}
+  /* dentro le tabelle la densita' vince: li' i comandi restano compatti */
+  table .btn.small,.lpigr .btn.small{min-height:0;}
   input[type=file]{display:none}
-  .clientsel{border:1.5px solid var(--brand);border-radius:9px;padding:8px 10px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--brand);background:#fff;max-width:210px;}
+  .clientsel{border:1.5px solid var(--brand);border-radius:var(--r-sm);padding:8px 10px;font-family:inherit;font-size:var(--t-md);font-weight:var(--w-md);color:var(--brand);background:#fff;}
 
   /* layout con barra laterale */
   .app{display:flex;min-height:100vh;align-items:stretch;}
@@ -127,6 +135,9 @@
   .side-foot .savestate{color:#8C8A85;font-size:11px;line-height:1.4;display:block;}
   /* archivio condiviso: stato e comandi, in fondo al menu */
   .side-foot .cloud{color:#8C8A85;font-size:11px;line-height:1.5;display:block;margin-top:5px;padding-top:5px;border-top:1px solid #3A3A3A;}
+  .side-foot .cloud .ic{vertical-align:-3px;margin-right:4px;}
+  .side-foot .cloud a{display:inline-block;padding:5px 2px;cursor:pointer;}
+  .side-foot .cloud a:hover{color:var(--brass);}
   .side-foot .cloud a{color:var(--brass);text-decoration:none;cursor:pointer;}
   .side-foot .cloud a:hover{text-decoration:underline;}
   /* schermata di accesso: copre tutto finché non si entra */
@@ -179,7 +190,7 @@
   .alert.info{background:#ECEAE6;border-color:#D6D3CD;color:#3A3F44;}
 
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px 14px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-4) 17px 14px;}
   .kpi .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink2);font-weight:600;margin-bottom:7px;}
   .kpi .val{font-family:var(--num);font-size:25px;font-weight:600;letter-spacing:-.5px;}
   .kpi .val.neg{color:var(--bad)} .kpi .val.pos{color:var(--ok)}
@@ -187,10 +198,13 @@
   .kpi.highlight{background:var(--brand);border-color:var(--brand);color:#fff;}
   .kpi.highlight .lbl{color:#B5B2AC} .kpi.highlight .val{color:var(--brass)} .kpi.highlight .note{color:#B5B2AC}
 
-  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;}
-  section h2{font-family:var(--num);font-weight:600;font-size:17.5px;margin-bottom:3px;letter-spacing:-.4px;}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:var(--sp-5) 22px;margin-bottom:var(--sp-4);}
+  section h2{font-family:var(--sans);font-weight:var(--w-md);font-size:var(--t-xl);
+    margin-bottom:3px;letter-spacing:-.2px;}
   section .sub{color:var(--ink2);font-size:13px;margin-bottom:16px;}
-  .sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .sechead{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--sp-3);
+    flex-wrap:wrap;margin-bottom:var(--sp-3);}
   /* il riquadro delle pagine non ancora portate dentro */
   /* ingredienti e fornitori: tabelle larghe, tutte scrivibili */
   .mpbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 12px;}
@@ -283,7 +297,8 @@
   .devbar .val.sx{transform:translateX(8px);}
   .devbar .val.dentro.dx{transform:translateX(calc(-100% - 8px));color:#fff!important;}
   .devbar .val.dentro.sx{transform:translateX(calc(-100% - 8px));color:#fff!important;}
-  .verdict{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:600;margin-left:8px;vertical-align:1px;white-space:nowrap;}
+  .verdict{display:inline-block;border-radius:var(--r-xs);padding:2px 8px;font-size:var(--t-xs);
+    font-weight:var(--w-md);margin-left:8px;vertical-align:1px;white-space:nowrap;}
   .v-ok{background:var(--ok-bg);color:var(--ok)} .v-warn{background:var(--warn-bg);color:#8a6a0c}
   .v-hot{background:var(--hot-bg);color:var(--hot)} .v-bad{background:var(--bad-bg);color:var(--bad)}
 
@@ -295,7 +310,7 @@
   .bucard.food{border-top-color:var(--food);} .bucard.food h3{color:var(--food-dk);}
   .bucard.bev{border-top-color:var(--bev);}  .bucard.bev h3{color:var(--bev-dk);}
   .icard.food .lbl{color:var(--food-dk);} .icard.bev .lbl{color:var(--bev-dk);}
-  .bucard h3{font-family:var(--num);font-size:15px;font-weight:600;margin-bottom:2px;letter-spacing:-.3px;}
+  .bucard h3{font-family:var(--sans);font-size:var(--t-lg);font-weight:600;margin-bottom:2px;letter-spacing:-.3px;}
   .bucard .share{font-size:12.5px;color:var(--ink2);margin-bottom:10px;}
   .buline{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line);font-size:13.5px;gap:8px;flex-wrap:wrap;}
   .buline .v{font-family:var(--num);font-weight:600;font-size:13px;}
@@ -461,7 +476,8 @@
     padding:11px 22px;border-bottom:1px solid var(--line);background:#FDFCFA;min-height:46px;}
   .qadet .m{font-family:var(--num);font-size:14.5px;font-weight:700;min-width:116px;}
   .qadet>span:not(.m):not(.sc){display:flex;flex-direction:column;gap:1px;}
-  .qadet i{font-style:normal;font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;color:#9A958A;font-weight:700;}
+  .qadet i{font-style:normal;font-size:var(--t-micro);letter-spacing:1.3px;
+    text-transform:uppercase;color:#9A958A;font-weight:var(--w-bd);}
   .qadet b{font-family:var(--num);font-size:14px;font-weight:600;letter-spacing:-.3px;}
   .qadet b.ok{color:var(--ok);} .qadet b.bad{color:var(--bad);}
   .qadet .sc{font-size:11.5px;color:var(--ink2);margin-left:auto;text-align:right;}
@@ -573,7 +589,11 @@
 
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0;align-items:center;}
   .chips .cl{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink2);font-weight:600;margin-right:4px;}
-  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;font-family:inherit;transition:all .12s;}
+  /* il selettore del periodo e' il controllo piu' premuto dell'applicazione:
+     merita un bersaglio comodo quanto quello dei pulsanti */
+  .chip{border:1px solid var(--line);background:#fff;border-radius:var(--r-full);padding:6px 14px;
+    min-height:30px;display:inline-flex;align-items:center;font-size:var(--t-sm);
+    font-weight:var(--w-md);color:var(--ink2);cursor:pointer;font-family:inherit;transition:all .12s;}
   .chip:hover{border-color:var(--brand);color:var(--brand);}
   .chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
   .chip:disabled{opacity:.35;cursor:default;}
@@ -625,13 +645,129 @@
   .sechead>div:first-child{flex:1 1 340px;}
   #modal{position:fixed;inset:0;background:rgba(27,42,58,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
   #modal[hidden]{display:none;}
-  .mbox{background:#fff;border-radius:14px;padding:22px 24px;max-width:560px;width:100%;box-shadow:0 18px 50px rgba(27,42,58,.35);}
+  .mbox{background:#fff;border-radius:var(--r-lg);padding:22px 24px;max-width:560px;width:100%;box-shadow:var(--sh-3);}
   #mMsg{font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.45;white-space:pre-line;}
   #mInput{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;margin-bottom:14px;}
   #mInput:focus{outline:none;border-color:var(--brand);}
   #mArea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-family:var(--num);font-size:12px;margin-bottom:14px;resize:vertical;}
   #mArea:focus{outline:none;border-color:var(--brand);}
   .mbtns{display:flex;justify-content:flex-end;gap:8px;}
+
+
+  /* ================= DESIGN SYSTEM · MENU PROFITS =================
+     L'applicazione e' cresciuta per accumulo e il foglio di stile lo diceva:
+     19 raggi diversi, 34 corpi di carattere, 228 colori scritti a mano, 29
+     ombre. Nessuna di queste differenze voleva dire qualcosa — erano solo
+     scelte prese in momenti diversi.
+
+     Qui sotto c'e' la scala. Non vieta niente, ma da' un posto dove guardare
+     prima di inventare un valore nuovo: se serve un raggio, e' uno di questi
+     cinque; se serve un corpo, uno di questi nove.
+     ================================================================= */
+  :root{
+    /* raggi — cinque gradini, dal controllo al foglio */
+    --r-xs:6px; --r-sm:9px; --r-md:12px; --r-lg:16px; --r-full:999px;
+    /* spaziature — passo di 4 */
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px; --sp-7:40px;
+    /* corpi — dal micro-occhiello al numero da cruscotto */
+    --t-micro:10.5px; --t-xs:11.5px; --t-sm:12.5px; --t-md:13.5px; --t-lg:15px;
+    --t-xl:17px; --t-2xl:21px; --t-3xl:28px; --t-4xl:34px;
+    /* pesi */
+    --w-rg:400; --w-md:600; --w-bd:700;
+    /* ombre — tre soli livelli: si alza, galleggia, copre */
+    --sh-1:0 2px 8px rgba(27,42,58,.07);
+    --sh-2:0 6px 18px rgba(27,42,58,.11);
+    --sh-3:0 18px 50px rgba(27,42,58,.34);
+    /* altezza dei controlli: una sola, cosi' le righe si incolonnano */
+    --h-ctl:36px;
+    /* l'occhiello maiuscolo che apre ogni blocco */
+    /* il carattere di testo aveva 47 ripetizioni scritte a mano: ora ha un nome */
+    --sans:'Inter',system-ui,sans-serif;
+    --occhiello:var(--w-bd) var(--t-micro)/1.3 'Inter',system-ui,sans-serif;
+  }
+  /* l'occhiello: una classe sola invece di dieci regole uguali */
+  .occhio-et{font:var(--occhiello);letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);}
+  /* le icone stanno sulla riga del testo, non ci galleggiano sopra */
+  .ic{display:inline-block;vertical-align:-3px;flex:none;}
+  .btn,.vistabtn,.iconbtn,.qmtog{display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+  /* i numeri economici: ovunque si comportano allo stesso modo */
+  .nume,.n-eco{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.4px;}
+
+
+  /* ================= LA BARRA DEI COMANDI =================
+     Tre zone con tre mestieri: dove sono, come guardo, cosa faccio. Tutti i
+     controlli alti uguale, cosi' la riga si incolonna invece di ondeggiare. */
+  .toolsrow{display:flex;justify-content:space-between;align-items:center;
+    gap:var(--sp-3);margin:0 0 var(--sp-4);flex-wrap:wrap;
+    position:sticky;top:0;z-index:70;background:var(--bg);
+    padding:10px 0 10px;margin-top:-10px;}
+  /* quando si e' scorso, una linea separa la barra dal contenuto che le passa sotto */
+  .toolsrow::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:var(--line);opacity:0;transition:opacity .15s;}
+  html.scrollato .toolsrow::after{opacity:1;}
+  /* il salvataggio: un tasto solo che dice anche come sta */
+  .salvabtn{display:inline-flex;align-items:center;gap:8px;height:var(--h-ctl);box-sizing:border-box;
+    border:1.5px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:0 12px;
+    font:inherit;font-size:var(--t-md);font-weight:var(--w-md);color:var(--ink2);cursor:pointer;
+    transition:border-color .15s,background .15s,color .15s;}
+  .salvabtn:hover{border-color:var(--brand);color:var(--brand);}
+  .salvabtn .spia{border:none;background:none;box-shadow:none;padding:0 0 0 2px;
+    font-size:var(--t-xs);font-weight:var(--w-rg);color:var(--ink2);}
+  .salvabtn .spia::before{width:6px;height:6px;}
+  /* da salvare: il tasto si accende e lo stato lo dice */
+  .salvabtn:has(.spia.dirty){border-color:var(--brass);background:#FDF8EC;color:var(--brand);}
+  .salvabtn:has(.spia.ko){border-color:var(--bad);background:#FBEDEB;color:var(--bad);}
+  .salvabtn:has(.spia.ok) .tx{color:var(--ink2);}
+  @media(max-width:1500px){ .salvabtn .spia{display:none;} }
+  /* come prima: la modalita' lite si consulta e basta, e sul telefono il
+     salvataggio automatico fa da solo */
+  html.litepg .salvabtn,html.mobi .salvabtn{display:none;}
+  @media print{ .salvabtn,.toolsrow{display:none!important;} }
+  .tbz{display:flex;align-items:center;gap:var(--sp-2);}
+  .toolsrow .btn,.toolsrow .iconbtn,.toolsrow select,.toolsrow .merchsw,
+  .toolsrow .modesw,.toolsrow .vistabtn,.toolsrow .merchexp{
+    height:var(--h-ctl);box-sizing:border-box;}
+  .toolsrow .btn{display:inline-flex;align-items:center;justify-content:center;}
+  /* il separatore fra «come guardo» e «cosa faccio» */
+  .tbsep{width:1px;height:22px;background:var(--line);margin:0 var(--sp-1);flex:none;}
+  /* il tasto delle azioni rare */
+  .iconbtn{min-width:var(--h-ctl);display:inline-flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--line);background:#fff;border-radius:var(--r-sm);
+    color:var(--ink2);cursor:pointer;transition:border-color .14s,color .14s,background .14s;}
+  .iconbtn:hover{border-color:var(--brand);color:var(--brand);}
+  .iconbtn[aria-expanded="true"]{border-color:var(--brand);color:var(--brand);background:#F2F0EB;}
+  .tbmenu{position:relative;}
+  .tbdrop{position:absolute;top:calc(100% + 6px);left:0;z-index:130;min-width:268px;
+    background:#fff;border:1px solid var(--line);border-radius:var(--r-md);
+    box-shadow:var(--sh-2);padding:6px;}
+  .tbdrop input[type=file]{display:none;}
+  .tbdrop .voce{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+    border:none;background:none;padding:9px 10px;border-radius:var(--r-sm);
+    font:inherit;font-size:var(--t-md);color:var(--ink);cursor:pointer;text-align:left;}
+  .tbdrop .voce:hover{background:#F5F3EF;}
+  .tbdrop .voce .ic{color:var(--ink2);}
+  /* le due azioni che cancellano dati si vedono per quello che sono */
+  .tbdrop .voce.pericolo{color:var(--bad);}
+  .tbdrop .voce.pericolo .ic{color:var(--bad);}
+  .tbdrop .voce.pericolo:hover{background:#FBEDEB;}
+  .tbdrop .sep{height:1px;background:var(--line);margin:5px 4px;}
+  /* il selettore del cliente e' il controllo piu' importante della riga */
+  .toolsrow .clientsel{font-weight:var(--w-md);padding-right:30px;min-width:208px;max-width:320px;width:auto;}
+  /* la vista mobile perde l'emoji e prende l'icona */
+  .vistabtn{display:inline-flex;align-items:center;}
+  .vistabtn.solaicona{min-width:var(--h-ctl);padding:0;justify-content:center;}
+  .toolsrow .modesw{margin-right:-2px;}
+  /* la scritta dello stato si ritira prima, e' un di piu' non un'informazione critica */
+  .salvabtn .spia{white-space:nowrap;}
+  /* il salvataggio non flotta piu' sopra il contenuto: il margine extra non serve */
+
+
+  /* ---- i campi, dovunque siano ---- */
+  input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+    font-family:inherit;color:var(--ink);}
+  input[type=text]:focus-visible,input[type=number]:focus-visible,input[type=date]:focus-visible,
+  select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:1px;}
+  table.entry input:focus{background:#FFFBF0;box-shadow:inset 0 0 0 2px var(--brass);position:relative;z-index:2;}
 
   /* riepilogo per area (cruscotto) */
   /* sei aree: tre e tre. Larghe abbastanza da non mandare a capo le note,
@@ -665,9 +801,6 @@
   .ccard .rn{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--ink2);}
   .ccard .rn:hover{border-color:var(--brand);color:var(--brand);}
   /* Salva: dischetto in testata + bottone fisso in basso a destra */
-  .btn.savemini{padding:8px 10px;font-size:14px;line-height:1;background:#fff;color:var(--brand);border:1.5px solid var(--brand);}
-  .btn.savemini:hover{background:var(--brand);color:#fff;}
-  .savewrap{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;align-items:center;gap:10px;}
   /* la riga rossa delle modifiche non salite: sta sopra tutto e non si chiude */
   #sbavviso{position:fixed;top:0;left:0;right:0;z-index:300;display:none;
     background:#8C2F23;color:#fff;font-size:13px;font-weight:600;line-height:1.4;
@@ -677,8 +810,8 @@
   #sbconf{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;
     background:rgba(27,30,33,.55);padding:20px;}
   #sbconf.on{display:flex;}
-  #sbconf .box{background:#fff;border-radius:14px;padding:22px 24px;max-width:520px;width:100%;
-    box-shadow:0 18px 50px rgba(27,42,58,.35);}
+  #sbconf .box{background:#fff;border-radius:var(--r-lg);padding:22px 24px;max-width:520px;width:100%;
+    box-shadow:var(--sh-3);}
   #sbconf h3{margin:0 0 10px;font-size:17px;}
   #sbconf p{margin:0 0 10px;font-size:13.5px;line-height:1.55;color:var(--ink2);}
   #sbconf p.sez{color:var(--ink);}
@@ -706,17 +839,8 @@
   .spia.ko{border-color:var(--bad);color:var(--bad);} .spia.ko::before{background:var(--bad);}
   .spia.ok{opacity:.72;}
   [data-save].dirty{box-shadow:0 0 0 3px rgba(217,166,32,.40), 0 6px 20px rgba(27,30,33,.28);}
-  @media print{ .savewrap{display:none!important;} }
-  @media(max-width:760px){ .savewrap{right:14px;bottom:14px;} .spia{display:none;} }
-  .savefab{position:static;z-index:60;display:inline-flex;align-items:center;gap:9px;
-    border:none;border-radius:999px;padding:14px 22px;background:var(--brand);color:#fff;font:inherit;font-size:14.5px;font-weight:600;
-    box-shadow:0 6px 20px rgba(27,30,33,.30);cursor:pointer;transition:transform .12s,background .15s;}
-  .savefab:hover{background:var(--brand-dk);transform:translateY(-2px);}
-  .savefab .ic{font-size:16px;}
   [data-save].saving{opacity:.65;pointer-events:none;}
   [data-save].done{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important;}
-  @media print{ .savefab,.savemini{display:none!important;} }
-  @media(max-width:760px){ .savefab{padding:12px 18px;} }
   .ordsw{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:9px;overflow:hidden;background:#fff;flex:0 0 auto;align-self:flex-start;}
   /* l'etichetta non è un pulsante: fondo grigio e un filo di separazione, così si vede che descrive
      i tasti alla sua destra invece di invitare a essere premuta */
@@ -732,7 +856,7 @@
   .annosw select:focus{outline:2px solid var(--brass);outline-offset:-2px;}
   .annosw button{border:none;border-left:1px solid var(--line);background:#fff;padding:5px 9px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;}
   .annosw button:hover{background:var(--brass);color:#fff;}
-  .merchsw{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--porpora);border-radius:9px;overflow:hidden;background:#fff;}
+  .merchsw{display:inline-flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:#fff;}
   .merchsw .ml{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;font-weight:700;color:var(--porpora);padding:0 9px;}
   .merchsw button{border:none;border-left:1px solid #E7D3DA;background:#fff;padding:6px 10px;font:inherit;font-size:12px;color:var(--ink2);cursor:pointer;}
   .merchsw button:hover{background:var(--porpora-bg);color:var(--porpora);}
@@ -1038,6 +1162,128 @@
   .ponte .riga.cap{border-top:1px solid var(--line);margin-top:6px;padding-top:9px;font-weight:600;}
   .cfnota{font-size:12.5px;color:var(--ink2);background:#FBF6EC;border:1px solid #EADFC6;border-radius:9px;padding:9px 12px;margin-bottom:16px;}
   /* quadranti del cruscotto */
+
+  /* ============ M1 · GUIDED FINANCIAL ============
+     Un vocabolario unico per il cruscotto e, da M2, per il resto. Tre regole:
+     il colore dice uno stato e non decora; il monospaziato e' solo dei numeri
+     economici; fra un blocco e l'altro la distanza e' sempre la stessa.      */
+  :root{
+    --m1-gap:14px;             /* fra i blocchi                     */
+    --m1-pad:18px 20px;        /* dentro un blocco                  */
+    --m1-r:14px;               /* raggio comune                     */
+  }
+  .m1{display:flex;flex-direction:column;gap:var(--m1-gap);}
+  .m1 .riga{display:grid;gap:var(--m1-gap);align-items:start;}
+  .m1>section{margin-bottom:0;}            /* la distanza la dà il gap, non i margini */
+  .m1 .blk .chartbox{height:280px;}
+  .m1 .devbar.vuota{background:#F2F0EB;border-radius:7px;height:14px;}
+  /* il quadro mese per mese si richiude */
+  .qmtog{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;
+    font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+  .qmtog:hover{border-color:var(--brand);color:var(--brand);}
+  .qmtog .ch{display:inline-flex;transition:transform .18s;}
+  .qmsez.chiusa .qmtog .ch{transform:rotate(-90deg);}
+  .qmsez.chiusa .qmcorpo{display:none;}
+  .qmsez.chiusa .sechead{margin-bottom:0;}
+  .m1 .riga.due{grid-template-columns:minmax(0,38fr) minmax(0,62fr);}
+  .m1 .riga.tre{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .m1 .riga.mezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  @media(max-width:1240px){ .m1 .riga.mezzi{grid-template-columns:1fr;} }
+  /* affiancati, le tre schede del confronto con le schede costo si impilano */
+  .m1 .riga.mezzi .mpsgrid{grid-template-columns:1fr;}
+  @media(max-width:1180px){ .m1 .riga.due{grid-template-columns:1fr;} }
+  @media(max-width:900px){ .m1 .riga.tre{grid-template-columns:1fr;} }
+  /* il blocco: un riquadro con la sua testa */
+  .blk{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--m1-pad);}
+  .blk>.bh{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+  .blk>.bh h2{margin:0;font-size:var(--t-xl);letter-spacing:-.2px;font-weight:var(--w-md);}
+  .blk>.bh .sub{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.45;}
+  .blk>.bh>div:first-child{flex:1 1 240px;min-width:0;}
+  .blk>.bh .az{display:flex;gap:8px;align-items:center;flex:0 0 auto;}
+  .blk.piatto{padding:0;overflow:hidden;}
+  .blk.piatto>.bh{padding:16px 20px 0;margin-bottom:10px;}
+  /* i numeri economici si riconoscono a colpo d'occhio */
+  .nume{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.4px;}
+
+  /* ---- i due quadranti, protagonisti ---- */
+  .qdgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--m1-gap);}
+  @media(max-width:860px){ .qdgrid{grid-template-columns:1fr;} }
+  .qd{border:1px solid var(--line);border-radius:var(--m1-r);background:#fff;padding:14px 18px 15px;text-align:center;
+      display:flex;flex-direction:column;}
+  .qd .qh{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--ink2);font-weight:700;}
+  .qd .gasvg{max-width:300px;margin:0 auto;}
+  .qd .qv{font-family:var(--num);font-size:33px;font-weight:600;letter-spacing:-1.3px;line-height:1.05;margin-top:0;}
+  .qd .qv.neg{color:var(--bad);} .qd .qv.pos{color:var(--ok);}
+  .qd .qs{margin-top:6px;}
+  .qd .qn{font-size:12.5px;color:var(--ink2);line-height:1.55;margin-top:7px;
+          padding-top:9px;border-top:1px solid var(--line);}
+  .qd .qn b{color:var(--ink);font-family:var(--num);}
+  /* la riga dei due indicatori di contorno: subordinati, non schiacciati */
+  .kpirow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--m1-gap);}
+  @media(max-width:900px){ .kpirow{grid-template-columns:1fr;} }
+  .kpic{border:1px solid var(--line);border-radius:var(--m1-r);background:var(--card);padding:14px 16px;
+        display:flex;flex-direction:column;justify-content:center;min-height:98px;}
+  .kpic .lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);font-weight:700;
+             display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .kpic .val{font-family:var(--num);font-size:25px;font-weight:600;letter-spacing:-.8px;margin-top:3px;}
+  .kpic .note{font-size:12px;color:var(--ink2);line-height:1.5;margin-top:5px;}
+  .kpic .note b{color:var(--ink);font-family:var(--num);}
+  .kpic.forte{background:var(--brand);border-color:var(--brand);}
+  .kpic.forte .lbl{color:#B9B3A6;} .kpic.forte .val{color:var(--brass);} .kpic.forte .note{color:#D8D4CB;}
+  .kpic.forte .note b{color:#fff;}
+  .kpic.azione{border-color:var(--brass);cursor:pointer;transition:transform .14s, box-shadow .14s;}
+  .kpic.azione:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(27,42,58,.10);}
+
+  /* ---- la composizione dei ricavi ---- */
+  .rcomp .tot{font-family:var(--num);font-size:30px;font-weight:600;letter-spacing:-1.1px;line-height:1.1;}
+  .rcomp .tsub{font-size:12px;color:var(--ink2);margin-top:3px;}
+  .rcomp .barra{display:flex;height:11px;border-radius:6px;overflow:hidden;margin:14px 0 11px;background:#EDEBE5;}
+  .rcomp .barra i{display:block;height:100%;}
+  .rcomp .voce{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;}
+  .rcomp .voce:last-of-type{border-bottom:none;}
+  .rcomp .voce .pal{width:9px;height:9px;border-radius:3px;flex:none;align-self:center;}
+  .rcomp .voce .n{flex:1;min-width:0;}
+  .rcomp .voce .e{font-family:var(--num);font-weight:600;}
+  .rcomp .voce .q{font-family:var(--num);font-size:12px;color:var(--ink2);min-width:52px;text-align:right;}
+  .rcomp .rfoot{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink2);line-height:1.55;}
+  .rcomp .rfoot b{color:var(--ink);}
+
+  /* ---- le cinque barre analitiche: una riga, tutto quello che serve ---- */
+  .arlist{display:flex;flex-direction:column;}
+  .ar{display:grid;grid-template-columns:minmax(150px,1.05fr) 150px minmax(210px,1.9fr) minmax(170px,1.25fr) 22px;
+      gap:16px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);
+      cursor:pointer;transition:background .13s;}
+  .ar:last-child{border-bottom:none;}
+  .ar:hover{background:#FBFAF7;}
+  .ar .nm{font-size:14px;font-weight:600;line-height:1.3;}
+  .ar .nm small{display:block;font-weight:400;font-size:11.5px;color:var(--ink2);margin-top:2px;}
+  .ar .eu{text-align:right;white-space:nowrap;}
+  .ar .eu .e{font-family:var(--num);font-size:16px;font-weight:600;letter-spacing:-.4px;display:block;}
+  .ar .eu .i{font-family:var(--num);font-size:11.5px;color:var(--ink2);white-space:nowrap;}
+  .ar .sc{font-size:12px;color:var(--ink2);line-height:1.45;}
+  .ar .sc b{font-family:var(--num);color:var(--ink);}
+  .ar .sc .forte{font-weight:600;}
+  .ar .go{color:var(--ink2);font-size:17px;text-align:right;}
+  .ar:hover .go{color:var(--brand);}
+  @media(max-width:1100px){
+    .ar{grid-template-columns:1fr 116px 22px;grid-template-areas:'nm eu go' 'bar bar bar' 'sc sc sc';gap:8px 14px;}
+    .ar .nm{grid-area:nm;} .ar .eu{grid-area:eu;} .ar .devbar{grid-area:bar;} .ar .sc{grid-area:sc;} .ar .go{grid-area:go;}
+  }
+  /* la barra dentro la riga: stessa logica di prima, piu' bassa */
+  /* la barra dice soltanto da che parte e di quanto: il numero sta nel testo */
+  .ar .devbar{margin:0;height:18px;}
+  .ar .devbar.snella .punta{position:absolute;top:-3px;bottom:-3px;width:2.5px;border-radius:2px;
+    margin-left:-1.25px;box-shadow:0 0 0 2px #fff;}
+  .ar .devbar .obj .pill{font-size:10px;}
+  .ar .sc .dpp{font-family:var(--num);font-size:12px;color:var(--ink);margin-left:8px;}
+  /* quello che non e' un centro di costo sta sotto una riga di stacco */
+  .arsep{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+    margin-top:16px;padding-top:14px;border-top:2px solid var(--line);}
+  .arsep .et{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink2);font-weight:700;flex:none;}
+  .arsep .nt{font-size:12px;color:var(--ink2);line-height:1.45;flex:1 1 300px;}
+  .arlist.trasversale{margin-top:2px;}
+  .arlist.trasversale .ar{border-bottom:none;}
   .gaugegrid{display:grid;grid-template-columns:1fr 1fr minmax(230px,.85fr);gap:14px;margin-bottom:16px;}
   .gaugecard{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:16px 14px 18px;text-align:center;}
   .gaugecard .ghead{font-size:10.5px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:var(--ink2);margin-bottom:2px;}
@@ -1181,10 +1427,9 @@
     box-shadow:0 22px 60px rgba(0,0,0,.55);color:#E8E8E8;
     padding:17px 18px 15px;max-width:620px;width:100%;}
   html.litepg #modal>*{color:var(--ink);}
-  html.litepg .savewrap{color:var(--ink2);}
   #suggmodal .ph{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:12px;
     border-bottom:1px solid #2E2E2E;}
-  #suggmodal .ph h3{font-family:var(--num);font-size:16px;font-weight:700;margin:0;color:#fff;letter-spacing:-.3px;}
+  #suggmodal .ph h3{font-family:var(--sans);font-size:16px;font-weight:700;margin:0;color:#fff;letter-spacing:-.3px;}
   #suggmodal .ph .sub2{font-size:11.5px;color:#8F8F8F;flex:1;}
   #suggmodal .ph .mini{background:#262626;border:1px solid #3A3A3A;color:#C8C8C8;
     border-radius:9px;padding:5px 10px;font:inherit;font-size:11.5px;cursor:pointer;}
@@ -1722,7 +1967,7 @@
   /* il dettaglio merchandising non occupa più mezza pagina: è un pannello
      che si apre da qui e si richiude, così sotto restano i cruscotti,
      i consigli e le aree di costo tutti nella prima schermata */
-  .merchexp{height:36px;box-sizing:border-box;border:1.5px solid var(--porpora);background:#fff;
+  .merchexp{border-color:var(--line)!important;height:36px;box-sizing:border-box;border:1.5px solid var(--porpora);background:#fff;
     color:var(--porpora);border-radius:9px;padding:0 11px;font:inherit;font-size:15px;line-height:1;
     cursor:pointer;transition:transform .15s;}
   .merchexp:hover{background:var(--porpora-bg);}
@@ -1730,6 +1975,7 @@
   .merchexp.vuoto{display:none;}
   .merchpan{margin:0 0 14px;}
   .merchpan .merchbox{margin-bottom:0;}
+  .modesw button{align-self:stretch;}
   .modesw{display:inline-flex;align-items:center;gap:6px;height:36px;box-sizing:border-box;
     background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:0 5px 0 12px;}
   .modesw .ml{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink2);font-weight:700;}
@@ -1830,8 +2076,6 @@
   /* il bottone Salva non finisce sotto la barra in basso; in lite non serve:
      il Cruscotto non si modifica */
   /* il salvataggio e' automatico: sul telefono il bottone copriva le schede */
-  html.mobi .savewrap{display:none;}
-  html.litepg .savewrap{display:none;}
   /* sul telefono esiste una sola esperienza: lite. L'interruttore sparisce. */
   /* Sul telefono la riga degli interruttori diventa la testata: il marchio a
      sinistra, gli interruttori a destra, e il contenuto comincia SOTTO invece
@@ -1974,7 +2218,7 @@
   .savingbanner .big.neg{color:var(--bad)}
   .savingbanner .delta{font-size:14.5px;margin-left:auto;max-width:360px;}
   .obtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;}
-  .obtable th{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);font-weight:600;text-align:right;padding:7px 10px;border-bottom:2px solid var(--ink);}
+  .obtable th{font-size:var(--t-micro);text-transform:uppercase;letter-spacing:1.5px;color:var(--ink2);font-weight:var(--w-bd);text-align:right;padding:8px 10px;border-bottom:2px solid var(--ink);}
   .obtable th:first-child{text-align:left}
   .obtable td{padding:7px 10px;border-bottom:1px solid var(--line);font-family:var(--num);text-align:right;white-space:nowrap;}
   .obtable td:first-child{font-family:'Inter',sans-serif;font-weight:600;text-align:left;}
@@ -2210,7 +2454,7 @@
 <!-- finestra "Importa dati": accoglie i riquadri di caricamento delle tre sezioni -->
 <div id="impModal" hidden>
   <div class="impdlg">
-    <div class="imphead"><h3 id="impTitle">Importa dati</h3><button class="impx" id="impClose" title="chiudi">✕</button></div>
+    <div class="imphead"><h3 id="impTitle">Importa dati</h3><button class="impx" id="impClose" title="chiudi" aria-label="chiudi"><i data-ico="chiudi" data-px="16"></i></button></div>
     <div class="impbody" id="impBody"></div>
     <div class="impfoot"><button class="btn small" id="impDone">Chiudi</button></div>
   </div>
@@ -2291,7 +2535,6 @@
     <div class="gb" data-gb="cru">
       <button data-page="dash" class="active">Cruscotto dell'attività</button>
       <div class="grp">Le aree</div>
-      <button data-page="rica">Ricavi</button>
       <button data-page="ce">Materia prima</button>
       <button data-page="ru">Risorse umane</button>
       <button data-page="sg">Spese generali</button>
@@ -2355,33 +2598,47 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v160</b></span><span class="savestate" id="savestate"></span>
-    <span class="cloud">☁ <span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v161</b></span><span class="savestate" id="savestate"></span>
+    <span class="cloud"><i data-ico="nuvola" data-px="14"></i><span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
   <div class="toolsrow">
     <span class="moblogo" id="mobLogo" aria-hidden="true"></span>
-    <div class="topbtns">
+    <!-- DOVE SONO: il cliente aperto, e le azioni che lo riguardano -->
+    <div class="tbz tbz-ctx">
       <select id="clientSelect" class="clientsel cli" title="cambia cliente"></select>
-      <button class="btn ghost" id="btnNewClient">+ Cliente</button>
-      <button class="btn ghost cli" id="btnDelClient" title="elimina il cliente corrente">Elimina</button>
-      <label class="btn ghost ico" for="fileInput" title="Importa documenti — bilanci Excel, conti economici PDF o backup .json">⤒</label>
-      <input type="file" id="fileInput" accept=".xlsx,.xlsm,.pdf,.json">
-      <button class="btn ghost ico" id="btnExport" title="Backup dati — scarica tutti i clienti in un file .json">⤓</button>
-      <button class="btn ghost ico cli" id="btnReset" title="Azzera dati — svuota il cliente corrente">↺</button>
-      <button class="btn cli" onclick="window.print()">Stampa report</button>
-      <button class="btn savemini" data-save="mini" title="Salva ora (Ctrl/Cmd + S)" aria-label="Salva ora">💾</button>
+      <div class="tbmenu">
+        <button class="iconbtn" id="btnAzioni" type="button" aria-haspopup="true" aria-expanded="false"
+          title="Altre azioni" aria-label="Altre azioni"><i data-ico="altro" data-px="18"></i></button>
+        <div class="tbdrop" id="tbDrop" hidden role="menu">
+          <button class="voce" id="btnNewClient" type="button" role="menuitem"><i data-ico="piu"></i>Nuovo cliente</button>
+          <label class="voce" for="fileInput" role="menuitem"><i data-ico="importa"></i>Importa documenti…</label>
+          <input type="file" id="fileInput" accept=".xlsx,.xlsm,.pdf,.json">
+          <button class="voce" id="btnExport" type="button" role="menuitem"><i data-ico="esporta"></i>Scarica backup di tutti i clienti</button>
+          <div class="sep"></div>
+          <button class="voce pericolo cli" id="btnReset" type="button" role="menuitem"><i data-ico="azzera"></i>Azzera i dati di questo cliente</button>
+          <button class="voce pericolo cli" id="btnDelClient" type="button" role="menuitem"><i data-ico="cestino"></i>Elimina questo cliente</button>
+        </div>
+      </div>
     </div>
     <div class="toolsright">
       <span class="merchsw" id="merchSw" title="il merchandising entra nei conti, ne resta fuori, oppure si guarda da solo">
         <span class="ml">Merch</span>
         <button type="button" data-merch="incl">Acceso</button><button type="button" data-merch="escl">Spento</button><button type="button" data-merch="solo">Isolato</button>
       </span>
-      <button class="merchexp" id="merchExp" onclick="merchPan()" title="dettaglio: gli stessi conti con e senza merchandising">⌄</button>
+      <button class="merchexp" id="merchExp" onclick="merchPan()" title="dettaglio: gli stessi conti con e senza merchandising" aria-label="dettaglio merchandising"><i data-ico="giu" data-px="15"></i></button>
       <div class="modesw" id="modesw"><span class="ml">Modalità</span>
         <button type="button" data-mode="lite">Lite</button>
         <button type="button" data-mode="pro">Pro</button></div>
-      <button class="vistabtn" id="vistabtn" onclick="toggleVista()">📱 Vista mobile</button>
+      <button class="vistabtn solaicona" id="vistabtn" onclick="toggleVista()"
+        title="Anteprima su schermo di telefono" aria-label="Anteprima mobile"><i data-ico="telefono"></i></button>
+      <span class="tbsep" aria-hidden="true"></span>
+      <button class="btn cli" id="btnStampa" onclick="window.print()" title="Stampa il report del periodo"><i data-ico="stampa"></i>Stampa</button>
+      <!-- il salvataggio e il suo stato: un solo oggetto, accanto agli altri comandi -->
+      <button class="salvabtn cli" data-save="fab" id="btnSalva" title="Salva ora (Ctrl/Cmd + S)">
+        <i data-ico="salva" data-px="16"></i><span class="tx">Salva</span>
+        <span class="spia ok" id="spiaSalva">tutto salvato</span>
+      </button>
     </div>
     <!-- l'assistente e le notifiche: due soli tasti, sempre nello stesso posto -->
     <div class="topaz">
@@ -2398,7 +2655,7 @@
     <div>
       <div class="clientline">
         <h1><input id="clientName" title="Nome cliente — clicca per modificare" placeholder="Nome cliente"></h1>
-        <button class="namepen" id="btnRename" title="Rinomina il cliente">✎</button>
+        <button class="namepen" id="btnRename" title="Rinomina il cliente" aria-label="Rinomina il cliente"><i data-ico="matita" data-px="15"></i></button>
         <span class="annosw cli" title="anno di lavoro del cliente">
           <span class="al">Anno</span>
           <select id="annoSel"></select>
@@ -2623,10 +2880,6 @@
   </div>
 
   <footer>Elaborazione <b>Planet One</b> · bilancio extracontabile, importi IVA esclusa · incidenze calcolate sui mesi con ricavi consuntivati</footer>
-  <div class="savewrap">
-    <span class="spia ok" id="spiaSalva">tutto salvato</span>
-    <button class="savefab" data-save="fab" title="Salva ora (Ctrl/Cmd + S)"><span class="ic">💾</span><span class="tx">Salva</span></button>
-  </div>
 </div></div>
 </div>
 
@@ -3369,10 +3622,14 @@ function suggerimenti(a, t, complete){
 }
 
 /* il pannello dei suggerimenti: si apre dal pulsante accanto al recupero */
+/* il periodo decide il nome: su dodici mesi non sono «del mese» */
+function suggTitolo(){
+  return scope==='ytd' ? 'Suggerimenti del periodo' : 'Suggerimenti di '+MESI[scope];
+}
 function apriSugg(){
   const pan=document.getElementById('suggpan'); if(!pan||!SUGG.length) return;
   const per = (scope!=='ytd' && MESI[scope]) ? MESI[scope]+' '+S.anno : 'anno '+S.anno;
-  pan.innerHTML = `<div class="ph"><h3>Suggerimenti del mese</h3>
+  pan.innerHTML = `<div class="ph"><h3>${suggTitolo()}</h3>
       <div class="sub2">${(S.cliente||'Cliente')} · ${per} · dalle cure del metodo</div>
       <button class="mini" onclick="stampaSugg()" style="margin-left:auto">Scarica PDF</button>
       <div class="x" onclick="chiudiSugg()">✕</div></div>
@@ -3511,7 +3768,8 @@ function syncMobi(){
 function toggleVista(){
   const h=document.documentElement, on=h.classList.toggle('mob');
   const b=document.getElementById('vistabtn');
-  if(b) b.textContent = on ? '🖥 Vista desktop' : '📱 Vista mobile';
+  if(b){ b.innerHTML = on ? ico('schermo') : ico('telefono');
+         b.title = on ? 'Torna alla vista da computer' : 'Anteprima su schermo di telefono'; }
   try{ localStorage.setItem('p1:vista', on?'mob':''); }catch(e){}
   syncMobi();
   if(typeof litePg==='function') litePg();
@@ -3632,22 +3890,38 @@ function quadroMese(m, t, isM){
   const nota = qmBU==='tot'
     ? "Per ogni centro di costo l'importo del periodo e, accanto, la sua incidenza sui ricavi a semaforo."
     : `Solo la quota ${BU.et}: materia prima diretta, cucina o bar per intero, sala e management ripartiti per incidenza dei ricavi, spese generali secondo la regola scelta. Gli altri ricavi restano fuori.`;
-  return `<section>
+  const chiuso = qmChiuso();
+  return `<section class="qmsez${chiuso?' chiusa':''}">
     <div class="sechead">
       <div><h2>Quadro ${perMese?'mese per mese':'per trimestre'}</h2>
       <div class="sub">${nota}${isM&&perMese?' Il mese selezionato è evidenziato.':''}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         ${sw('data-qmper',[['mese','Mese'],['trim','Trimestre']],qmPer,'Vista')}
         ${sw('data-qmbu',[['tot','Totale'],['food','Food'],['bev','Beverage']],qmBU,'Business unit')}
+        <button class="qmtog" id="qmTog" title="${chiuso?'mostra la tabella':'nascondi la tabella'}"
+          aria-expanded="${chiuso?'false':'true'}">${chiuso?'Mostra':'Nascondi'}<span class="ch">${ico('giu',14)}</span></button>
       </div>
     </div>
-    <div style="overflow-x:auto"><table class="obtable quadro">
+    <div class="qmcorpo" style="overflow-x:auto"><table class="obtable quadro">
       <tr><th>${perMese?'Mese':'Trimestre'}</th><th>Fatturato</th><th>Risorse umane</th><th>Materia prima</th><th>Spese generali</th><th>Margine operativo</th></tr>
       ${riga(tot,'tot')}
       ${righe.map(x=>riga(x, isM&&perMese&&x.i===scope?'cur':'')).join('')}
     </table></div>
   </section>`;
 }
+/* la scelta di tenerla chiusa resta fra una sessione e l'altra */
+function qmChiuso(){ try{ return localStorage.getItem('p1:qmchiuso')==='1'; }catch(e){ return false; } }
+function qmApriChiudi(){
+  const sez=document.querySelector('.qmsez'); if(!sez) return;
+  const ora=!sez.classList.contains('chiusa');
+  sez.classList.toggle('chiusa', ora);
+  try{ localStorage.setItem('p1:qmchiuso', ora?'1':'0'); }catch(e){}
+  const b=document.getElementById('qmTog');
+  if(b){ b.innerHTML=(ora?'Mostra':'Nascondi')+'<span class="ch">'+ico('giu',14)+'</span>';
+         b.setAttribute('aria-expanded', ora?'false':'true');
+         b.title = ora?'mostra la tabella':'nascondi la tabella'; }
+}
+document.addEventListener('click', e=>{ if(e.target.closest('#qmTog')) qmApriChiudi(); });
 
 /* scheda del riepilogo per area, con il colore della zona di allerta del centro di costo */
 /* I costi nascosti non sono una voce in più: stanno DENTRO la materia prima.
@@ -3722,6 +3996,202 @@ function gaugeHTML(name, subtitle, pct, euro, target, steps, maxExtra, ricavi, f
       <div class="val ${dpp>=0?'dx':'sx'}${Math.abs(half)>38?' dentro':''}" style="left:${xVal.toFixed(2)}%;color:${dpp>0?col:'var(--ok)'}">${dppTxt}</div>
     </div>
   </div>`;
+}
+
+
+/* ================= M1 · LE CINQUE BARRE ANALITICHE =================
+   Prima il cruscotto diceva due volte le stesse cose: una riga con la barra
+   dello scostamento e, piu' sotto, una scheda con gli stessi euro e la stessa
+   incidenza. Qui le due cose diventano una riga sola, che risponde in ordine
+   alle domande che ci si fa guardando un centro di costo: quanto, quanto pesa,
+   dove sta rispetto all'obiettivo, quanto vale la distanza, dove si approfondisce.
+
+   La barra e' quella di prima e si legge allo stesso modo: l'obiettivo al
+   centro, uguale in ogni riga, e il pieno che parte da li'.                  */
+function m1Dpp(p, target){
+  const dpp=p-target;
+  return Math.abs(dpp)<0.05 ? 'in linea' : (dpp>=0?'+':'−')+fmtNum(Math.abs(dpp))+' p.p.';
+}
+function devBarHTML(p, target, steps, span, z){
+  const dpp=p-target;
+  const half=Math.max(-1,Math.min(1,dpp/span))*50;
+  const oltre=Math.abs(dpp)>span;
+  const col=['var(--ok)','var(--warn)','var(--hot)','var(--bad)'][z];
+  const xVal=50+half;
+  return `<div class="devbar snella">
+    <div class="zones">
+      <div class="z-ok"></div>
+      <div class="z-warn" style="width:${(steps[0]/span*50).toFixed(2)}%"></div>
+      <div class="z-hot" style="width:${((steps[1]-steps[0])/span*50).toFixed(2)}%"></div>
+      <div class="z-bad"></div>
+    </div>
+    <div class="fill verde" style="width:${Math.min(xVal,50).toFixed(2)}%"></div>
+    ${dpp>0?`<div class="fill extra${oltre?' oltre':''}" style="left:50%;width:${half.toFixed(2)}%;background:${col}"></div>`:''}
+    <div class="obj"><span class="pill">${fmtNum(target)}%</span></div>
+    <div class="punta" style="left:${xVal.toFixed(2)}%;background:${dpp>0?col:'var(--ok)'}"></div>
+  </div>`;
+}
+/* una riga per centro di costo */
+function areaRiga(opt){
+  /* opt: {pagina, nome, sotto, euro, inc (frazione), target, steps, span,
+           forchetta, dettaglio} */
+  if(!isFinite(opt.inc)) return '';
+  const p=opt.inc*100, t=num(opt.target);
+  const z = opt.forchetta ? mktZona(p,t) : zone(opt.inc,t,opt.steps);
+  const scost=(opt.inc - t/100)*opt.ricavi;
+  const inLinea=Math.abs(p-t)<0.05;
+  /* la traduzione in euro dello scostamento si dice per quello che e': la
+     distanza dall'obiettivo. Non e' un risparmio gia' ottenuto ne' una somma
+     che si incassa tagliando, e scriverlo cosi' sarebbe una promessa. */
+  const tradotto = inLinea ? 'in linea con l\'obiettivo'
+    : opt.forchetta
+      ? (scost>0 ? `<b>${fmtE(scost)}</b> sopra il centro della fascia`
+                 : `<b>${fmtE(-scost)}</b> sotto il centro: per arrivarci servirebbe spendere di pi&ugrave;`)
+      : (scost>0 ? `<span class="forte">${fmtE(scost)}</span> di distanza dall'obiettivo sul periodo`
+                 : `<b>${fmtE(-scost)}</b> sotto l'obiettivo`);
+  return `<div class="ar" data-goto="${opt.pagina}">
+    <div class="nm">${opt.nome}<small>${opt.sotto||''}</small></div>
+    <div class="eu"><span class="e">${fmtE(opt.euro)}</span>
+      <span class="i">${fmtP(opt.inc)} sui ricavi</span></div>
+    ${devBarHTML(p, t, opt.steps, opt.span, z)}
+    <div class="sc"><span class="verdict ${ZC[z]}">${
+      opt.forchetta ? (z===0?'in fascia':(p<t?'sotto la fascia':'sopra la fascia')) : ZN[z]}</span>
+      <b class="dpp">${m1Dpp(p,t)}</b><br>
+      ${tradotto}${opt.dettaglio?'<br>'+opt.dettaglio:''}</div>
+    <div class="go">${ico('destra',16)}</div>
+  </div>`;
+}
+/* i costi nascosti hanno una logica loro: non sono un centro di costo in piu',
+   stanno DENTRO la materia prima, e si misurano in punti di scarto fra il
+   bilancio e quello che dicono le schede. Stessa grammatica, numeri diversi. */
+function areaRigaCN(a){
+  const c = (a && a.ricavi>0) ? cnConfronto() : null;
+  const tgt = num(S.targets.cn);
+  if(!c) return `<div class="ar" data-goto="cn">
+    <div class="nm">Costi nascosti<small>sprechi, omaggi, dosi fuori scheda</small></div>
+    <div class="eu"><span class="e">—</span><span class="i">non calcolabili</span></div>
+    <div class="devbar vuota"></div>
+    <div class="sc">${CNV && !CNV.nProd
+      ? 'servono le schede costo col venduto: l\'archivio prodotti non &egrave; ancora stato importato'
+      : 'servono le schede costo, oppure le incidenze teoriche scritte a mano'}</div>
+    <div class="go">${ico('destra',16)}</div></div>`;
+  const dpp=(c.incReale-c.incTeor)*100;
+  const z = dpp<=tgt ? 0 : dpp<=tgt*2 ? 2 : 3;
+  return `<div class="ar" data-goto="cn">
+    <div class="nm">Costi nascosti<small>gi&agrave; dentro la materia prima, non si sommano</small></div>
+    <div class="eu"><span class="e">${dpp>=0?'+':''}${fmtNum(Math.round(dpp*10)/10)} p.p.</span>
+      <span class="i">${fmtE(c.oltre)} di scarto</span></div>
+    ${devBarHTML(dpp, tgt, [tgt, tgt*2], Math.max(tgt*3,6), z)}
+    <div class="sc"><span class="verdict ${ZC[z]}">${dpp<=tgt?'Fisiologico':dpp<=tgt*2?'Da indagare':'Dispersione'}</span>
+      <b class="dpp">obiettivo &le; ${fmtNum(tgt)} p.p.</b><br>
+      scarto fra bilancio e schede costo &middot; copertura ${fmtNum(Math.round(c.cop*10)/10)}% del venduto</div>
+    <div class="go">${ico('destra',16)}</div>
+  </div>`;
+}
+
+/* ================= M1 · LA COMPOSIZIONE DEI RICAVI =================
+   I ricavi non sono piu' una voce di menu a se': stanno qui, dove si guarda
+   come va il locale. La tabella per inserirli e modificarli resta quella di
+   sempre e si apre con un tasto — consultare e compilare sono due gesti
+   diversi e non devono stare nella stessa schermata.                        */
+let M1MESI=[];          /* i mesi consuntivati del periodo, per le note di contorno */
+function dashRicavi(a, isM){
+  const tot=num(a.ricavi);
+  const f=num(a.ricaviFood), b=num(a.ricaviBev);
+  const altri=Math.max(0, tot-f-b);
+  const merch=num(a.ricaviMerch);
+  const q = v => tot>0 ? v/tot*100 : 0;
+  const voce=(col,nome,euro,extra)=>euro>0||nome==='Altri ricavi'?`<div class="voce">
+    <i class="pal" style="background:${col}"></i>
+    <span class="n">${nome}${extra?`<br><small style="color:var(--ink2)">${extra}</small>`:''}</span>
+    <span class="e nume">${fmtE(euro)}</span>
+    <span class="q">${fmtNum(Math.round(q(euro)*10)/10)}%</span></div>`:'';
+  return `<div class="blk rcomp">
+    <div class="bh">
+      <div><h2>I ricavi del periodo</h2>
+        <div class="sub">Da qui nascono tutte le incidenze: ogni percentuale del cruscotto ha questo numero al denominatore.</div></div>
+      <div class="az"><button class="btn small ghost" onclick="vaiDa('rica')">Gestisci ricavi</button></div>
+    </div>
+    <div class="tot nume">${fmtE(tot)}</div>
+    <div class="tsub">${isM ? MESI[scope]+' '+S.anno : `${a.n} mes${a.n===1?'e':'i'} consuntivat${a.n===1?'o':'i'} · media ${fmtE(tot/(a.n||1))} al mese`}${
+      merch>0?` · di cui merchandising ${fmtE(merch)}`:''}</div>
+    <div class="barra">
+      ${f>0?`<i style="width:${q(f)}%;background:var(--food)"></i>`:''}
+      ${b>0?`<i style="width:${q(b)}%;background:var(--bev)"></i>`:''}
+      ${altri>0?`<i style="width:${q(altri)}%;background:#9A958A"></i>`:''}
+    </div>
+    ${voce('var(--food)','Cucina', f)}
+    ${voce('var(--bev)','Bar', b)}
+    ${altri>0?voce('#9A958A','Altri ricavi', altri):''}
+    ${(() => {
+      if(isM || !(a.n>1)) return '';
+      const vis=M1MESI.filter(x=>x.ricavi>0);
+      if(vis.length<2) return '';
+      const su=vis.reduce((p,x)=>x.ricavi>p.ricavi?x:p), giu=vis.reduce((p,x)=>x.ricavi<p.ricavi?x:p);
+      return `<div class="rfoot">Il mese pi&ugrave; alto &egrave; <b>${su.mese}</b> con ${fmtE(su.ricavi)},
+        il pi&ugrave; basso <b>${giu.mese}</b> con ${fmtE(giu.ricavi)}.</div>`;
+    })()}
+  </div>`;
+}
+
+
+
+/* il menu delle azioni sul cliente: si apre, si chiude fuori e con Escape */
+function tbMenu(apri){
+  const b=document.getElementById('btnAzioni'), d=document.getElementById('tbDrop');
+  if(!b||!d) return;
+  const on = apri===undefined ? d.hidden : !!apri;
+  d.hidden=!on; b.setAttribute('aria-expanded', on?'true':'false');
+}
+document.addEventListener('click', e=>{
+  if(e.target.closest('#btnAzioni')){ e.preventDefault(); tbMenu(); return; }
+  const d=document.getElementById('tbDrop');
+  if(d && !d.hidden && !e.target.closest('#tbDrop')) tbMenu(false);
+  /* scegliendo una voce il menu si chiude: resta aperto solo se si e' cliccato a vuoto */
+  if(e.target.closest('#tbDrop .voce')) setTimeout(()=>tbMenu(false), 0);
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') tbMenu(false); });
+
+/* ================= LE ICONE =================
+   Nel markup convivevano tre alfabeti: emoji a colori (il dischetto, il
+   telefono, il monitor), frecce tipografiche prese dai caratteri (⤒ ⤓ ↺ ⌄)
+   e icone disegnate a tratto. Le prime due cambiano forma da un sistema
+   operativo all'altro e non si intonano a niente; la terza e' gia' quella
+   giusta, usata dall'assistente e dalle notifiche.
+
+   Qui c'e' il disegno di quelle che servono, nello stesso tratto: 1,7 di
+   spessore, estremita' arrotondate, nessuna dipendenza esterna.            */
+const ICO = {
+  importa:'<path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+  esporta:'<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
+  azzera:'<path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v5h5"/>',
+  stampa:'<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+  salva:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+  telefono:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
+  schermo:'<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  piu:'<path d="M12 5v14M5 12h14"/>',
+  cestino:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2L18 7"/><path d="M9 7V4h6v3"/>',
+  altro:'<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+  giu:'<path d="m6 9 6 6 6-6"/>',
+  destra:'<path d="m9 6 6 6-6 6"/>',
+  spunta:'<path d="m5 13 4.5 4.5L19 7"/>',
+  chiudi:'<path d="M6 6l12 12M18 6L6 18"/>',
+  matita:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>',
+  avviso:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/>',
+  nuvola:'<path d="M6.5 19A4.5 4.5 0 0 1 6 10a6 6 0 0 1 11.7-1.3A4 4 0 0 1 17.5 19z"/>'
+};
+/* i segnaposto <i data-ico="..."> diventano disegni appena la pagina e' pronta */
+function icoRiempi(dove){
+  (dove||document).querySelectorAll('i[data-ico]').forEach(e=>{
+    if(e.dataset.fatto) return;
+    e.outerHTML = ico(e.dataset.ico, +e.dataset.px||17);
+  });
+}
+function ico(nome, px){
+  const d=ICO[nome]; if(!d) return '';
+  return `<svg class="ic" width="${px||17}" height="${px||17}" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true">${d}</svg>`;
 }
 
 /* ================================================================
@@ -3825,7 +4295,7 @@ function gaugeSVG(fasce, tVal, ticks, colVal){
   });
   const pv=gaArc(0,Math.max(0,Math.min(1,tVal)),GA.r);
   if(pv) d+=`<path d="${pv}" stroke="${colVal}" stroke-width="${GA.sw-8}" fill="none"/>`;
-  return `<svg class="gasvg" viewBox="0 0 ${GA.w} ${GA.h}" role="img">
+  return `<svg class="gasvg" viewBox="0 4 ${GA.w} ${GA.h-18}" role="img">
     ${d}${(ticks||[]).join('')}${gaNeedle(tVal)}
   </svg>`;
 }
@@ -6131,39 +6601,46 @@ function dashGauges(a, t, isM, ricaviNote){
   );
   const rp = recuperoPot(a, t);
   const recupero = rp.tot;
-  return `<div class="gaugegrid">
-    <div class="gaugecard">
-      <div class="ghead">Fatturato${isM?' · '+MESI[scope]:''}</div>
+  /* I due quadranti restano quello che sono — stessa scala, stesse tacche,
+     stesse soglie — e prendono tutta la riga in alto. Prime cost e recupero
+     scendono sotto: contano, ma vengono dopo. */
+  const pc = primeCost(a,t);
+  return `<div class="qdgrid">
+    <div class="qd">
+      <div class="qh">Fatturato${isM?' · '+MESI[scope]:''}</div>
       ${fatturatoSvg}
-      <div class="gval">${fmtE(a.ricavi)}</div>
-      <div class="gnote">${verdetto}</div>
-      <div class="gnote small">pareggio <b>${fmtE(be)}</b> · obiettivo <b>${fmtE(obiettivo)}</b><br><span class="gsub">${ricaviNote||''}</span></div>
+      <div class="qv nume">${fmtE(a.ricavi)}</div>
+      <div class="qs">${verdetto}</div>
+      <div class="qn">pareggio <b>${fmtE(be)}</b> &middot; obiettivo <b>${fmtE(obiettivo)}</b>${
+        ricaviNote?'<br>'+ricaviNote:''}</div>
     </div>
-    <div class="gaugecard">
-      <div class="ghead">Margine operativo${isM?' · '+MESI[scope]:''}</div>
+    <div class="qd">
+      <div class="qh">Margine operativo${isM?' · '+MESI[scope]:''}</div>
       ${margineSvg}
-      <div class="gval ${a.ro<0?'neg':'pos'}">${fmtE(a.ro)}</div>
-      <div class="gnote"><span class="verdict ${roPct<0?'v-bad':roPct<utile?'v-warn':'v-ok'}">${fmtP(a.ro/a.ricavi)} sui ricavi</span></div>
-      <div class="gnote small">
-        ${a.ro<0 ? `mancano <b>${fmtE(-a.ro)}</b> al pareggio` : `<b>${fmtE(a.ro)}</b> sopra il pareggio`}<br>
-        ${recupero>0 ? `con le aree sopra obiettivo rientrate sarebbe <b>${fmtE(rp.ro)}</b> (${fmtP(rp.ro/a.ricavi)})` : `tutte le aree sono in obiettivo`}
-      </div>
+      <div class="qv nume ${a.ro<0?'neg':'pos'}">${fmtE(a.ro)}</div>
+      <div class="qs"><span class="verdict ${roPct<0?'v-bad':roPct<utile?'v-warn':'v-ok'}">${fmtP(a.ro/a.ricavi)} sui ricavi &middot; obiettivo ${fmtNum(utile)}%</span></div>
+      <div class="qn">${a.ro<0 ? `mancano <b>${fmtE(-a.ro)}</b> al pareggio` : `<b>${fmtE(a.ro)}</b> sopra il pareggio`}<br>
+        ${recupero>0 ? `con le aree sopra obiettivo rientrate sarebbe <b>${fmtE(rp.ro)}</b> (${fmtP(rp.ro/a.ricavi)})`
+                     : `tutte le aree sono in obiettivo`}</div>
     </div>
-    <div class="gaugeside">
-      ${(()=>{const pc=primeCost(a,t); if(!pc) return '';
-        return `<div class="kpi"><div class="lbl">Prime cost<span class="verdict ${ZC[pc.z]}">${ZN[pc.z]}</span></div>
-          <div class="val">${fmtP(pc.inc)}</div>
-          <div class="note">materia prima + personale, ${fmtE(pc.euro)} · obiettivo ${fmtNum(pc.tgt)}% · soglia di rischio 70%</div></div>`;})()}
-      <div class="kpi highlight"><div class="lbl">${recupero>0?'Recupero potenziale':'Tutte le aree in obiettivo'}</div><div class="val">${recupero>0?fmtE(recupero):'—'}</div><div class="note">${recupero>0
-        ? `${rp.aree.map(x=>`${x.n} <b>${fmtE(x.e)}</b>`).join(' · ')}${isM?' nel mese':''}. Le aree già in obiettivo restano dove sono.`
-        : `niente da recuperare sui costi${isM?' nel mese':''}: la leva è la crescita dei ricavi`}</div></div>
-      ${SUGG && SUGG.length ? `<div class="suggbtn" onclick="apriSugg()">
-        <div class="pt">${SUGG.length}</div>
-        <div class="tx"><div class="t1">Suggerimenti del mese</div>
-          <div class="t2">Il primo vale ${fmtE(SUGG[0].euro)}. Aprili per vederli tutti.</div></div>
-        <div class="ch">⌄</div>
-      </div>` : ''}
-    </div>
+  </div>
+  <div class="kpirow">
+    ${pc ? `<div class="kpic"><div class="lbl">Prime cost<span class="verdict ${ZC[pc.z]}">${ZN[pc.z]}</span></div>
+      <div class="val nume">${fmtP(pc.inc)}</div>
+      <div class="note">materia prima + personale, <b>${fmtE(pc.euro)}</b> &middot; obiettivo ${fmtNum(pc.tgt)}% &middot; soglia di rischio 70%</div></div>`
+      : `<div class="kpic"><div class="lbl">Prime cost</div><div class="val nume">—</div>
+         <div class="note">servono materia prima e personale caricati</div></div>`}
+    <div class="kpic forte"><div class="lbl">${recupero>0?'Recupero potenziale':'Tutte le aree in obiettivo'}</div>
+      <div class="val nume">${recupero>0?fmtE(recupero):'—'}</div>
+      <div class="note">${recupero>0
+        ? `${rp.aree.map(x=>`${x.n} <b>${fmtE(x.e)}</b>`).join(' &middot; ')}${isM?' nel mese':''}. &Egrave; quanto vale riportarle in obiettivo, non un risparmio gi&agrave; in cassa.`
+        : `niente da recuperare sui costi${isM?' nel mese':''}: la leva &egrave; la crescita dei ricavi`}</div></div>
+    ${SUGG && SUGG.length
+      ? `<div class="kpic azione" onclick="apriSugg()"><div class="lbl">${suggTitolo()}</div>
+          <div class="val nume">${SUGG.length}</div>
+          <div class="note">il primo vale <b>${fmtE(SUGG[0].euro)}</b> &middot; aprili per vederli tutti &rsaquo;</div></div>`
+      : `<div class="kpic"><div class="lbl">${suggTitolo()}</div><div class="val nume">—</div>
+          <div class="note">nessuna azione correttiva aperta su questo periodo</div></div>`}
   </div>`;
 }
 
@@ -6263,86 +6740,87 @@ function renderDash(){
   SUGG = suggerimenti(a, t, isM ? [m.months[scope]] : m.complete);
   renderDashLite(a, t, m, isM);
 
-  dashBody.innerHTML=`
+  dashBody.innerHTML=`<div class="m1">
   ${dashGauges(a, t, isM, ricaviNote)}
 
-  <section>
-    <h2>Incidenze vs obiettivo${isM?` · ${MESI[scope]}`:''}</h2>
-    <div class="sub">La linea nera è l'obiettivo Planet One, sempre nello stesso punto in ogni riga. La barra verde è la spesa fino all'obiettivo; quello che la supera prende il colore della zona di allerta.</div>
-    ${gaugeHTML('Risorse umane','costo del personale su ricavi', a.incRu, a.ru, t.ru, [5,10], 20, a.ricavi)}
-    ${gaugeHTML('Materia prima','food + beverage su ricavi', a.incMp, a.mp, t.mp, [5,10], 20, a.ricavi)}
-    ${gaugeHTML('Spese generali','costi indiretti su ricavi', a.incSg, a.sg, t.sg, [5,10], 20, a.ricavi)}
-    ${a.mk>0 || num(t.mk)>0 ? gaugeHTML('Marketing','promozione su ricavi · fascia, non tetto', a.incMk, a.mk, t.mk, [1,2], 4, a.ricavi, true) : ''}
-  </section>
+  <div class="riga due">
+    ${(M1MESI = m.complete), dashRicavi(a, isM)}
+    <div class="blk piatto">
+      <div class="bh"><div><h2>Andamento economico</h2>
+        <div class="sub">${isM?`Tutti i mesi consuntivati; ${MESI[scope]} è evidenziato in ottone.`
+          :'Ricavi e costi totali a colonne, il margine operativo a linea, mese per mese.'}</div></div></div>
+      <div class="chartbox" style="padding:0 20px 18px"><canvas id="chMesi"></canvas></div>
+    </div>
+  </div>
 
-  <section>
-    <h2>Riepilogo per area</h2>
-    <div class="sub">Le voci chiave di ogni pagina in un colpo d'occhio; clicca una card per aprire il dettaglio.</div>
-    <div class="areagrid">
-      <div class="acard" data-goto="ce">
-        <div class="al">Ricavi</div>
-        <div class="av">${fmtE(a.ricavi)}</div>
-        <div class="ax"><span style="color:var(--food-dk);font-weight:600">Food ${fmtE(a.ricaviFood)}</span> · <span style="color:var(--bev-dk);font-weight:600">Beverage ${fmtE(a.ricaviBev)}</span><br>${a.n} ${a.n===1?'mese consuntivato':'mesi consuntivati'}</div>
-        <div class="go">Apri conto economico →</div>
-      </div>
-      ${areaCard('ru','Risorse umane', a.ru, a.incRu, t.ru, [5,10],
-        (()=>{const att=S.ru.filter(p=>p.m.some(v=>num(v)>0)).length, tot=S.ru.length;
-          return `${att} ${att===1?'persona attiva':'persone attive'} su ${tot} in organico`;})(), 'Apri risorse umane')}
-      ${areaCard('ce','Materia prima', a.mp, a.incMp, t.mp, [5,10],
-        `Food ${fmtE(a.mpFood)} · Beverage ${fmtE(a.mpBev)}`, 'Apri conto economico')}
-      ${areaCard('sg','Spese generali', a.sg, a.incSg, t.sg, [5,10],
-        (()=>{const g={};S.sg.forEach(c=>{g[c.gruppo]=(g[c.gruppo]||0)+c.m.reduce((x,v)=>x+num(v),0);});const top=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];return top&&top[1]>0?'gruppo principale: '+top[0]:'nessuna voce caricata';})(),
-        'Apri spese generali')}
-      ${areaCard('mkt','Marketing', a.mk, a.incMk, t.mk, [0,0],
-        (()=>{
-          if(!(a.mk>0)) return 'nessuna spesa riconosciuta: o non ce n\'è, o è dentro un\'altra voce';
+  <div class="blk">
+    <div class="bh"><div><h2>I quattro centri di costo</h2>
+      <div class="sub">L'obiettivo Planet One è sempre al centro della barra, uguale in ogni riga: a sinistra si spende meno, a destra di più. Clicca una riga per aprire l'area.</div></div></div>
+    <div class="arlist">
+      ${areaRiga({pagina:'ce', nome:'Materia prima', sotto:'food + beverage su ricavi',
+        euro:a.mp, inc:a.incMp, target:t.mp, steps:[5,10], span:20, ricavi:a.ricavi,
+        dettaglio:`cucina ${fmtE(a.mpFood)} · bar ${fmtE(a.mpBev)}`})}
+      ${areaRiga({pagina:'ru', nome:'Risorse umane', sotto:'costo del personale su ricavi',
+        euro:a.ru, inc:a.incRu, target:t.ru, steps:[5,10], span:20, ricavi:a.ricavi,
+        dettaglio:(()=>{const att=S.ru.filter(p=>p.m.some(v=>num(v)>0)).length;
+          return `${att} ${att===1?'persona attiva':'persone attive'} su ${S.ru.length} in organico`;})()})}
+      ${areaRiga({pagina:'sg', nome:'Spese generali', sotto:'costi indiretti su ricavi',
+        euro:a.sg, inc:a.incSg, target:t.sg, steps:[5,10], span:20, ricavi:a.ricavi,
+        dettaglio:(()=>{const g={};S.sg.forEach(c=>{g[c.gruppo]=(g[c.gruppo]||0)+c.m.reduce((x,v)=>x+num(v),0);});
+          const top=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];
+          return top&&top[1]>0?'gruppo principale: '+top[0]:'nessuna voce caricata';})()})}
+      ${areaRiga({pagina:'mkt', nome:'Marketing', sotto:'promozione su ricavi · fascia, non tetto',
+        euro:a.mk, inc:a.incMk, target:t.mk, steps:[1,2], span:4, ricavi:a.ricavi, forchetta:true,
+        dettaglio:(()=>{ if(!(a.mk>0)) return 'nessuna spesa riconosciuta: o non ce n\'è, o è dentro un\'altra voce';
           const v={}; S.sg.filter(isMktSG).forEach(c=>{ v[c.nome]=(v[c.nome]||0)+c.m.reduce((x,n)=>x+num(n),0); });
           const top=Object.entries(v).sort((x,y)=>y[1]-x[1])[0];
-          return top&&top[1]>0 ? 'voce principale: '+top[0] : 'nessuna voce caricata';
-        })(),
-        'Apri marketing', true)}
-      ${cardCostiNascosti(a)}
+          return top&&top[1]>0 ? 'voce principale: '+top[0] : 'nessuna voce caricata'; })()})}
     </div>
-  </section>
-
-  ${quadroMese(m, t, isM)}
-
-  <section>
-    <h2>Materia prima · bilancio vs schede costo</h2>
-    <div class="sub">Inserisci l'incidenza teorica da schede costo (MenuProfits): lo scostamento col dato di bilancio misura la dispersione da indagare (sprechi, dosi, furti, errori di carico).</div>
-    <div class="mpsgrid">
-      ${mpsCard('Food', a.mpFood, a.ricaviFood, 'food')}
-      ${mpsCard('Beverage', a.mpBev, a.ricaviBev, 'bev')}
-      ${mpsTotCard(a)}
+    <div class="arsep">
+      <span class="et">Approfondimenti trasversali</span>
+      <span class="nt">Non &egrave; un quinto centro di costo da sommare ai quattro qui sopra:
+        misura le inefficienze gi&agrave; comprese in quei costi.</span>
     </div>
-  </section>
+    <div class="arlist trasversale">
+      ${areaRigaCN(a)}
+    </div>
+  </div>
 
-  <section>
-    <h2>Andamento mensile</h2>
-    <div class="sub">${isM?`Tutti i mesi consuntivati; ${MESI[scope]} è evidenziato in ottone.`:'Ricavi, costi totali e reddito operativo per mese consuntivato.'}</div>
-    <div class="chartbox"><canvas id="chMesi"></canvas></div>
-  </section>
-
+  <div class="riga mezzi">
   ${(a.ricaviFood>0||a.ricaviBev>0)?`
-  <section>
-    <h2>Food vs Beverage${isM?` · ${MESI[scope]}`:''}</h2>
-    <div class="sub">Scomposizione dei ricavi e delle incidenze per business unit. Cucina→Food, Bar→Beverage, Sala e Management ripartiti per incidenza dei ricavi.</div>
-    <div class="legend"><span><i style="background:var(--food)"></i>Food ${fmtP(a.ricaviFood/(a.ricaviFood+a.ricaviBev))}</span><span><i style="background:var(--bev)"></i>Beverage ${fmtP(a.ricaviBev/(a.ricaviFood+a.ricaviBev))}</span></div>
+  <div class="blk">
+    <div class="bh"><div><h2>Cucina e bar${isM?` · ${MESI[scope]}`:''}</h2>
+      <div class="sub">Ricavi e incidenze per business unit. Cucina→Food, Bar→Beverage; sala e management si ripartiscono per incidenza dei ricavi.</div></div></div>
+    <div class="legend"><span><i style="background:var(--food)"></i>Cucina ${fmtP(a.ricaviFood/(a.ricaviFood+a.ricaviBev))}</span><span><i style="background:var(--bev)"></i>Bar ${fmtP(a.ricaviBev/(a.ricaviFood+a.ricaviBev))}</span></div>
     <div class="splitbar"><div class="f" style="width:${(a.ricaviFood/(a.ricaviFood+a.ricaviBev)*100)}%"></div><div class="bv" style="flex:1"></div></div>
     <div class="bu">
       ${buCard('Food', a.ricaviFood, a.mpFood, a.ruFood, a.sgFood, t)}
       ${buCard('Beverage', a.ricaviBev, a.mpBev, a.ruBev, a.sgBev, t)}
     </div>
-  </section>`:''}`;
+  </div>`:''}
+
+  <div class="blk">
+    <div class="bh"><div><h2>Materia prima · bilancio contro schede costo</h2>
+      <div class="sub">L'incidenza teorica da schede costo contro quella di bilancio: la distanza fra le due è la dispersione da indagare — sprechi, dosi, omaggi, errori di carico.</div></div></div>
+    <div class="mpsgrid">
+      ${mpsCard('Food', a.mpFood, a.ricaviFood, 'food')}
+      ${mpsCard('Beverage', a.mpBev, a.ricaviBev, 'bev')}
+      ${mpsTotCard(a)}
+    </div>
+  </div>
+  </div>
+
+  ${quadroMese(m, t, isM)}
+  </div>`;
 
   killChart('mesi');
   const chartRows = m.complete.length ? m.complete : (isM?[m.months[scope]]:[]);
   const hl = i => (isM && chartRows[i] && chartRows[i].i===scope);
   charts.mesi=new Chart(document.getElementById('chMesi'),{
     data:{labels:chartRows.map(x=>x.mese.slice(0,3)),datasets:[
-      {type:'bar',label:'Ricavi',data:chartRows.map(x=>x.ricavi),backgroundColor:chartRows.map((x,i)=>hl(i)?'#F07F1F':'#2F3337'),borderRadius:6,order:2},
-      {type:'bar',label:'Costi totali',data:chartRows.map(x=>x.totCosti),backgroundColor:chartRows.map((x,i)=>hl(i)?'#DCC48F':'#C9C4B8'),borderRadius:6,order:3},
-      {type:'line',label:'Reddito operativo',data:chartRows.map(x=>x.ro),borderColor:'#C0392B',backgroundColor:'#C0392B',borderWidth:2.5,pointRadius:chartRows.map((x,i)=>hl(i)?6:4),tension:.3,order:1}
+      {type:'bar',label:'Ricavi',data:chartRows.map(x=>x.ricavi),backgroundColor:chartRows.map((x,i)=>hl(i)?'#F07F1F':'#5D6B79'),borderRadius:4,order:2},
+      {type:'bar',label:'Costi totali',data:chartRows.map(x=>x.totCosti),backgroundColor:chartRows.map((x,i)=>hl(i)?'#DCC48F':'#D5D0C6'),borderRadius:4,order:3},
+      {type:'line',label:'Margine operativo',data:chartRows.map(x=>x.ro),borderColor:'#1E7A4B',backgroundColor:'#1E7A4B',borderWidth:2.2,pointRadius:chartRows.map((x,i)=>hl(i)?5:3.2),tension:.28,order:1}
     ]},
     options:chartOpts()
   });
@@ -13931,7 +14409,7 @@ async function demoGenera(){
    niente: legge l'archivio e dice sì o no. */
 const CHK_MESI=[
   {k:'ric', t:'Ricavi',          g:'cruscotto', d:'incasso del mese diviso Food e Beverage, IVA esclusa',
-   dove:'Cruscotto · Ricavi'},
+   dove:'Cruscotto dell\'attività · Gestisci ricavi'},
   {k:'mp',  t:'Materia prima',   g:'cruscotto', d:'acquisti di cucina e di bar di competenza del mese',
    dove:'Cruscotto · Materia prima'},
   {k:'ru',  t:'Personale',       g:'cruscotto', d:'costo del lavoro per persona, lordo azienda',
@@ -15795,6 +16273,9 @@ function navInit(){
 /* la categoria che contiene la pagina aperta si apre da sola e si accende */
 function navSegna(p){
   let casa=null;
+  /* i ricavi non hanno piu' una voce loro: sono una vista del conto economico,
+     quindi si illumina quella */
+  if(p==='rica') p='ce';
   document.querySelectorAll('#nav .gb').forEach(b=>{
     const dentro=!!b.querySelector(`button[data-page="${p}"]`);
     const h=document.querySelector(`#nav .gh[data-g="${b.dataset.gb}"]`);
@@ -18425,8 +18906,12 @@ document.addEventListener('visibilitychange', async ()=>{
     try{ const r=await sbScarica(); if(r.presi) { await loadClients(); renderClientSelect(); if(current==='home') renderHome(); } }catch(e){}
   }
 });
+/* una linea sotto la barra solo quando c'e' del contenuto che le scorre sotto */
+addEventListener('scroll', ()=>{
+  document.documentElement.classList.toggle('scrollato', window.scrollY>6);
+}, {passive:true});
 (async ()=>{
-  navInit(); soonTitoli();
+  navInit(); soonTitoli(); icoRiempi();
   /* il marchio della testata mobile è lo stesso della barra laterale, clonato:
      duplicarne l'immagine nel file costerebbe qualche KB per niente */
   (()=>{ const src=document.querySelector('.side .logo img'), dove=document.getElementById('mobLogo');
