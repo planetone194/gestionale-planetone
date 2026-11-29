@@ -482,7 +482,7 @@
   .qadet b.ok{color:var(--ok);} .qadet b.bad{color:var(--bad);}
   .qadet .sc{font-size:11.5px;color:var(--ink2);margin-left:auto;text-align:right;}
   .qadet .sc.ok{color:var(--ok);} .qadet .sc.bad{color:var(--bad);}
-  .qagraf .ricavi rect{fill:#5D6B79;fill-opacity:.17;}
+  .qagraf .ricavi rect{fill:#5D6B79;fill-opacity:.28;}
   .qagraf .val{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;}
   .qagraf .obj{fill:none;stroke:var(--ink2);stroke-width:1.2;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;}
   .qagraf circle{vector-effect:non-scaling-stroke;stroke:#fff;stroke-width:1.2;}
@@ -495,11 +495,6 @@
   .qagraf .leg i{width:14px;height:3px;border-radius:2px;flex:none;}
   .qagraf .leg i.r{height:9px;background:#5D6B79;opacity:.35;border-radius:3px;}
   .qagraf .leg i.o{background:repeating-linear-gradient(90deg,var(--ink2) 0 4px,transparent 4px 7px);}
-  .qaspark{width:100%;height:38px;display:block;margin:4px 0 2px;overflow:visible;}
-  .qaspark .linea{fill:none;stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke;}
-  .qaspark .obj{stroke:var(--ink2);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;}
-  .qaspark circle{vector-effect:non-scaling-stroke;}
-  .qaspark .dentro{fill:var(--ok);} .qaspark .fuori{fill:var(--bad);}
   /* la barra food/beverage */
   .qabar{display:block;height:7px;border-radius:4px;background:var(--bev);overflow:hidden;margin-top:7px;}
   .qabar i{display:block;height:100%;background:var(--food);}
@@ -697,7 +692,7 @@
   /* ================= LA BARRA DEI COMANDI =================
      Tre zone con tre mestieri: dove sono, come guardo, cosa faccio. Tutti i
      controlli alti uguale, cosi' la riga si incolonna invece di ondeggiare. */
-  .toolsrow{display:flex;justify-content:space-between;align-items:center;
+  .toolsrow{display:flex;justify-content:flex-start;align-items:center;
     gap:var(--sp-3);margin:0 0 var(--sp-4);flex-wrap:wrap;
     position:sticky;top:0;z-index:70;background:var(--bg);
     padding:10px 0 10px;margin-top:-10px;}
@@ -719,6 +714,18 @@
   .salvabtn:has(.spia.ko){border-color:var(--bad);background:#FBEDEB;color:var(--bad);}
   .salvabtn:has(.spia.ok) .tx{color:var(--ink2);}
   @media(max-width:1500px){ .salvabtn .spia{display:none;} }
+  /* sotto i 1460px la riga si stringe invece di spezzarsi. Si rinuncia, in
+     ordine, a cio' che serve meno: gli spazi larghi, l'etichetta «Modalità»
+     (Lite e Pro si spiegano da sole, e quella attiva e' evidenziata) e la
+     parola «Stampa» (l'icona della stampante e' universale). Restano interi
+     il cliente, il merchandising e il salvataggio con il suo stato. */
+  @media(max-width:1460px){
+    .toolsright{gap:7px;}
+    .toolsrow .tbsep{margin:0 2px;}
+    .toolsrow .modesw .ml{display:none;}
+    .toolsrow #btnStampa .tx{display:none;}
+    .toolsrow #btnStampa{min-width:var(--h-ctl);padding:0;}
+  }
   /* come prima: la modalita' lite si consulta e basta, e sul telefono il
      salvataggio automatico fa da solo */
   html.litepg .salvabtn,html.mobi .salvabtn{display:none;}
@@ -728,6 +735,9 @@
   .toolsrow .modesw,.toolsrow .vistabtn,.toolsrow .merchexp{
     height:var(--h-ctl);box-sizing:border-box;}
   .toolsrow .btn{display:inline-flex;align-items:center;justify-content:center;}
+  /* nella barra nessun comando e' «il» comando: pari aspetto, pari peso */
+  .toolsrow #btnStampa{background:#fff;color:var(--ink2);border-color:var(--line);}
+  .toolsrow #btnStampa:hover{border-color:var(--brand);color:var(--brand);background:#fff;}
   /* il separatore fra «come guardo» e «cosa faccio» */
   .tbsep{width:1px;height:22px;background:var(--line);margin:0 var(--sp-1);flex:none;}
   /* il tasto delle azioni rare */
@@ -759,6 +769,10 @@
   .toolsrow .modesw{margin-right:-2px;}
   /* la scritta dello stato si ritira prima, e' un di piu' non un'informazione critica */
   .salvabtn .spia{white-space:nowrap;}
+  /* anche il nome del cliente ha un tetto: e' la larghezza massima, non quella
+     effettiva, che decide se la riga si spezza. 256px bastano per i nomi
+     normali; i piu' lunghi si accorciano con i puntini invece di tagliarsi. */
+  @media(max-width:1460px){ .toolsrow .clientsel{max-width:256px;text-overflow:ellipsis;} }
   /* il salvataggio non flotta piu' sopra il contenuto: il margine extra non serve */
 
 
@@ -769,24 +783,22 @@
   select:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:1px;}
   table.entry input:focus{background:#FFFBF0;box-shadow:inset 0 0 0 2px var(--brass);position:relative;z-index:2;}
 
+
+  /* ---- analisi sopra, inserimento sotto e a richiesta ---- */
+  .datitog{border:1.5px solid var(--line);background:#fff;border-radius:var(--r-sm);
+    padding:7px 13px;font:inherit;font-size:var(--t-sm);font-weight:var(--w-md);color:var(--ink2);
+    cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;align-self:flex-start;}
+  .datitog:hover{border-color:var(--brand);color:var(--brand);}
+  .datitog .ch{display:inline-flex;transition:transform .18s;}
+  section.datisez.chiusa .datitog .ch{transform:rotate(-90deg);}
+  section.datisez.chiusa .daticorpo{display:none;}
+  section.datisez.chiusa .sechead{margin-bottom:0;}
+  section.datisez.chiusa{padding-bottom:16px;}
+  @media print{ section.datisez .daticorpo{display:block!important;} .datitog{display:none;} }
+
   /* riepilogo per area (cruscotto) */
   /* sei aree: tre e tre. Larghe abbastanza da non mandare a capo le note,
      basse abbastanza da stare nella stessa schermata dei cruscotti. */
-  .areagrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
-  .acard{border:1px solid var(--line);border-radius:12px;padding:11px 15px;cursor:pointer;background:#fff;transition:border-color .15s, transform .15s, box-shadow .15s;}
-  .acard:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 6px 16px rgba(27,42,58,.08);}
-  .acard .al{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink2);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .acard .al .verdict{margin-left:0;letter-spacing:.2px;text-transform:none;font-size:10.5px;}
-  /* la scheda prende il colore della zona di allerta del suo centro di costo */
-  .acard.z0{border-color:#BFDCCB;} .acard.z0 .al{color:var(--ok);}
-  .acard.z1{border-color:#E8D49B;} .acard.z1 .al{color:#9A7414;}
-  .acard.z2{border-color:#EFC49B;} .acard.z2 .al{color:var(--hot);}
-  .acard.z3{border-color:#E7B3AC;} .acard.z3 .al{color:var(--bad);}
-  .acard.z0:hover{border-color:var(--ok);} .acard.z1:hover{border-color:var(--warn);}
-  .acard.z2:hover{border-color:var(--hot);} .acard.z3:hover{border-color:var(--bad);}
-  .acard .av{font-family:var(--num);font-size:19px;font-weight:600;margin-top:2px;line-height:1.2;}
-  .acard .ax{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.35;}
-  .acard .go{font-size:11.5px;color:var(--brand);font-weight:600;margin-top:6px;}
 
   /* schermata scelta cliente */
   .homegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
@@ -1284,28 +1296,22 @@
   .arsep .nt{font-size:12px;color:var(--ink2);line-height:1.45;flex:1 1 300px;}
   .arlist.trasversale{margin-top:2px;}
   .arlist.trasversale .ar{border-bottom:none;}
-  .gaugegrid{display:grid;grid-template-columns:1fr 1fr minmax(230px,.85fr);gap:14px;margin-bottom:16px;}
-  .gaugecard{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:16px 14px 18px;text-align:center;}
-  .gaugecard .ghead{font-size:10.5px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:var(--ink2);margin-bottom:2px;}
   .gasvg{width:100%;max-width:330px;height:auto;display:block;margin:0 auto;}
   .gatick{font-size:11px;font-weight:700;fill:var(--ink);font-family:var(--num);}
   .gatick.sub{font-size:9.5px;font-weight:400;fill:var(--ink2);}
-  .gaugecard .gval{font-family:var(--num);font-size:26px;font-weight:700;letter-spacing:-.5px;margin-top:2px;}
-  .gaugecard .gval.pos{color:var(--ok);} .gaugecard .gval.neg{color:var(--bad);}
-  .gaugecard .gnote{font-size:12.5px;color:var(--ink2);margin-top:6px;}
-  .gaugecard .gnote.small{font-size:11.5px;line-height:1.5;}
-  .gaugecard .gsub{color:var(--ink2);opacity:.85;}
-  .gaugeside{display:flex;flex-direction:column;gap:14px;}
-  .gaugeside .kpi{flex:1;display:flex;flex-direction:column;justify-content:center;}
-  @media(max-width:1080px){ .gaugegrid{grid-template-columns:1fr 1fr;} .gaugeside{grid-column:1/-1;flex-direction:row;} .gaugeside .kpi{flex:1 1 0;} }
-  @media(max-width:700px){ .gaugegrid{grid-template-columns:1fr;} .gaugeside{flex-direction:column;} }
   /* spese generali: colonna TOT (totale del periodo e incidenza) prima dei mesi */
   #sgTable td.vtot,#sgTable th.vtot{background:#F6F4EE;border-right:1px solid var(--line);}
   #sgTable td.vtot .q{font-size:11px;font-weight:400;color:var(--ink2);margin-left:6px;}
   table.entry tr.grouph .gtot{margin-left:12px;font-family:var(--num);font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink2);}
   /* composizione: torta a sinistra, spaccato per voce a destra */
-  .sgcomp{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.35fr);gap:22px;align-items:start;}
-  .sglegend{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px 22px;font-size:12px;}
+  /* il grafico resta della sua misura; tutto il resto della riga va alle voci,
+     che si dispongono su piu' colonne invece di impilarsi */
+  .sgcomp{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start;}
+  @media(max-width:1200px){ .sgcomp{grid-template-columns:260px minmax(0,1fr);gap:20px;} }
+  /* le voci si dispongono su tre colonne invece di impilarsi in una sola:
+     provata anche la disposizione a colonne scorrevoli, ma un gruppo molto
+     alto costringeva le altre colonne a seguirlo ed era peggio */
+  .sglegend{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px 26px;font-size:12px;align-items:start;}
   .sglegend .lgh{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;
     border-left:3px solid;padding-left:8px;margin-bottom:5px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;}
   .sglegend .lgh span{font-family:var(--num);font-size:11px;letter-spacing:0;text-transform:none;color:var(--ink2);}
@@ -1326,8 +1332,7 @@
   .merchbox .dd{color:var(--porpora);font-weight:600;}
   .ccard .cx{position:absolute;top:10px;right:46px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:13px;line-height:1;cursor:pointer;color:var(--ink2);}
   .ccard .cx:hover{border-color:var(--bad);color:var(--bad);background:#FDF3F2;}
-  @media(max-width:900px){ .areagrid{grid-template-columns:repeat(2,1fr)} .homegrid{grid-template-columns:1fr} }
-  .acard.vuota{background:#FAF9F6;border-style:dashed;}
+  @media(max-width:900px){ .homegrid{grid-template-columns:1fr} }
 
   /* costi nascosti · confronto con le schede */
   .cnx4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:12px 0 10px;}
@@ -1407,15 +1412,6 @@
   .avviso.ok{background:var(--ok-bg);border-color:#CFE3D7;color:#235F3C;}
 
   /* suggerimenti del mese: il pulsante e il pannello */
-  .suggbtn{background:var(--card);border:1.5px solid var(--brass);border-radius:var(--radius);padding:11px 13px;
-    display:flex;align-items:center;gap:11px;cursor:pointer;transition:background .12s;}
-  .suggbtn:hover{background:#FFF6EF;}
-  .suggbtn .pt{width:28px;height:28px;border-radius:50%;background:var(--brass);color:#fff;font-size:14px;
-    font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .suggbtn .tx{flex:1;min-width:0;}
-  .suggbtn .t1{font-size:13px;font-weight:700;line-height:1.25;}
-  .suggbtn .t2{font-size:11.5px;color:var(--ink2);margin-top:1px;}
-  .suggbtn .ch{font-size:16px;color:var(--brass-dk);font-weight:700;}
   /* ===== i suggerimenti del mese: un elenco scuro di cose da fare =====
      Era un foglio bianco con due colonne di testo: si leggeva tutto o niente.
      Ora è lo stesso linguaggio delle pagine lite — un elenco di titoli con
@@ -1955,13 +1951,10 @@
   html.litepg #dashLite{display:block;}
   html.litepg #dashBody,html.litepg #page-dash>section{display:none;}
 
-  /* l'interruttore fra le due modalità: due segmenti, si vede sempre dove si è */
-  /* la riga degli interruttori: sta nel flusso sopra la testata, cosi' non
-     copre mai i bottoni sotto. Altezza e raggi identici a quelli della testata. */
-  /* una riga sola sopra la testata: a sinistra i bottoni del cliente, a destra
-     gli interruttori. Modalità e Vista mobile stanno in fondo a destra: così
-     quando in lite spariscono merchandising e bottoni, loro non si spostano. */
-  .toolsrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap;}
+  /* .toolsrow e' definita una volta sola, nel blocco della barra dei comandi:
+     qui resta solo la terza zona, «cosa faccio», allineata a destra. */
+  /* il margine automatico spinge «come guardo» e «cosa faccio» a destra:
+     in Lite, dove meta' dei comandi sparisce, restano dove uno li cerca */
   .toolsright{display:flex;align-items:center;gap:9px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;}
   .moblogo{display:none;}   /* il marchio serve solo dove la barra laterale sparisce */
   /* il dettaglio merchandising non occupa più mezza pagina: è un pannello
@@ -2053,9 +2046,8 @@
   html.mob #nav .sep{display:none;}
   html.mob .side-foot{display:none;}
   html.mob .wrap{padding:14px 12px 40px;}
-  html.mob .areagrid,html.mob .homegrid,html.mob .gaugegrid,html.mob .mpsgrid,
+  html.mob .homegrid,html.mob .mpsgrid,
   html.mob .prkpis,html.mob .kpis{grid-template-columns:1fr !important;}
-  html.mob .gaugeside{flex-direction:column;}
   html.mob section{overflow-x:auto;}
   html.mob .sgb{grid-template-columns:1fr;padding-left:13px;}
   html.mob #suggmodal{padding:10px 8px;}
@@ -2109,9 +2101,8 @@
   html.mob .modesw{display:inline-flex;}
   html.mobi .topbtns,html.mobi .merchsw,html.mobi .annosw,html.mobi #btnRename,
   html.mobi #viewChips,html.mobi #period{display:none!important;}
-  html.mobi .areagrid,html.mobi .homegrid,html.mobi .gaugegrid,html.mobi .mpsgrid,
+  html.mobi .homegrid,html.mobi .mpsgrid,
   html.mobi .prkpis,html.mobi .kpis,html.mobi .tgrid{grid-template-columns:1fr !important;}
-  html.mobi .gaugeside{flex-direction:column;}
   html.mobi section{overflow-x:auto;}
   html.mobi .sgb{grid-template-columns:1fr;padding-left:13px;}
   /* Il pop-up dei suggerimenti sul telefono: i titoli lunghi non vanno
@@ -2633,7 +2624,7 @@
       <button class="vistabtn solaicona" id="vistabtn" onclick="toggleVista()"
         title="Anteprima su schermo di telefono" aria-label="Anteprima mobile"><i data-ico="telefono"></i></button>
       <span class="tbsep" aria-hidden="true"></span>
-      <button class="btn cli" id="btnStampa" onclick="window.print()" title="Stampa il report del periodo"><i data-ico="stampa"></i>Stampa</button>
+      <button class="btn cli" id="btnStampa" onclick="window.print()" title="Stampa il report del periodo"><i data-ico="stampa"></i><span class="tx">Stampa</span></button>
       <!-- il salvataggio e il suo stato: un solo oggetto, accanto agli altri comandi -->
       <button class="salvabtn cli" data-save="fab" id="btnSalva" title="Salva ora (Ctrl/Cmd + S)">
         <i data-ico="salva" data-px="16"></i><span class="tx">Salva</span>
@@ -2696,7 +2687,7 @@
   <!-- ============ CONTO ECONOMICO ============ -->
   <div class="page" id="page-ce">
     <div id="ceAnal"></div>
-    <section>
+    <section class="datisez" data-dati="ce">
       <div class="sechead">
         <div><h2 id="ceTitolo">Ricavi e materia prima</h2>
         <div class="sub" id="ceSub">Inserisci i consuntivi mensili IVA esclusa. Tutto il resto — incidenze, semafori, reddito operativo, split Food/Beverage — si compila da solo nel cruscotto.</div></div>
@@ -2746,7 +2737,7 @@
   <!-- ============ RISORSE UMANE ============ -->
   <div class="page" id="page-ru">
     <div id="ruAnal"></div>
-    <section>
+    <section class="datisez" data-dati="ru">
       <div class="sechead">
         <div><h2>Risorse umane · costo mensile per persona</h2>
         <div class="sub">Costo lordo azienda per mese (esclusa TFR, come nel bilancio). Cucina va su Food, Bar su Beverage; Sala e Management si ripartiscono per incidenza dei ricavi Food/Beverage, come nel modello Planet One.</div></div>
@@ -2783,7 +2774,7 @@
   <!-- ============ SPESE GENERALI ============ -->
   <div class="page" id="page-sg">
     <div id="sgAnal"></div>
-    <section>
+    <section class="datisez" data-dati="sg">
       <div class="sechead">
         <div><h2 id="sgTitolo">Spese generali · costi indiretti</h2>
         <div class="sub" id="sgSub">Le voci riprendono la scheda di ripartizione del bilancio Planet One. La ripartizione Food/Beverage è regolabile qui sotto: per incidenza dei ricavi o con una percentuale fissa.</div></div>
@@ -2803,8 +2794,8 @@
       </div>
     </section>
     <section>
-      <h2>Composizione spese generali</h2>
-      <div class="sub">Ogni macrocategoria ha la sua tinta, ogni voce una sfumatura: più scura, più pesa. Le voci sono ordinate per importo.</div>
+      <h2 id="sgCompTit">Composizione spese generali</h2>
+      <div class="sub" id="sgCompSub">Ogni macrocategoria ha la sua tinta, ogni voce una sfumatura: più scura, più pesa. Le voci sono ordinate per importo.</div>
       <div class="sgcomp">
         <div class="chartbox short"><canvas id="chSg"></canvas></div>
         <div class="sglegend" id="sgLegend"></div>
@@ -2814,9 +2805,9 @@
 
   <!-- ============ COSTI NASCOSTI ============ -->
   <div class="page" id="page-cn">
-    <section>
+    <section class="datisez" data-dati="cn" data-dati-da="cnLive">
       <div class="sechead">
-        <div><h2>Interceptor · costi nascosti</h2>
+        <div><h2>I costi nascosti, voce per voce</h2>
         <div class="sub">Autoconsumi, omaggi, rimanenze invendute e dispersioni (dosi, rotture, sprechi): i costi che la contabilità non vede ma che erodono la materia prima. Obiettivo Planet One: sotto il <span id="cnMaxLbl"></span>% del venduto.</div></div>
       </div>
       <div id="cnTop"></div>
@@ -3924,41 +3915,6 @@ function qmApriChiudi(){
 document.addEventListener('click', e=>{ if(e.target.closest('#qmTog')) qmApriChiudi(); });
 
 /* scheda del riepilogo per area, con il colore della zona di allerta del centro di costo */
-/* I costi nascosti non sono una voce in più: stanno DENTRO la materia prima.
-   Per questo non hanno una riga fra le incidenze — si sommerebbero due volte —
-   ma una card che dice di quanto il bilancio si discosta dalle schede. */
-function cardCostiNascosti(a){
-  /* stessa fonte della pagina 4: il costo teorico viene dal venduto quando
-     l'archivio c'è, dalle incidenze scritte a mano quando manca. */
-  const c = (a && a.ricavi>0) ? cnConfronto() : null;
-  if(!c) return `<div class="acard vuota" data-goto="cn">
-    <div class="al">Costi nascosti</div>
-    <div class="av" style="color:var(--ink2)">—</div>
-    <div class="ax">${CNV && !CNV.nProd
-      ? 'servono le schede costo col venduto: l\'archivio prodotti non è ancora stato importato'
-      : 'non ancora calcolabili: servono le schede costo, oppure le incidenze teoriche a mano'}</div>
-    <div class="go">Apri costi nascosti →</div></div>`;
-  const dpp=(c.incReale-c.incTeor)*100, euro=c.oltre;
-  const z = dpp<=2 ? 0 : dpp<=4 ? 2 : 3;
-  return `<div class="acard z${z}" data-goto="cn">
-    <div class="al">Costi nascosti<span class="verdict ${ZC[z]}">${dpp<=2?'Fisiologico':dpp<=4?'Da indagare':'Dispersione'}</span></div>
-    <div class="av">${dpp>=0?'+':''}${dpp.toFixed(1).replace('.',',')} p.p.</div>
-    <div class="ax">obiettivo ≤ ${fmtNum(S.targets.cn)} p.p. · <b>dentro</b> la materia prima<br>${fmtE(euro)} di scarto fra bilancio e schede costo · copertura ${fmtNum(Math.round(c.cop*10)/10)}% del venduto</div>
-    <div class="go">Apri costi nascosti →</div>
-  </div>`;
-}
-function areaCard(pagina, nome, euro, inc, target, steps, riga2, azione, forchetta){
-  const z = !isFinite(inc) ? 0 : forchetta ? mktZona(inc*100, target) : zone(inc,target,steps);
-  const et = forchetta
-    ? `incidenza ${fmtP(inc)} · al centro ${fmtNum(target)}%`
-    : `incidenza ${fmtP(inc)} · obiettivo ≤ ${fmtNum(target)}%`;
-  return `<div class="acard z${z}" data-goto="${pagina}">
-    <div class="al">${nome}<span class="verdict ${ZC[z]}">${forchetta&&z===0?'in fascia':ZN[z]}</span></div>
-    <div class="av">${fmtE(euro)}</div>
-    <div class="ax">${et}<br>${riga2}</div>
-    <div class="go">${azione} →</div>
-  </div>`;
-}
 
 /* Barra dello scostamento: la linea dell'obiettivo sta sempre al centro, uguale in ogni riga.
    La barra parte da lì — a sinistra se si spende meno (risparmio), a destra se si spende di più.
@@ -3998,6 +3954,69 @@ function gaugeHTML(name, subtitle, pct, euro, target, steps, maxExtra, ricavi, f
   </div>`;
 }
 
+
+
+/* ================= M1B · ANALISI E INSERIMENTO =================
+   Le pagine di area rispondono a due domande diverse in due momenti diversi:
+   «come va quest'area» e «devo caricare i dati». Tenerle nella stessa
+   schermata, con la seconda che occupa meta' pagina, fa sembrare un foglio di
+   calcolo quello che e' uno strumento di diagnosi.
+   La tabella resta identica: cambia solo che si apre quando serve, e che la
+   scelta viene ricordata per quella pagina.                                 */
+function datiChiave(k){ return 'p1:dati:'+k; }
+function datiAperto(k){
+  try{ const v=localStorage.getItem(datiChiave(k)); return v==='1'; }catch(e){ return false; }
+}
+function datiSegna(sez, aperto){
+  sez.classList.toggle('chiusa', !aperto);
+  const b=sez.querySelector('.datitog');
+  if(b){
+    b.innerHTML = (aperto?'Nascondi i dati':'Gestisci dati')+'<span class="ch">'+ico('giu',14)+'</span>';
+    b.setAttribute('aria-expanded', aperto?'true':'false');
+  }
+}
+/* il tasto si innesta da solo nella testata della sezione */
+function datiInnesta(){
+  document.querySelectorAll('section.datisez').forEach(sez=>{
+    /* prima si legge, poi si compila: la sezione dei dati chiude la pagina */
+    const pag=sez.closest('.page');
+    if(pag && pag.lastElementChild!==sez) pag.appendChild(sez);
+    const k=sez.dataset.dati;
+    if(!sez.querySelector('.datitog')){
+      const testa=sez.querySelector('.sechead');
+      if(!testa) return;
+      /* tutto quello che non e' la testata diventa il corpo richiudibile */
+      const corpo=document.createElement('div');
+      corpo.className='daticorpo';
+      /* di norma e' richiudibile tutto quello che sta sotto la testata; dove
+         l'analisi vive nella stessa sezione si dice da quale elemento in poi */
+      const da = sez.dataset.datiDa ? document.getElementById(sez.dataset.datiDa) : null;
+      let n = da || testa.nextSibling;
+      while(n){ const dopo=n.nextSibling; corpo.appendChild(n); n=dopo; }
+      sez.appendChild(corpo);
+      const b=document.createElement('button');
+      b.type='button'; b.className='datitog'; b.dataset.datitog=k;
+      /* se la testata ha gia' una zona comandi il tasto ci si affianca */
+      const zona=[...testa.children].find(e=>e!==testa.firstElementChild) || testa;
+      (zona===testa ? testa : zona).appendChild(b);
+    }
+    datiSegna(sez, datiAperto(k));
+  });
+}
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-datitog]'); if(!b) return;
+  const sez=b.closest('section.datisez'); if(!sez) return;
+  const k=sez.dataset.dati, ora=sez.classList.contains('chiusa');
+  try{ localStorage.setItem(datiChiave(k), ora?'1':'0'); }catch(ex){}
+  datiSegna(sez, ora);
+  if(ora) sez.scrollIntoView({behavior:'smooth', block:'start'});
+});
+/* «Gestisci ricavi» dal cruscotto deve trovare la tabella gia' aperta */
+function datiApri(k){
+  try{ localStorage.setItem(datiChiave(k),'1'); }catch(e){}
+  const sez=document.querySelector('section.datisez[data-dati="'+k+'"]');
+  if(sez) datiSegna(sez, true);
+}
 
 /* ================= M1 · LE CINQUE BARRE ANALITICHE =================
    Prima il cruscotto diceva due volte le stesse cose: una riga con la barra
@@ -4110,7 +4129,7 @@ function dashRicavi(a, isM){
     <div class="bh">
       <div><h2>I ricavi del periodo</h2>
         <div class="sub">Da qui nascono tutte le incidenze: ogni percentuale del cruscotto ha questo numero al denominatore.</div></div>
-      <div class="az"><button class="btn small ghost" onclick="vaiDa('rica')">Gestisci ricavi</button></div>
+      <div class="az"><button class="btn small ghost" onclick="datiApri('ce');vaiDa('rica')">Gestisci ricavi</button></div>
     </div>
     <div class="tot nume">${fmtE(tot)}</div>
     <div class="tsub">${isM ? MESI[scope]+' '+S.anno : `${a.n} mes${a.n===1?'e':'i'} consuntivat${a.n===1?'o':'i'} · media ${fmtE(tot/(a.n||1))} al mese`}${
@@ -6818,20 +6837,34 @@ function renderDash(){
   const hl = i => (isM && chartRows[i] && chartRows[i].i===scope);
   charts.mesi=new Chart(document.getElementById('chMesi'),{
     data:{labels:chartRows.map(x=>x.mese.slice(0,3)),datasets:[
-      {type:'bar',label:'Ricavi',data:chartRows.map(x=>x.ricavi),backgroundColor:chartRows.map((x,i)=>hl(i)?'#F07F1F':'#5D6B79'),borderRadius:4,order:2},
-      {type:'bar',label:'Costi totali',data:chartRows.map(x=>x.totCosti),backgroundColor:chartRows.map((x,i)=>hl(i)?'#DCC48F':'#D5D0C6'),borderRadius:4,order:3},
-      {type:'line',label:'Margine operativo',data:chartRows.map(x=>x.ro),borderColor:'#1E7A4B',backgroundColor:'#1E7A4B',borderWidth:2.2,pointRadius:chartRows.map((x,i)=>hl(i)?5:3.2),tension:.28,order:1}
+      {type:'bar',label:'Ricavi',data:chartRows.map(x=>x.ricavi),backgroundColor:chartRows.map((x,i)=>hl(i)?CHART_COL.fuoco:CHART_COL.ricavi),borderRadius:4,order:2},
+      {type:'bar',label:'Costi totali',data:chartRows.map(x=>x.totCosti),backgroundColor:chartRows.map((x,i)=>hl(i)?'#DCC48F':CHART_COL.costi),borderRadius:4,order:3},
+      {type:'line',label:'Margine operativo',data:chartRows.map(x=>x.ro),borderColor:CHART_COL.margine,backgroundColor:CHART_COL.margine,borderWidth:2.2,pointRadius:chartRows.map((x,i)=>hl(i)?5:3.2),tension:.28,order:1}
     ]},
     options:chartOpts()
   });
   syncTargets();
 }
+/* le tinte condivise: la stessa cosa ha lo stesso colore in tutta l'app */
+const CHART_COL = {
+  ricavi:'#5D6B79', costi:'#D5D0C6', margine:'#1E7A4B',
+  food:'#8355F7', bev:'#58BDDA', obiettivo:'#6E6E6E', fuoco:'#F07F1F'
+};
 function chartOpts(extra){
   return Object.assign({responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{font:{family:'Inter',size:12},boxWidth:12,boxHeight:12}},
-      tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${typeof c.raw==='number'&&Math.abs(c.raw)<=1&&c.dataset.pct?fmtP(c.raw):fmtE(c.raw)}`}}},
-    scales:{y:{ticks:{callback:v=>fmtE(v),font:{family:'IBM Plex Mono',size:11}},grid:{color:'#EDEBE5'}},
-            x:{grid:{display:false},ticks:{font:{family:'Inter',size:12}}}}},extra||{});
+    layout:{padding:{top:4}},
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{position:'bottom',labels:{font:{family:'Inter',size:12},boxWidth:10,boxHeight:10,
+        usePointStyle:true,pointStyle:'rectRounded',padding:16,color:'#6E6E6E'}},
+      tooltip:{backgroundColor:'#1B2A3A',padding:10,cornerRadius:8,displayColors:true,boxWidth:9,boxHeight:9,
+        titleFont:{family:'Inter',size:12,weight:'600'},
+        bodyFont:{family:'IBM Plex Mono',size:12},
+        callbacks:{label:c=>` ${c.dataset.label}: ${typeof c.raw==='number'&&Math.abs(c.raw)<=1&&c.dataset.pct?fmtP(c.raw):fmtE(c.raw)}`}}},
+    scales:{y:{ticks:{callback:v=>fmtE(v),font:{family:'IBM Plex Mono',size:11},color:'#8C8A85',padding:6},
+               grid:{color:'#EDEBE5',drawTicks:false},border:{display:false}},
+            x:{grid:{display:false},border:{color:'#EDEBE5'},
+               ticks:{font:{family:'Inter',size:12},color:'#6E6E6E',padding:6}}}},extra||{});
 }
 function buCard(name, ric, mp, ru, sgq, t){
   if(!(ric>0)) return '';
@@ -6998,8 +7031,8 @@ function ruChart(){
   const rows = m.complete.length? m.complete : m.months;
   charts.ru=new Chart(document.getElementById('chRu'),{
     data:{labels:lab,datasets:[
-      {type:'bar',label:'Quota Food',data:rows.map(x=>x.ruF),backgroundColor:'#8355F7',stack:'ru',borderRadius:4},
-      {type:'bar',label:'Quota Beverage',data:rows.map(x=>x.ruB),backgroundColor:'#58BDDA',stack:'ru',borderRadius:4}
+      {type:'bar',label:'Quota Food',data:rows.map(x=>x.ruF),backgroundColor:CHART_COL.food,stack:'ru',borderRadius:4},
+      {type:'bar',label:'Quota Beverage',data:rows.map(x=>x.ruB),backgroundColor:CHART_COL.bev,stack:'ru',borderRadius:4}
     ]},
     options:chartOpts()
   });
@@ -7016,6 +7049,12 @@ function renderSG(){
     const mkt = sgVista==='mkt';
     const h2=document.getElementById('sgTitolo'), sb=document.getElementById('sgSub');
     if(h2) h2.textContent = mkt ? 'Marketing · farsi vedere' : 'Spese generali · costi indiretti';
+    /* anche il riquadro della composizione parla dell'area che si sta guardando */
+    const ct=document.getElementById('sgCompTit'), cs=document.getElementById('sgCompSub');
+    if(ct) ct.textContent = mkt ? 'Dove vanno i soldi del marketing' : 'Composizione delle spese generali';
+    if(cs) cs.textContent = mkt
+      ? 'Ogni voce con il suo peso sul totale speso in promozione, dalla più pesante alla più leggera.'
+      : 'Ogni macrocategoria ha la sua tinta, ogni voce una sfumatura: più scura, più pesa. Le voci sono ordinate per importo.';
     if(sb) sb.textContent = mkt
       ? 'Sponsorizzazioni, eventi, fotografo, stampa del menu, portali di prenotazione, agenzia e campagne. È l\'unica area in cui spendere poco non è una buona notizia: la soglia è il centro di una fascia, non un tetto.'
       : 'Le voci riprendono la scheda di ripartizione del bilancio Planet One. Il marketing è scorporato e si legge nella sua pagina.';
@@ -9570,7 +9609,7 @@ function cnChart(){
       {type:'bar',label:'Incidenza costi nascosti',pct:true,data:rows.map(x=>x.ricavi?x.cn/x.ricavi:0),backgroundColor:rows.map(x=>{
         const p=x.ricavi?x.cn/x.ricavi*100:0, t=S.targets.cn;
         return p<=t?'#2E7D4F':p<=t+.5?'#D9A620':p<=t+1?'#D9741A':'#C0392B';}),borderRadius:5},
-      {type:'line',label:'Soglia max',pct:true,data:rows.map(()=>S.targets.cn/100),borderColor:'#1B2A3A',borderDash:[6,4],borderWidth:1.5,pointRadius:0}
+      {type:'line',label:'Soglia max',pct:true,data:rows.map(()=>S.targets.cn/100),borderColor:CHART_COL.obiettivo,borderDash:[5,4],borderWidth:1.4,pointRadius:0}
     ]},
     options:{responsive:true,maintainAspectRatio:false,
       plugins:{legend:{position:'bottom',labels:{font:{family:'Inter',size:12},boxWidth:12,boxHeight:12}},
@@ -11009,7 +11048,7 @@ function renderAN(){
     data:{labels:chRows.map(x=>x.mese.slice(0,3)),datasets:[
       {type:'bar',label:'Ricavi',data:chRows.map(x=>x.ricavi),backgroundColor:chRows.map((x,i)=>hl(i)?'#F07F1F':'#2F3337'),borderRadius:6,order:2},
       {type:'bar',label:'Costi totali',data:chRows.map(x=>x.totCosti),backgroundColor:chRows.map((x,i)=>hl(i)?'#DCC48F':'#C9C4B8'),borderRadius:6,order:3},
-      {type:'line',label:'Risultato',data:chRows.map(x=>x.ro),borderColor:'#C0392B',backgroundColor:'#C0392B',borderWidth:2.5,pointRadius:chRows.map((x,i)=>hl(i)?6:4),tension:.3,order:1}
+      {type:'line',label:'Risultato',data:chRows.map(x=>x.ro),borderColor:CHART_COL.margine,backgroundColor:CHART_COL.margine,borderWidth:2.2,pointRadius:chRows.map((x,i)=>hl(i)?5:3.2),tension:.28,order:1}
     ]},
     options:chartOpts()
   });
@@ -13563,26 +13602,6 @@ const QA_CFG={
   sg  :{nome:'Spese generali', box:'sgAnal', k:'sg', tgt:'sg'},
   mkt :{nome:'Marketing',      box:'sgAnal', k:'mk', tgt:'mk', fascia:true}
 };
-/* una riga di dodici mesi, con la linea dell'obiettivo: si legge in un secondo
-   e non chiede una libreria di grafici */
-function qaSpark(serie, obiettivo, unita){
-  const vis=serie.filter(x=>x.v!=null);
-  if(vis.length<2) return '';
-  const vals=vis.map(x=>x.v).concat(obiettivo!=null?[obiettivo]:[]);
-  let lo=Math.min(...vals), hi=Math.max(...vals);
-  const pad=Math.max(1,(hi-lo)*0.18); lo-=pad; hi+=pad;
-  const W=100, H=34, X=i=>i/11*W, Y=v=>H-(v-lo)/(hi-lo||1)*H;
-  const d=serie.map((x,i)=>x.v==null?null:`${X(i).toFixed(1)},${Y(x.v).toFixed(1)}`)
-    .filter(Boolean).join(' ');
-  const yo = obiettivo!=null ? Y(obiettivo).toFixed(1) : null;
-  const punti=serie.map((x,i)=>x.v==null?'':
-    `<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="1.5"
-      class="${obiettivo!=null && x.v>obiettivo?'fuori':'dentro'}"><title>${MESI[i]}: ${
-        unita==='€' ? fmtE(x.v) : fmtNum(x.v)+'%'}</title></circle>`).join('');
-  return `<svg class="qaspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    ${yo!=null?`<line x1="0" y1="${yo}" x2="${W}" y2="${yo}" class="obj"/>`:''}
-    <polyline points="${d}" class="linea"/>${punti}</svg>`;
-}
 function qaStato(inc, tgt, fascia){
   if(!isFinite(inc)) return 1;
   if(fascia) return mktZona(inc, tgt);
@@ -18911,7 +18930,7 @@ addEventListener('scroll', ()=>{
   document.documentElement.classList.toggle('scrollato', window.scrollY>6);
 }, {passive:true});
 (async ()=>{
-  navInit(); soonTitoli(); icoRiempi();
+  navInit(); soonTitoli(); icoRiempi(); datiInnesta();
   /* il marchio della testata mobile è lo stesso della barra laterale, clonato:
      duplicarne l'immagine nel file costerebbe qualche KB per niente */
   (()=>{ const src=document.querySelector('.side .logo img'), dove=document.getElementById('mobLogo');
