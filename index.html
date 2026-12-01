@@ -2051,6 +2051,99 @@
   .lcoda .apri{border:1px solid #C6C2B9;background:#FBFAF8;color:#2A2E33;border-radius:10px;padding:9px 15px;
     font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
   .lcoda .apri:hover{border-color:var(--brass);color:var(--brass);}
+
+  /* ---- Cruscotto Smart · intestazioni di sezione -------------------------
+     Due sole intestazioni, perche' la pagina dica da sola di che cosa parla:
+     «Analisi» sopra i rilievi economici, «Suggerimenti e soluzioni Planet One»
+     sopra il riquadro degli interventi. */
+  .lsez{margin:22px 0 10px;}
+  .lsez h3{font-family:var(--num);font-size:16px;font-weight:700;letter-spacing:-.2px;
+    color:#15181C;margin:0;}
+  .lsezs{font-size:12.5px;color:#636A73;line-height:1.5;margin-top:3px;}
+  html.mobi .lsez{margin:18px 0 9px;}
+
+  /* ---- Il riquadro dei suggerimenti --------------------------------------
+     Quattro numeri in griglia, l'intervento prioritario, il pulsante. I numeri
+     hanno una colonna ciascuno con il suo filetto: niente testi compressi. */
+  .lcoda.sugbox{display:block;margin-top:0;padding:16px 18px 17px;border-top:none;
+    background:#FFFFFF;border:1px solid #E6E4DE;border-radius:14px;}
+  .sgnum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+  .sgnum > div{min-width:0;padding-left:13px;border-left:1px solid #E6E4DE;}
+  .sgnum > div:first-child{padding-left:0;border-left:none;}
+  .sgnum b{display:block;font-family:var(--num);font-size:26px;font-weight:700;
+    letter-spacing:-1px;line-height:1.05;color:#15181C;}
+  .sgnum span{display:block;font-size:11.5px;color:#636A73;line-height:1.35;margin-top:4px;}
+  .sgprimo{margin-top:15px;padding:12px 14px;background:#FBFAF8;
+    border:1px solid #E6E4DE;border-radius:12px;}
+  /* l'etichetta non e' in maiuscoletto e non scende sotto gli 11px: sono le
+     due regole della direzione visiva, e valgono anche qui */
+  .sgprimo .et{font-size:11.5px;font-weight:700;letter-spacing:.2px;
+    color:#8A6A0C;margin-bottom:4px;}
+  .sgprimo b{display:block;font-size:14.5px;line-height:1.35;color:#15181C;}
+  .sgprimo .pq{font-size:11.5px;color:#636A73;line-height:1.4;margin-top:5px;}
+  /* --brass-dk su #FBFAF8 sta a 4,31: sotto la soglia. --brass-dk2 su bianco
+     sta a 5,33, ed e' lo stesso arancio scuro che la Pro usa per i testi. */
+  .lcoda.sugbox .apri{margin-top:15px;padding:10px 17px;background:#FFFFFF;
+    border-color:var(--brass-dk2);color:var(--brass-dk2);}
+  .lcoda.sugbox .apri:hover{background:var(--brass-dk2);border-color:var(--brass-dk2);color:#FFFFFF;}
+  .sgprof{font-size:12px;color:#8A6A0C;line-height:1.45;margin-top:10px;}
+  /* un link alto 32px non e' un bersaglio: qui ci vuole un pulsante vero */
+  .sgprofb{display:inline-flex;align-items:center;min-height:34px;margin-left:5px;
+    padding:0 12px;border:1px solid #DED7C6;background:#FFFFFF;border-radius:9px;
+    font-family:inherit;font-size:12px;font-weight:600;color:var(--brass-dk2);cursor:pointer;}
+  .sgprofb:hover{border-color:var(--brass-dk2);}
+  .lcoda.sugbox .az{font-size:13.5px;}
+  .lcoda.sugbox .eu{text-align:left;margin-top:10px;}
+  /* sotto i 620 i quattro numeri diventano due per riga: una colonna da 70px
+     non regge «livello di approfondimento» */
+  @media(max-width:620px){
+    .sgnum{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px;}
+    .sgnum > div:nth-child(odd){padding-left:0;border-left:none;}
+  }
+  html.mobi .sgnum{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px;}
+  html.mobi .sgnum > div:nth-child(odd){padding-left:0;border-left:none;}
+  html.mobi .sgnum b{font-size:23px;}
+  html.mobi .lcoda.sugbox{padding:14px 15px 15px;}
+  html.mobi .lcoda.sugbox .apri{width:100%;}
+
+  /* ---- Pro · lo stesso riquadro, in formato pieno ------------------------
+     In Pro il riquadro non sta in un terzo di riga: il titolo si spezzerebbe
+     su tre righe e i quattro numeri non ci starebbero. Prende la riga intera,
+     sotto i due indicatori, con i colori del tema (chiaro e scuro). */
+  .sugpro{margin-top:var(--m1-gap);padding:16px 18px 17px;background:var(--card);
+    border:1px solid var(--line);border-left:3px solid var(--brass-dk2);
+    border-radius:var(--r-md);}
+  .sugpro .spt{font-size:var(--t-lg);font-weight:var(--w-bd);color:var(--ink);}
+  .sugpro .sps{font-size:var(--t-sm);color:var(--ink2);line-height:1.45;margin:2px 0 14px;}
+  .sugpro .sgnum b{color:var(--ink);}
+  .sugpro .sgnum span{color:var(--ink2);}
+  .sugpro .sgnum > div{border-left-color:var(--line);}
+  .sugpro .sgprimo{background:var(--bg);border-color:var(--line);}
+  .sugpro .sgprimo .et{color:var(--brass-dk2);}
+  .sugpro .sgprimo b{color:var(--ink);}
+  .sugpro .sgprimo .pq{color:var(--ink2);}
+  .sugpro .spaz{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:15px;}
+  .sugpro .apri{border:1px solid var(--brass-dk2);background:transparent;color:var(--brass-dk2);
+    border-radius:10px;padding:10px 17px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;white-space:nowrap;}
+  .sugpro .apri:hover{background:var(--brass-dk2);border-color:var(--brass-dk2);color:#FFFFFF;}
+  .sugpro .spnota{flex:1 1 220px;min-width:0;font-size:var(--t-xs);color:var(--ink2);line-height:1.45;}
+  .sugpro .spnota a{color:var(--brass-dk2);}
+  .sugpro.vuoto .sps{margin-bottom:0;}
+  /* togliendo il terzo riquadro la riga degli indicatori ne tiene due */
+  .kpirow.due{grid-template-columns:repeat(2,minmax(0,1fr));}
+  @media(max-width:900px){ .kpirow.due{grid-template-columns:1fr;} }
+  /* sotto i 900 px il cruscotto e' sempre quello Smart (`mobi` accende
+     `litepg`): il riquadro Pro, in pratica, lo si vede solo sopra quella
+     soglia. Le regole strette restano per sicurezza, non per bellezza. */
+  html.mobi .sugpro{padding:14px 15px 15px;}
+  html.mobi .sugpro .apri{width:100%;}
+  @media(max-width:620px){
+    .sugpro{padding:14px 15px 15px;}
+    .sugpro .apri{width:100%;}
+    .sugpro .spaz{gap:10px;}
+  }
+
   .lvuoto{text-align:center;color:#636A73;font-size:13px;padding:26px 0;}
   #dashLite{display:none;}
   html.litepg #dashLite{display:block;}
@@ -4778,7 +4871,9 @@ function suggCorpo(v, pl){
   </div>`;
 }
 function suggTitolo(){
-  return scope==='ytd' ? 'Suggerimenti del periodo' : 'Suggerimenti di '+MESI[scope];
+  /* Il nome e' uno, in tutti e tre i posti dove compare: cruscotto, pannello,
+     PDF. Il periodo sta nella riga di sottotitolo, che c'e' sempre. */
+  return 'Suggerimenti e soluzioni Planet One';
 }
 function apriSugg(){
   const pan=document.getElementById('suggpan'); if(!pan||!SUGG.length) return;
@@ -5557,10 +5652,10 @@ const LIC={
    quello che conta è la distanza dalle schede, in punti. */
 function lSpia(ico, nome, testo, stato, euro, det, euLab, euTxt){
   return {ico, nome, testo, stato:stato||'', euro:num(euro)||0, det:det||[],
-          euLab: euLab || 'da recuperare', euTxt: euTxt||null};
+          euLab: euLab || 'scostamento dall\'obiettivo', euTxt: euTxt||null};
 }
 /* Una riga a tutta larghezza invece di un quadrotto: a sinistra di che voce
-   si tratta, a destra quanto c'è da recuperare, sotto la frase che spiega
+   si tratta, a destra lo scostamento dall'obiettivo, sotto la frase che spiega
    perché. Si scorre con il pollice e si legge in colonna, senza saltare da
    un riquadro all'altro. Si aprono una alla volta, e aprendone una le altre
    scendono, non si spostano di lato. */
@@ -5604,13 +5699,13 @@ function renderDashLite(a, t, m, isM){
     incRu<=t.ru ? 'ok' : incRu>t.ru+10 ? 'rossa' : 'on',
     incRu<=t.ru ? Math.max(0, a.ricavi*t.ru/100-a.ru) : exRu,
     [`Il costo del personale è <b>${E(a.ru)}</b> sul periodo, cioè <b>${fmtNum(incRu)} €</b> ogni 100 di incasso.`,
-     incRu<=t.ru ? `È sotto il limite del ${fmtNum(t.ru)}%: da qui non c'è niente da recuperare.`
+     incRu<=t.ru ? `È sotto il limite del ${fmtNum(t.ru)}%: da qui non c'è nessuno scostamento.`
        : `Per stare al ${fmtNum(t.ru)}% servirebbero <b>${E(a.ricavi*t.ru/100)}</b>: ${E(exRu)} in meno di oggi.`,
      (a.ricaviFood>0&&a.ricaviBev>0)
        ? `Il Food pesa <b>${fmtNum(a.ruFood/a.ricaviFood*100)}%</b>, il Beverage <b>${fmtNum(a.ruBev/a.ricaviBev*100)}%</b>: la media nasconde la differenza.`
        : `Per vedere Food e Beverage separati servono i ricavi divisi.`,
      `Le due leve sono le ore messe in campo e l'incasso che quelle ore producono. Si guardano in <b>Analisi dei turni</b>.`],
-    incRu<=t.ru ? 'sotto budget' : 'da recuperare'));
+    incRu<=t.ru ? 'sotto budget' : 'scostamento dall\'obiettivo'));
   const incMpF = a.ricaviFood>0 ? a.mpFood/a.ricaviFood*100 : null;
   const exMp=Math.max(0, a.mp-a.ricavi*t.mp/100);
   const incMpB = a.ricaviBev>0 ? a.mpBev/a.ricaviBev*100 : null;
@@ -5658,7 +5753,7 @@ function renderDashLite(a, t, m, isM){
                  : `Sono tutte voci che tornano ogni mese: non c'è una parte una tantum che gonfia il conto.`,
      `Dentro ci sono voci rigide — affitti, contratti pluriennali — che non si muovono a comando. Il taglio può uscire solo dalla parte flessibile.`,
      `Il saving vero sta in energia, gas, telefonia, noleggi, assicurazioni e software: si passano una per una.`],
-    incSg<=t.sg ? 'sotto budget' : 'da recuperare'));
+    incSg<=t.sg ? 'sotto budget' : 'scostamento dall\'obiettivo'));
   /* sprechi: dal confronto fra bilancio e schede, se c'è */
   let c=null; try{ c=cnConfronto(); }catch(e){}
   if(c){
@@ -5729,21 +5824,32 @@ function renderDashLite(a, t, m, isM){
   sp.sort((x,y)=> (ORD[x.stato]-ORD[y.stato]) || (y.euro-x.euro));
   const rp = recuperoPot(a,t);
   const primo = (SUGG && SUGG.length) ? SUGG[0] : null;
-  const accese = sp.filter(x=>x.stato==='on'||x.stato==='rossa').length;
-  const rosse  = sp.filter(x=>x.stato==='rossa').length;
-  const quante = accese===0
-    ? '<b>Nessuna spia accesa.</b> Il locale è in obiettivo su tutte le aree.'
-    : `<b>${accese===1?'Una spia accesa':accese+' spie accese'}${rosse?', di cui '+(rosse===1?'una rossa':rosse+' rosse'):''}.</b>`;
+  /* Il riquadro dei suggerimenti, riprogettato: quattro numeri in fila, poi
+     l'intervento prioritario, poi il pulsante. Niente «spie accese»: quello
+     che conta non e' quanti allarmi ci sono, e' che cosa si puo' fare. */
+  const q = SUGGPL ? Math.round(SUGGPL.profiloQuota*100) : null;
+  const numeri = SUGGPL ? `<div class="sgnum">
+      <div><b>${SUGG.length}</b><span>suggeriment${SUGG.length===1?'o personalizzato':'i personalizzati'}</span></div>
+      <div><b>${SUGGPL.segnali.length}</b><span>riliev${SUGGPL.segnali.length===1?'o economico':'i economici'}</span></div>
+      <div><b>${SUGGPL.livello} su 3</b><span>livello di approfondimento</span></div>
+      <div><b>${q}%</b><span>profilo compilato</span></div>
+    </div>` : '';
   const coda = primo
-    ? `<div class="lcoda"><div class="az">${quante} ${escH(primo.ter.titolo)}.</div>
-        <button class="apri" onclick="apriSugg()">Che cosa fare →</button>
-        <div class="eu">${SUGG.length}<small>suggeriment${SUGG.length===1?'o':'i'} personalizzat${SUGG.length===1?'o':'i'}</small></div>
-        <div class="lavvert">Sono i suggerimenti del <b>Metodo Planet One</b>, lette sul profilo di questo locale. Dove compare un importo è lo <b>scostamento teorico</b> dagli obiettivi, non un risparmio già disponibile.</div></div>`
-    : `<div class="lcoda"><div class="az">${quante} ${rp.tot>0
-          ? 'Restano '+E(rp.tot)+' di recupero potenziale sulle aree sopra obiettivo.'
-          : 'Non c\'è niente da sistemare: si lavora sulla crescita.'}</div>
+    ? `<div class="lcoda sugbox">
+        ${numeri}
+        <div class="sgprimo"><div class="et">Intervento prioritario</div>
+          <b>${escH(primo.ter.titolo)}</b>
+          ${primo.agganci&&primo.agganci.length&&SUGGPL
+            ? `<div class="pq">${primo.agganci.map(id=>{const s=SUGGPL.segnali.find(x=>x.id===id);return s?escH(s.titolo):'';}).filter(Boolean).join(' · ')}</div>` : ''}
+        </div>
+        <button class="apri" onclick="apriSugg()">Visualizza suggerimenti e soluzioni</button>
+        ${q!=null && q<30 ? `<div class="sgprof">Il profilo di questo locale è compilato al ${q}%: compilarlo cambia i suggerimenti.<button class="sgprofb" onclick="gotoPage('profilo')">Compila il profilo</button></div>` : ''}
+        <div class="lavvert">Sono i suggerimenti del <b>Metodo Planet One</b>, letti sul profilo di questo locale. Dove compare un importo è lo <b>scostamento dall'obiettivo</b>, non un risparmio già quantificato.</div></div>`
+    : `<div class="lcoda sugbox"><div class="az">${rp.tot>0
+          ? 'Nessun suggerimento pertinente in questo periodo. Restano '+E(rp.tot)+' di scostamento dall\'obiettivo sulle aree sopra riferimento: è una distanza, non una somma disponibile.'
+          : 'Tutte le aree sono nei riferimenti: non si inventano interventi per fare numero. La leva è la crescita.'}</div>
         <div class="eu">${fmtP(a.ro/a.ricavi)}<small>stai guadagnando ogni 100 € incassati</small></div>
-        ${rp.tot>0?`<div class="lavvert">Gli importi «da recuperare» sono lo scostamento dagli obiettivi: quanto se ne porti a casa dipende dagli interventi che si applicano e dai tempi.</div>`:''}</div>`;
+        ${rp.tot>0?`<div class="lavvert">Sono <b>scostamenti dall'obiettivo</b>, cioè differenze dal riferimento: non un risparmio già quantificato né denaro disponibile. Quanto se ne porti a casa dipende dagli interventi che si applicano e dai tempi.</div>`:''}</div>`;
 
   /* sul telefono un quadrante solo: l'incasso diventa una riga, così le spie
      restano sopra la piega e non si scrolla per vedere se c'è qualcosa che non va */
@@ -5779,11 +5885,18 @@ function renderDashLite(a, t, m, isM){
   const rIncasso = `<div class="lriga"><div class="l">Incasso</div><div class="v">${E(a.ricavi)}</div>
         <div class="d">${incTesto}</div></div>`;
 
+  /* Due intestazioni, perche' la pagina dica da sola di che cosa parla:
+     prima la situazione economica, poi l'analisi delle aree, poi i
+     suggerimenti. I due quadranti sopra non si toccano. */
+  const sez = (titolo, sotto) =>
+    `<div class="lsez"><h3>${titolo}</h3><div class="lsezs">${sotto}</div></div>`;
   el.innerHTML = `<div class="litewrap">
     <div class="ltt"><h2>${escH(S.cliente||'Cliente')}</h2><span>${per}</span></div>
     <div class="lquadri">${qResta}${mob?'':qIncasso}</div>
     ${mob?rIncasso:''}
+    ${sez('Analisi','Come sta andando la tua attività.')}
     <div class="lspie">${sp.map((x,i)=>lSpiaHTML(x,i)).join('')}</div>
+    ${sez('Suggerimenti e soluzioni Planet One','Interventi personalizzati per migliorare la redditività della tua attività.')}
     ${coda}
   </div>`;
 }
@@ -5925,7 +6038,7 @@ function notElenco(){
          ${fmtNum(ob)}%: <b>${fmtE(euro)}</b> sotto il costo obiettivo nel periodo.`, p);
       else agg(d>10?"bad":"warn", n+" sopra soglia",
         `<b>${fmtNum(Math.round(inc*10)/10)} € ogni 100 € incassati</b>, l'obiettivo è il
-         ${fmtNum(ob)}%: <b>${fmtE(euro)}</b> da recuperare.`, p);
+         ${fmtNum(ob)}%: <b>${fmtE(euro)}</b> di scostamento dall'obiettivo.`, p);
     });
     /* il marketing è una forchetta, non un tetto: zero è un problema */
     const im=a.incMk*100, om=num(t.mk);
@@ -7954,24 +8067,49 @@ function dashGauges(a, t, isM, ricaviNote, righe){
       </div>
     </div>
   </div>
-  <div class="kpirow">
+  <div class="kpirow due">
     ${pc ? `<div class="kpic"><div class="lbl">Prime cost<span class="verdict ${ZC[pc.z]}">${ZN[pc.z]}</span></div>
       <div class="val nume">${fmtP(pc.inc)}</div>
       <div class="note">materia prima + personale, <b>${fmtE(pc.euro)}</b> &middot; obiettivo ${fmtNum(pc.tgt)}% &middot; soglia di rischio 70%</div></div>`
       : `<div class="kpic"><div class="lbl">Prime cost</div><div class="val nume">—</div>
          <div class="note">servono materia prima e personale caricati</div></div>`}
-    <div class="kpic forte"><div class="lbl">${recupero>0?'Recupero potenziale':'Tutte le aree in obiettivo'}</div>
+    <div class="kpic forte"><div class="lbl">${recupero>0?'Scostamento dall\'obiettivo':'Tutte le aree in obiettivo'}</div>
       <div class="val nume">${recupero>0?fmtE(recupero):'—'}</div>
       <div class="note">${recupero>0
         ? `${rp.aree.map(x=>`${x.n} <b>${fmtE(x.e)}</b>`).join(' &middot; ')}${isM?' nel mese':''}. &Egrave; lo scostamento teorico dagli obiettivi, non una somma gi&agrave; disponibile.`
-        : `niente da recuperare sui costi${isM?' nel mese':''}: la leva &egrave; la crescita dei ricavi`}</div></div>
-    ${SUGG && SUGG.length
-      ? `<div class="kpic azione" onclick="apriSugg()"><div class="lbl">${suggTitolo()}</div>
-          <div class="val nume">${SUGG.length}</div>
-          <div class="note">${SUGGPL?`${SUGGPL.segnali.length} rilievi &middot; pertinenti a questo locale`:'dal metodo'} &middot; aprili per vederli tutti &rsaquo;</div></div>`
-      : `<div class="kpic"><div class="lbl">${suggTitolo()}</div><div class="val nume">—</div>
-          <div class="note">${SUGGPL?'nessun suggerimento pertinente: non si inventano interventi per fare numero':'servono i ricavi del periodo'}</div></div>`}
+        : `nessuno scostamento sui costi${isM?' nel mese':''}: la leva &egrave; la crescita dei ricavi`}</div></div>
   </div>
+  ${(()=>{ /* Pro · il riquadro dei suggerimenti: stessa sostanza della Smart,
+       stessi quattro numeri, stesso intervento prioritario, stesso pulsante. */
+    const q = SUGGPL ? Math.round(SUGGPL.profiloQuota*100) : null;
+    if(!(SUGG && SUGG.length)) return `<div class="sugpro vuoto">
+        <div class="spt">${suggTitolo()}</div>
+        <div class="sps">${SUGGPL
+          ? 'Nessun suggerimento pertinente in questo periodo: non si inventano interventi per fare numero.'
+          : 'Servono i ricavi del periodo perch&eacute; il metodo possa leggere questo locale.'}</div></div>`;
+    const primo = SUGG[0];
+    const ag = (primo.agganci||[]).map(id=>{
+      const s = SUGGPL && SUGGPL.segnali.find(x=>x.id===id); return s?escH(s.titolo):'';
+    }).filter(Boolean);
+    return `<div class="sugpro">
+      <div class="spt">${suggTitolo()}</div>
+      <div class="sps">Interventi personalizzati per migliorare la redditivit&agrave; di questo locale.</div>
+      ${SUGGPL?`<div class="sgnum">
+        <div><b>${SUGG.length}</b><span>suggeriment${SUGG.length===1?'o personalizzato':'i personalizzati'}</span></div>
+        <div><b>${SUGGPL.segnali.length}</b><span>riliev${SUGGPL.segnali.length===1?'o economico':'i economici'}</span></div>
+        <div><b>${SUGGPL.livello} su 3</b><span>livello di approfondimento</span></div>
+        <div><b>${q}%</b><span>profilo compilato</span></div>
+      </div>`:''}
+      <div class="sgprimo"><div class="et">Intervento prioritario</div>
+        <b>${escH(primo.ter.titolo)}</b>
+        ${ag.length?`<div class="pq">${ag.join(' &middot; ')}</div>`:''}</div>
+      <div class="spaz"><button class="apri" onclick="apriSugg()">Visualizza suggerimenti e soluzioni</button>
+        ${q!=null && q<30
+          ? `<button class="sgprofb" onclick="gotoPage('profilo')">Compila il profilo</button>
+             <span class="spnota">Il profilo di questo locale &egrave; compilato al ${q}%: compilarlo cambia i suggerimenti.</span>`
+          : `<span class="spnota">Dove compare un importo &egrave; lo scostamento dall\'obiettivo, non un risparmio gi&agrave; quantificato.</span>`}</div>
+    </div>`;
+  })()}
   ${(()=>{ /* il motore del metodo: una riga, sempre raggiungibile dal cruscotto */
     let pl=null; try{ pl = MP1.analizza(a, t, righe||[], S.profilo); }catch(e){ console.warn('metodo',e); }
     if(!pl) return '';
@@ -7980,8 +8118,9 @@ function dashGauges(a, t, isM, ricaviNote, righe){
         onkeydown="if(event.key==='Enter')gotoPage('metodo')">
       <div class="mrico"><i data-ico="profilo" data-px="19"></i></div>
       <div class="mrtx"><b>Diagnosi del metodo</b>
-        <span>${pl.segnali.length} rilievi &middot; ${pl.voci.length} suggerimenti personalizzati &middot; livello ${pl.livello} su 3${
-          q<30?` &middot; il profilo cliente &egrave; compilato al ${q}%: compilarlo cambia i suggerimenti`:''}</span></div>
+        <span>Gli stessi suggerimenti con il ragionamento che li produce: fatti, profilo,
+          obiettivi, rilievi e piano degli interventi${
+          q<30?` &middot; il profilo cliente &egrave; compilato al ${q}%`:''}</span></div>
       <div class="mrgo">apri &rsaquo;</div>
     </div>`;
   })()}`;
