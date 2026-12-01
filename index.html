@@ -3749,10 +3749,46 @@ function areaSG(c){
   return MKT_RE.test(n) ? 'mkt' : 'sg';
 }
 const isMktSG = c => areaSG(c)==='mkt';
+/* ================= LO STANDARD METODOLOGICO =================
+   Metodo §1.1. Lo standard Planet One e' il valore di partenza di una scheda
+   nuova e il termine di paragone; NON e' l'obiettivo di un cliente. Il motore
+   economico ragiona sempre su S.targets, cioe' sull'obiettivo scritto nella
+   scheda: qui non si legge mai per calcolare l'incidenza di un locale.
+   stdVer timbra a quale standard si riferiscono i target di un record, e
+   serve a tre cose: riconoscere i record legacy senza indovinare dai valori,
+   dare un ripiego coerente quando un target manca, e permettere a M3B.M di
+   dire chi e' sullo standard e chi e' personalizzato. */
+const STD_VER = 2;                       // 1 = 34/28/15/3 · 2 = 31/28/18/3
+const STD_STORICI = Object.freeze({
+  1: Object.freeze({ru:34, mp:28, sg:15, mk:3, cn:2, ro:20}),
+  2: Object.freeze({ru:31, mp:28, sg:18, mk:3, cn:2, ro:20})
+});
+const STD_PLANETONE = STD_STORICI[STD_VER];
+/* Lo standard a cui si riferisce QUESTO record.
+   La provenienza non e' sempre determinabile: un record senza timbro precede
+   il nuovo standard, ma non lo si dichiara certo e soprattutto NON lo si
+   timbra aprendo la scheda. Il timbro si scrive in due soli momenti: alla
+   nascita di un record nuovo, e con la migrazione approvata (M3B.M).
+   Consultare una scheda non cambia niente nell'archivio condiviso. */
+function stdVerDi(st){
+  st = (st===undefined) ? ((typeof S!=='undefined') ? S : null) : st;
+  const v = st && st.stdVer;
+  if(v!=null && STD_STORICI[v]) return {ver:+v, certo:true, fonte:'timbro'};
+  return {ver:1, certo:false, fonte:'presunta'};
+}
+function stdDelRecord(st){
+  return STD_STORICI[stdVerDi(st).ver] || STD_PLANETONE;
+}
+const stdRif = (k, st) => num(stdDelRecord(st)[k]);
+/* prime cost standard: non una costante a parte, la somma dei due target.
+   Con lo standard 2 fa 59. §1.1 */
+const stdPrimeCost = (st) => stdRif('ru', st) + stdRif('mp', st);
+
 function freshState(){
   return {
     cliente:'Nuovo cliente', anno:new Date().getFullYear(),
-    targets:{ru:34, mp:28, sg:15, mk:3, cn:2, ro:20, ltRicavi:'', ltUtile:20, prodOra:60},
+    stdVer: STD_VER,
+    targets:{...STD_PLANETONE, ltRicavi:'', ltUtile:20, prodOra:60},
     sgSplit:{mode:'incidenze', foodPct:50},
     mpSchede:{food:'', bev:'', agg:''},   // % da schede ricetta e data dell'ultimo aggiornamento
     stag:{on:false, mesi:Array(12).fill(true)},   // locale stagionale: quali mesi è aperto
@@ -3835,8 +3871,19 @@ function migrateS(){
   /* 23/11/2026 — il marketing esce dalle spese generali: 3 punti scorporati
      dai 18, che restano 15. L'utile obiettivo non si muove, quindi i report
      già consegnati continuano a tornare. Un cliente che aveva una soglia
-     personalizzata se la tiene: si scorpora solo dal 18 di serie. */
-  if(S.targets && S.targets.mk==null){
+     personalizzata se la tiene: si scorpora solo dal 18 di serie.
+
+     1/12/2026 (M3B-28) — dal nuovo standard il 18% e' un obiettivo legittimo:
+     il valore da solo non basta piu' a riconoscere un record anteriore allo
+     scorporo. Il riconoscimento passa al timbro: la regola vale SOLO per i
+     record che non hanno ne' il marketing ne' stdVer, cioe' quelli scritti
+     prima del 23/11.
+
+     ATTENZIONE (D-100) — qui NON si timbra niente. Un record senza stdVer
+     resta senza stdVer: aprire una scheda non deve produrre una scrittura
+     nell'archivio condiviso, e una versione metodologica non si attribuisce
+     per presunzione. Il timbro arriva con la migrazione approvata. */
+  if(S.targets && S.targets.mk==null && S.stdVer==null){
     S.targets.mk = 3;
     if(num(S.targets.sg)===18) S.targets.sg = 15;
     S.targets.ro = utileTarget();
@@ -3899,6 +3946,11 @@ function migrateS(){
   if(!S.stag||typeof S.stag!=='object') S.stag={on:false, mesi:Array(12).fill(true)};
   if(!Array.isArray(S.stag.mesi)||S.stag.mesi.length!==12) S.stag.mesi=Array(12).fill(true);
   S.stag.on=!!S.stag.on;
+  /* M3B-14/16 · campi additivi: nessuno viene assegnato d'ufficio, restano
+     null finché il consulente non li compila. Un null non è uno zero. */
+  if(!Array.isArray(S.stag.classe)||S.stag.classe.length!==12) S.stag.classe=Array(12).fill(null);
+  if(!Array.isArray(S.stag.attesi)||S.stag.attesi.length!==12) S.stag.attesi=Array(12).fill(null);
+  if(!Array.isArray(S.stag.obiettivi)||S.stag.obiettivi.length!==12) S.stag.obiettivi=Array(12).fill(null);
   if(!S.leve||typeof S.leve!=='object') S.leve={cop:10, cli:10, vis:10};
   ['cop','cli','vis'].forEach(k=>{ if(S.leve[k]===undefined) S.leve[k]=10; });
   if(!S.salesSplit) S.salesSplit=Array(12).fill(null);
@@ -4059,7 +4111,11 @@ async function saveState(){
    Un cliente tiene più anni dentro lo stesso record: quello aperto sta nei campi
    normali (S.ce, S.ru, …), gli altri in S.storico. Un solo record per cliente,
    come prima: niente chiavi in più da tenere allineate. */
-const ANNO_CAMPI=['ce','ru','sg','cn','salesSplit','weekSales','turni','incassi','sim','pian'];
+/* M3B-34 · ogni esercizio conserva i propri obiettivi di riferimento.
+   Il campo e' additivo: gli anni gia' archiviati non ce l'hanno, e per quelli
+   non si inventa niente (M3B-37). */
+const ANNO_CAMPI=['ce','ru','sg','cn','salesSplit','weekSales','turni','incassi','sim','pian',
+                  'targets','stdVer','stag'];
 function anniCliente(){
   return [...new Set([num(S.anno), ...Object.keys(S.storico||{}).map(Number)])]
     .filter(a=>a>2000).sort((a,b)=>b-a);
@@ -4067,6 +4123,126 @@ function anniCliente(){
 function annoVuoto(){
   const f=freshState();
   const o={}; ANNO_CAMPI.forEach(k=>o[k]=f[k]); return o;
+}
+
+/* ================= GLI OBIETTIVI DI UN ESERCIZIO =================
+   Metodo §1.1, deciso il 1 dicembre (D-94). Un anno si legge con gli obiettivi
+   che aveva ALLORA: cambiare lo standard, o cambiare gli obiettivi di un
+   cliente, non deve riscrivere il giudizio sugli esercizi gia' chiusi.
+   Tre categorie, e la terza si dichiara invece di essere riempita:
+     documentato     — l'anno porta i propri obiettivi
+     ricostruibile   — e' l'anno aperto: gli obiettivi in vigore sono i suoi
+     non disponibile — anno archiviato prima del campo: NON si inventa */
+const ESERCIZIO_CATEGORIE = ['documentato','ricostruibile','non disponibile'];
+
+function obiettiviEsercizio(anno){
+  anno = num(anno);
+  if(anno === num(S.anno))
+    return {anno, targets:{...(S.targets||{})}, stdVer:(S.stdVer!=null?S.stdVer:null),
+            categoria:'ricostruibile', fonte:'anno aperto: valgono gli obiettivi in vigore'};
+  const st = (S.storico||{})[anno];
+  if(st && st.targets && num(st.targets.mp)>0)
+    return {anno, targets:{...st.targets}, stdVer:(st.stdVer!=null?st.stdVer:null),
+            categoria:'documentato', fonte:'obiettivi archiviati con l\'esercizio'};
+  return {anno, targets:null, stdVer:null, categoria:'non disponibile',
+          fonte:'esercizio archiviato prima che gli obiettivi venissero conservati'};
+}
+
+/* La lettura di un esercizio: restituisce gli obiettivi da usare e dichiara
+   sempre con che cosa si sta misurando. Quando non sono disponibili NON si
+   ripiega in silenzio su quelli di oggi: si risponde che non si sa, e chi
+   chiama decide se mostrare un confronto con lo standard attuale (§1.1). */
+function letturaEsercizio(anno){
+  const o=obiettiviEsercizio(anno);
+  const std=STD_PLANETONE;
+  return {
+    anno:o.anno, categoria:o.categoria, fonte:o.fonte,
+    obiettiviOriginali: o.targets,
+    confrontoStandardAttuale: {...std},
+    attendibile: o.categoria!=='non disponibile',
+    avviso: o.categoria==='non disponibile'
+      ? 'Questo esercizio non conserva i propri obiettivi: si può mostrare il confronto con lo standard attuale, ma non è la valutazione con cui fu letto allora.'
+      : null
+  };
+}
+
+/* ================= MIGRAZIONE DEGLI OBIETTIVI (M3B.M) =================
+   D-95. Si CALCOLA e si mostra, non si esegue: nessuna scrittura parte da qui.
+     · scheda nuova                → nuovo standard
+     · intero standard precedente  → CANDIDATA, non migrata d'ufficio
+     · qualunque personalizzazione → tutti gli obiettivi restano come sono
+   Non si migra un singolo campo per coincidenza numerica (M3B-41). */
+const CAMPI_STD = ['ru','mp','sg','mk','ro'];
+
+function classificaObiettivi(targets, stdVer){
+  const t = targets||{};
+  const pari = (std) => CAMPI_STD.every(k=>num(t[k])===num(std[k]));
+  if(stdVer!=null && STD_STORICI[stdVer] && pari(STD_STORICI[stdVer]))
+    return {classe: stdVer===STD_VER ? 'standard attuale' : 'standard precedente',
+            stdVer, certo:true};
+  if(pari(STD_STORICI[2])) return {classe:'standard attuale', stdVer:2, certo:stdVer!=null};
+  if(pari(STD_STORICI[1])) return {classe:'standard precedente', stdVer:1, certo:stdVer!=null};
+  return {classe:'personalizzato', stdVer:(stdVer!=null?stdVer:null), certo:stdVer!=null,
+          scostamenti: CAMPI_STD.filter(k=>num(t[k])!==num(STD_STORICI[1][k]))};
+}
+
+/* la proposta per UN cliente: che cosa si farebbe, e perche' */
+function propostaMigrazioneCliente(nome, id, targets, stdVer, a){
+  const cl = classificaObiettivi(targets, stdVer);
+  const attuali = {}; CAMPI_STD.forEach(k=>attuali[k]=num((targets||{})[k]));
+  const base = {cliente:nome, id, attuali, classificazione:cl.classe,
+                timbro: stdVer!=null ? ('v'+stdVer) : 'assente',
+                versioneCerta: cl.certo};
+  if(cl.classe === 'personalizzato')
+    return {...base, azione:'nessuna', proposti:null, differenze:null,
+      motivazione:'Obiettivi personalizzati: restano integralmente come sono, salvo decisione esplicita del consulente. Una coincidenza numerica su un singolo campo non li rende standard.',
+      effetti:null};
+  if(cl.classe === 'standard attuale')
+    return {...base, azione:'solo timbro', proposti:{...attuali},
+      differenze:{}, motivazione:'Già allineato al nuovo standard: cambia solo il timbro della versione metodologica.',
+      effetti:{nessuno:true}};
+  /* candidato: standard precedente completo */
+  const proposti={}; CAMPI_STD.forEach(k=>proposti[k]=num(STD_STORICI[2][k]));
+  const differenze={}; CAMPI_STD.forEach(k=>{ const d=proposti[k]-attuali[k]; if(d!==0) differenze[k]=d; });
+  const effetti = a && a.ricavi>0 ? (()=>{
+    const e={};
+    CAMPI_STD.filter(k=>k!=='ro').forEach(k=>{
+      const vero={ru:a.ru, mp:a.mp, sg:a.sg, mk:a.mk}[k];
+      if(vero==null) return;
+      e[k]={ scostamentoPrima: Math.max(0, vero - a.ricavi*attuali[k]/100),
+             scostamentoDopo:  Math.max(0, vero - a.ricavi*proposti[k]/100) };
+    });
+    e.primeCost = {prima: attuali.ru+attuali.mp, dopo: proposti.ru+proposti.mp};
+    return e;
+  })() : null;
+  return {...base, azione:'candidato alla migrazione', proposti, differenze,
+    motivazione:'Porta l\'intero standard precedente 34 / 28 / 15 / 3: è candidato al nuovo 31 / 28 / 18 / 3. La migrazione resta da approvare cliente per cliente.',
+    effetti};
+}
+
+/* la proposta su TUTTO l'archivio: non scrive niente, costruisce la tabella */
+async function propostaMigrazione(){
+  const righe=[];
+  for(const c of (CLIENTS.list||[])){
+    let d=null;
+    try{ const raw=await stGet('planetone-fb:'+c.id); d=raw?JSON.parse(raw):null; }catch(e){}
+    if(!d){ righe.push({cliente:c.nome, id:c.id, azione:'non leggibile'}); continue; }
+    let a=null;
+    try{
+      const salva=S, sal2=scope;
+      S=d; migrateS(); scope='ytd';
+      const m=compute(); a=sumRows(m.complete, m.orphanCosts);
+      S=salva; scope=sal2;
+    }catch(e){ a=null; }
+    righe.push(propostaMigrazioneCliente(c.nome, c.id, d.targets, d.stdVer, a));
+  }
+  const n=(x)=>righe.filter(r=>r.azione===x).length;
+  return {righe, quando:new Date().toISOString(),
+    riepilogo:{clienti:righe.length,
+      candidati:n('candidato alla migrazione'),
+      personalizzati:n('nessuna'),
+      giaAllineati:n('solo timbro')},
+    avvertenza:'Questa è una proposta: non è stata eseguita nessuna scrittura. Il timbro della versione metodologica viene scritto solo con la migrazione approvata.'};
 }
 async function cambiaAnno(nuovo){
   nuovo=num(nuovo); if(!nuovo || nuovo===num(S.anno)) return;
@@ -4193,11 +4369,174 @@ function recuperoPot(a, t){
   return {ru, mp, sg, tot, ro:a.ro+tot, aree};
 }
 
+/* ---------------- le due classificazioni delle spese generali ----------------
+   Metodo §1.8. La frequenza di registrazione NON determina la natura di una
+   voce: un premio assicurativo annuale pagato in una soluzione resta una spesa
+   ORDINARIA. Il software rileva la frequenza e PROPONE; classifica il
+   consulente. Una voce non viene mai dichiarata straordinaria da sola.
+
+   Due assi indipendenti, che non vanno confusi:
+     natura  — nel tempo:  mensile · annuale · straordinaria
+     compr   — comprimibilita': superflua · rinegoziabile · ottimizzabile ·
+               strutturale · variabile sulle vendite
+
+   Solo le prime tre della comprimibilita' entrano in un risparmio
+   identificato: strutturali e variabili no (§1.10).
+   Il consuntivo non si tocca mai: la normalizzazione vive solo nella vista
+   gestionale, accanto al dato originale. */
+const SG_NATURE = [['mensile','ricorrente mensile'],
+                   ['annuale','ricorrente annuale o plurimensile'],
+                   ['straordinaria','realmente straordinaria']];
+const SG_COMPR  = [['superflua','superflua o eliminabile'],
+                   ['rinegoziabile','rinegoziabile'],
+                   ['ottimizzabile','ottimizzabile'],
+                   ['strutturale','strutturale, difficilmente comprimibile'],
+                   ['variabile','variabile sulle vendite']];
+/* le sole categorie che possono produrre un risparmio identificato */
+const SG_COMPR_RISPARMIO = ['superflua','rinegoziabile','ottimizzabile'];
+
+/* la natura di una voce: dichiarata dal consulente, oppure proposta dalla
+   frequenza. La proposta non e' mai 'straordinaria'. */
+function sgNatura(c, annoCompleti){
+  const quante = annoCompleti.filter(r=>num(c.m[r.i])>0).length;
+  if(c && c.natura) return {natura:c.natura, fonte:'dichiarata', quante};
+  if(quante===0) return {natura:null, fonte:'assente', quante};
+  return {natura: quante<=2 ? 'annuale' : 'mensile', fonte:'proposta', quante};
+}
+
+/* La vista gestionale delle spese generali per il periodo mostrato.
+   - mensile       → entra per quello che cade nel periodo
+   - annuale       → entra per la QUOTA DI COMPETENZA del periodo, cioe' il
+                     totale dell'anno diviso i mesi e moltiplicato per i mesi
+                     del periodo: si normalizza, non si esclude (§1.8)
+   - straordinaria → resta fuori dal ricorrente e si mostra a parte
+   Restituisce anche il dato originale, che non viene mai alterato. */
+function sgGestionale(d){
+  const anno = compute().complete;
+  if(!d || !d.completi || anno.length < 4) return null;   // con pochi mesi non si distingue
+  const nAnno = anno.length, nPer = d.completi.length;
+  if(!(nAnno>0) || !(nPer>0)) return null;
+  const r = {consuntivo:0, gestionale:0, quotaCompetenza:0, straordinarie:0,
+             nelPeriodoAnnuali:0, voci:[], daClassificare:0, nAnno, nPer};
+  (S.sg||[]).forEach(c=>{
+    const n = sgNatura(c, anno);
+    if(!n.natura) return;
+    const nelPeriodo = d.completi.reduce((s,x)=>s+num(c.m[x.i]),0);
+    const nellAnno   = anno.reduce((s,x)=>s+num(c.m[x.i]),0);
+    let gest = nelPeriodo;
+    if(n.natura==='annuale')      gest = nellAnno * (nPer/nAnno);
+    else if(n.natura==='straordinaria') gest = 0;
+    r.consuntivo  += nelPeriodo;
+    r.gestionale  += gest;
+    if(n.natura==='annuale'){ r.quotaCompetenza += gest; r.nelPeriodoAnnuali += nelPeriodo; }
+    if(n.natura==='straordinaria') r.straordinarie += nelPeriodo;
+    if(n.fonte==='proposta' && n.natura==='annuale') r.daClassificare++;
+    if(nelPeriodo>0 || gest>0)
+      r.voci.push({nome:c.nome, gruppo:c.gruppo, natura:n.natura, fonte:n.fonte,
+                   quante:n.quante, compr:(c.compr||null),
+                   risparmio:num(c.risparmio)||0,      // quantificato a mano, documentato
+                   nelPeriodo, nellAnno, gestionale:gest});
+  });
+  r.voci.sort((x,y)=>y.gestionale-x.gestionale);
+  /* lo scarto fra consuntivo e vista gestionale: e' quello che la
+     normalizzazione sposta, non un risparmio. */
+  r.scarto = r.gestionale - r.consuntivo;
+  return r;
+}
+
+/* Il risparmio QUANTIFICATO (§1.10).
+   Tre grandezze diverse che non vanno confuse:
+     - spesa classificata comprimibile: dove si puo' cercare;
+     - risparmio quantificato: quanto e' stato documentato, voce per voce;
+     - scostamento dall'obiettivo: tutt'altra cosa, e non e' denaro.
+   Una spesa rinegoziabile NON e' un risparmio: dire che un contratto si puo'
+   trattare non dice di quanto scendera'. L'importo entra solo quando qualcuno
+   lo ha quantificato sulla riga (campo `risparmio`). Senza quello il
+   risparmio e' zero, e si dichiara. */
+function sgRisparmioIdentificato(d){
+  const g = sgGestionale(d);
+  if(!g) return null;
+  const comprimibili = g.voci.filter(v=>v.compr && SG_COMPR_RISPARMIO.indexOf(v.compr)>=0);
+  const quantificate = comprimibili.filter(v=>num(v.risparmio)>0);
+  return {euro: quantificate.reduce((s,v)=>s+num(v.risparmio),0),
+          quantificate: quantificate.length,
+          comprimibili: comprimibili.length,
+          speseComprimibili: comprimibili.reduce((s,v)=>s+v.gestionale,0),
+          classificate: g.voci.filter(v=>v.compr).length,
+          totali: g.voci.length};
+}
+
+/* ---------------- target per business unit ----------------
+   Metodo §1.3. Il target complessivo ha la precedenza: i riferimenti di Food e
+   Beverage NON sono due costanti, si derivano da T e dal mix.
+
+       tgtFood = T + (1 − f)·D        tgtBeverage = T − f·D
+       idealeFood = tgtFood − 2       idealeBeverage = tgtBeverage − 2
+
+   T = target complessivo del cliente. f = quota Food ATTESA sui ricavi, non
+   quella del mese: gli obiettivi non devono ballare dietro alle oscillazioni
+   del venduto (M3B-04). D = differenziale metodologico Food−Beverage, di serie
+   8 punti, personalizzabile.
+   A mix 50/50 e T=28 la formula restituisce 32 e 24: i vecchi riferimenti fissi
+   erano il caso particolare, non la regola. */
+const D_BU_STD = 8;
+function mixAtteso(a){
+  const m = (S.targets && S.targets.mixFood);
+  if(m!=null && m!=='' && isFinite(num(m)) && num(m)>0)
+    return {f: Math.min(Math.max(num(m),0),100)/100, fonte:'atteso'};
+  const tot = a ? num(a.ricaviFood)+num(a.ricaviBev) : 0;
+  if(tot>0) return {f: num(a.ricaviFood)/tot, fonte:'periodo'};
+  return {f:null, fonte:'assente'};
+}
+/* restituisce null quando non si puo' dire niente: niente ricavi divisi e
+   nessun mix dichiarato. Chi chiama non inventa una meta' arbitraria. */
+function targetBU(a, t){
+  t = t || (S.targets||{});
+  const T = num(t.mp);
+  const D = (t.dBU==null || t.dBU==='') ? D_BU_STD : num(t.dBU);
+  const rf = a ? num(a.ricaviFood) : 0, rb = a ? num(a.ricaviBev) : 0;
+  const base = (attive, f, food, bev, fonte) => ({
+    attive, f, D, food, bev,
+    idealeFood: food==null ? null : food-2,
+    idealeBev:  bev ==null ? null : bev -2,
+    fonte, personalizzati:false, coerenza:0, vincoloOk:true, T
+  });
+  /* M3B-06 · una sola business unit: il suo target E' quello complessivo,
+     e dell'altra non si dice niente. */
+  if(rf>0 && !(rb>0)) return base('food', 1, T, null, 'unica');
+  if(rb>0 && !(rf>0)) return base('bev',  0, null, T, 'unica');
+  const mix = mixAtteso(a);
+  if(mix.f==null) return null;
+  const f = mix.f;
+  let food = T + (1-f)*D, bev = T - f*D, pers = false;
+  if(t.mpFood!=null && t.mpFood!=='' && isFinite(num(t.mpFood))){ food=num(t.mpFood); pers=true; }
+  if(t.mpBev !=null && t.mpBev !=='' && isFinite(num(t.mpBev ))){ bev =num(t.mpBev ); pers=true; }
+  const aggregato = food*f + bev*(1-f);
+  const r = base('due', f, food, bev, mix.fonte);
+  r.personalizzati = pers;
+  /* M3B-05 · coerenza col complessivo: si segnala oltre 0,2 punti, non si impedisce */
+  r.coerenza = Math.round((aggregato - T)*1000)/1000;
+  r.coerenteConT = Math.abs(r.coerenza) <= 0.2;
+  /* M3B-07 · vincolo tecnico: l'ideale Beverage deve restare positivo */
+  r.vincoloOk = f>0 ? (D < (T-2)/f) : true;
+  return r;
+}
+/* scorciatoie per chi vuole solo il numero, senza ripetere la formula */
+const tgtFood = (a,t) => { const b=targetBU(a,t); return b && b.food!=null ? b.food : null; };
+const tgtBev  = (a,t) => { const b=targetBU(a,t); return b && b.bev !=null ? b.bev  : null; };
+
 /* ---------------- prime cost ----------------
    Materia prima + personale in un numero solo: è l'indicatore su cui si impernia
-   la formazione gestionale della ristorazione. Fascia sana 60-65% al tavolo,
-   sotto il 60% nei locali a prevalenza beverage, problemi verso il 70%.
-   Il target esce dai nostri obiettivi: 34 + 28 = 62. */
+   la formazione gestionale della ristorazione.
+   Il target esce SEMPRE dai target del cliente — mp + ru — e mai dallo
+   standard: un locale con obiettivi personalizzati ha il suo prime cost
+   obiettivo (M3B-31). Con lo standard Planet One la somma fa 59 (31 + 28);
+   con il precedente faceva 62.
+   Le fasce non sono soglie assolute inventate: sono i gradini gia' in uso in
+   tutto il cruscotto, +3 e +8 punti sopra l'obiettivo di quel locale
+   (zone(inc, tgt, [3,8])). Cosi' seguono lo standard senza che nessuno debba
+   riscrivere un numero, e un locale a prevalenza beverage con target proprio
+   non viene giudicato con il metro di un ristorante (M3B-32). */
 function primeCost(a, t){
   if(!a || !(a.ricavi>0)) return null;
   const euro=num(a.mp)+num(a.ru), inc=euro/a.ricavi, tgt=num(t.mp)+num(t.ru);
@@ -6713,11 +7052,11 @@ function liteOB(){
 
     <div class="lpsez">Prime cost</div>
     ${lpRow('Materia prima + personale',
-      `fascia sana 60–65 · obiettivo Planet One ${fmtNum(tPc)}%<br>sei a <b>${fmtNum(pc)}%</b> · ` +
+      `obiettivo di questo locale ${fmtNum(tPc)}% · attenzione oltre ${fmtNum(tPc+3)}% · critico oltre ${fmtNum(tPc+8)}%<br>sei a <b>${fmtNum(pc)}%</b> · ` +
       (pc<=tPc ? `<b>${pt(tPc-pc)}</b> sotto` :
        `<b>${pt(pc-tPc)}</b> sopra: ${fmtE((pc-tPc)/100*a.ricavi)}`),
       fmtNum(pc)+'%', (pc>tPc?'+':'')+fmtNum(pc-tPc)+' pt',
-      pc<=tPc?'ok':pc<=70?'warn':'bad')}
+      ['ok','warn','warn','bad'][zone(pc/100, tPc, [3,8])])}
 
     <div class="lpnota">Le soglie si modificano dal computer, in <b>Obiettivi per area</b>.
       Sul telefono la pagina resta in sola lettura.</div></div>`;
@@ -7141,7 +7480,7 @@ async function liteRIC(){
 function liteTU(){
   migrateS();
   const d=tuData();
-  const tgt=num(S.targets.ru)||34;
+  const tgt=num(S.targets.ru)||stdRif('ru');
   const noTurni=d.tot.ore===0;
   const per = scope==='ytd' ? 'Anno '+S.anno : MESI[scope]+' '+S.anno;
   if(noTurni) return `<div class="lp">${lpTesta('Analisi dei turni','settimana tipo · '+per)}
@@ -8927,7 +9266,7 @@ function renderPIAN(){
   /* Il riepilogo che si legge prima di toccare la griglia: quante ore si stanno
      mettendo in campo, quanto costano, e come si colloca l'incidenza. Il
      fatturato e' un incasso vero quando c'e', altrimenti una stima dichiarata. */
-  const tgtRu=num(S.targets.ru)||34;
+  const tgtRu=num(S.targets.ru)||stdRif('ru');
   const oreTot=c.sommaSett(c.ore.tot), costoTot=c.sommaSett(c.eur.tot);
   const nPers=c.pers.tot.size;
   let ricSettPian=null, fonteRic='stima';
@@ -9134,7 +9473,7 @@ function renderPIAN(){
   </section>`;
 
   /* --- spesa e incidenza --- */
-  const tgt=num(S.targets.ru)||34;
+  const tgt=num(S.targets.ru)||stdRif('ru');
   const cellaInc=(costo, ricavo)=>{
     if(ricavo==null||!(ricavo>0)) return `<td class="num"></td>`;
     const i=costo/ricavo, z=zone(i,tgt,[5,10]);
@@ -9316,7 +9655,7 @@ function renderTU(){
   const noTurni = d.ore.every(x=>x[0]+x[1]===0);
   const noInc = d.inc.giornate===0;
 
-  const tgtRu=num(S.targets.ru)||34;
+  const tgtRu=num(S.targets.ru)||stdRif('ru');
   const incRuSett = d.tot.ric>0 ? d.tot.ru/d.tot.ric : NaN;
   const scostPt = isFinite(incRuSett) ? incRuSett*100-tgtRu : NaN;
 
@@ -11125,7 +11464,7 @@ function metodoDiFabbrica(){ return [
 `I principi che valgono prima di qualsiasi numero.
 
 - La **cassa** è la fonte dei ricavi, sempre IVA esclusa. Il **bilancino** è la fonte di materia prima, personale e spese generali.
-- I **costi nascosti** stanno dentro la materia prima, non accanto: se il food cost da schede è il 28%, in Conto economico ci si aspetta di trovare il 30%.
+- I **costi nascosti** stanno dentro la materia prima, non accanto: se il food cost da schede è il 26%, in Conto economico ci si aspetta di trovare **fino al 28%**. I due punti sono già dentro l'obiettivo complessivo, non si aggiungono.
 - Cucina = 100% Food, Bar = 100% Beverage. Sala e Management si ripartiscono sull'incidenza dei ricavi.
 - Gli incassi importati dalla cassa sono IVA inclusa al 10%, l'aliquota della somministrazione.
 - Il costo del personale del bilancino è già comprensivo di contributi e TFR: è il costo pieno.
@@ -11150,7 +11489,7 @@ Serve a distinguere l'incidente dalla tendenza. Un 67% di personale a giugno, co
 
 **Un allarme non scatta sul mese da solo.** Perché un'area diventi un allarme, lo deve confermare il trimestre o l'anno. Altrimenti il report la dichiara *episodio da verificare* e tiene i suoi interventi fuori dal piano.
 
-**I costi non ricorrenti** — acqua, IMU, saldo del commercialista, un acquisto in stock — si riconoscono perché nell'anno compaiono una o due volte. Il report li mette da parte e mostra l'incidenza depurata accanto a quella lorda.`},
+**Le voci che compaiono una o due volte nell'anno** — acqua, IMU, saldo del commercialista, un acquisto in stock — si riconoscono dalla frequenza, ma la frequenza non dice la natura: un premio assicurativo annuale è spesa ordinaria. Il report le **distribuisce sulla competenza** e mostra l'incidenza normalizzata accanto a quella del consuntivo, che resta intatta. Dichiararle straordinarie spetta al consulente.`},
 
  {t:'Le priorità e i tempi', x:
 `Un'azione immediata vale **tre volte** una lenta: meglio 1.000 € recuperati questo mese che 3.000 € fra sei.
@@ -11218,7 +11557,7 @@ Se dalle ore e dalle paghe esce un costo orario impossibile — sotto 9 €/h o 
 *Riferimento esterno: FIPE indica 30–35% come zona sana e oltre il 38% come problema strutturale.*`},
 
  {t:'Materia prima', x:
-`**Target: Food 32%, Beverage 24%.** Sopra target è extracosto puro: niente zona ibrida.
+`**I target di Food e Beverage si derivano dal complessivo e dal mix** (metodo §1.3): a mix 50/50 e obiettivo 28% fanno 32% e 24%, ma su un locale a prevalenza Food il Beverage scende e il Food sale, perché l'aggregato deve tornare all'obiettivo. Sopra target è extracosto puro: niente zona ibrida.
 
 ## Il metodo del delta
 Si confronta il **food cost ideale** dalle schede ricetta con il **food cost reale** di bilancio.
@@ -11243,7 +11582,7 @@ Si confronta il **food cost ideale** dalle schede ricetta con il **food cost rea
 **Mix di vendita** → è il menu engineering, capitolo a sé.
 
 ## La scorciatoia della business unit
-Quando una delle due pesa molto di più, conviene concentrarsi lì. Se il beverage vale il 70% del fatturato e sta al 29% contro il suo 24%, portarlo a target **basta da solo** a centrare l'obiettivo complessivo, anche lasciando il food com'è.
+Quando una delle due pesa molto di più, conviene concentrarsi lì: se il beverage vale il 70% del fatturato e sta cinque punti sopra il proprio riferimento, portarlo a target **basta da solo** a centrare l'obiettivo complessivo, anche lasciando il food com'è.
 
 *Riferimento esterno: il pour cost di riferimento per un bar è 18–24%.*`},
 
@@ -11277,7 +11616,7 @@ Si verifica in quest'ordine se è calato il **numero di coperti**, il **numero d
  {t:'Costi nascosti', x:
 `Soglia **2%**, valida per ogni tipo di locale.
 
-Il senso: se il food cost ideale è il 28%, in Conto economico ci si aspetta di trovare il 30%. Quel due per cento è fisiologico; quello che eccede è margine recuperabile.
+Il senso: se il food cost ideale è il 26%, in Conto economico ci si aspetta di trovare fino al 28% complessivo. Quel due per cento è la tolleranza, già compresa nell'obiettivo; quello che eccede è margine recuperabile.
 
 **Voci**: autoconsumi · omaggi · prodotti scaduti o inutilizzati · dispersioni, cioè rotture ed errori nei dosaggi.
 
@@ -11587,6 +11926,135 @@ const meseCompleto = mx => !!(mx && mx.ricavi>0 && mx.mp>0 && mx.ru>0 && (mx.sg>
 const stagionale = () => !!(S.stag && S.stag.on);
 const meseAperto = i => !stagionale() || !!(S.stag.mesi||[])[i];
 
+/* ================= STAGIONALITA' =================
+   Metodo §1.5. Il 20% e' principalmente un obiettivo ANNUALE: non si impone la
+   stessa marginalita' a tutti i mesi. Quattro regole che non si toccano:
+     · il consuntivo non si tocca mai e i dati storici non si modificano da
+       soli: i costi dei mesi chiusi restano dove sono stati sostenuti;
+     · la redistribuzione vale SOLO nella pianificazione gestionale, ponderata
+       sui ricavi attesi dei mesi APERTI;
+     · la marginalita' annuale si calcola sui valori complessivi, mai come
+       media aritmetica delle percentuali mensili;
+     · i mesi dichiarati chiusi non generano allarmi commerciali.           */
+const STAG_CLASSI = [['chiuso','chiuso'],['bassa','bassa stagione'],
+                     ['media','media stagione'],['alta','alta stagione']];
+
+/* la classe di un mese: dichiarata, oppure dedotta dalla sola cosa che il
+   software sa con certezza — se il mese e' aperto o chiuso. Non si inventa
+   una stagione che nessuno ha dichiarato. */
+function stagClasse(i){
+  if(!stagionale()) return {classe:null, fonte:'stagionalita spenta'};
+  if(!meseAperto(i)) return {classe:'chiuso', fonte:'dichiarato chiuso'};
+  const c=(S.stag.classe||[])[i];
+  if(c && c!=='chiuso') return {classe:c, fonte:'dichiarata'};
+  return {classe:null, fonte:'non rilevata'};
+}
+
+/* I ricavi attesi per mese: dichiarati dal consulente, oppure ricavati dallo
+   storico quando c'e'. Se non c'e' ne' l'uno ne' l'altro si restituisce null
+   e chi chiama lo dichiara, invece di spalmare in parti uguali. */
+function stagAttesi(){
+  const dich=(S.stag&&S.stag.attesi)||[];
+  const haDich = dich.some(x=>x!=null && x!=='' && num(x)>0);
+  if(haDich) return {v:dich.map(x=>(x==null||x==='')?null:num(x)), fonte:'dichiarati'};
+  let m=null; try{ m=compute(); }catch(e){}
+  if(m && m.months){
+    const v=m.months.map((r,i)=> (r && num(r.ricavi)>0) ? num(r.ricavi) : null);
+    if(v.some(x=>x!=null)) return {v, fonte:'storico'};
+  }
+  return {v:Array(12).fill(null), fonte:'assenti'};
+}
+
+/* quota(m) = ricaviAttesi(m) / somma dei ricavi attesi dei mesi APERTI */
+function stagQuote(){
+  const at=stagAttesi();
+  const aperti=[]; let tot=0;
+  for(let i=0;i<12;i++){
+    if(!meseAperto(i)) continue;
+    const v=at.v[i];
+    if(v==null) continue;
+    aperti.push(i); tot+=v;
+  }
+  if(!(tot>0)) return {quote:Array(12).fill(null), fonte:at.fonte, aperti:aperti.length, completo:false};
+  const q=Array(12).fill(null);
+  aperti.forEach(i=>{ q[i]=at.v[i]/tot; });
+  /* completo solo se OGNI mese aperto ha il suo atteso: altrimenti le quote
+     non sommano a uno e va dichiarato. */
+  const mesiAperti=[...Array(12).keys()].filter(meseAperto);
+  return {quote:q, fonte:at.fonte, aperti:aperti.length,
+          completo: aperti.length===mesiAperti.length, attesi:at.v, totAttesi:tot};
+}
+
+/* La vista gestionale: i costi strutturali sostenuti nei mesi chiusi si
+   ridistribuiscono sui mesi aperti, in proporzione ai ricavi attesi.
+   SOLO vista gestionale: il consuntivo resta dov'e'. */
+function stagGestionale(){
+  if(!stagionale()) return null;
+  let m=null; try{ m=compute(); }catch(e){}
+  if(!m || !m.months) return null;
+  const Q=stagQuote();
+  if(!Q.quote.some(x=>x!=null)) return {quote:Q, csChiusura:0, mesi:null, motivo:'senza ricavi attesi non si ridistribuisce niente'};
+  /* i costi dei mesi chiusi: struttura e personale, non la materia prima,
+     che senza vendite non si sostiene. */
+  let csChiusura=0; const chiusi=[];
+  for(let i=0;i<12;i++){
+    if(meseAperto(i)) continue;
+    const r=m.months[i]; if(!r) continue;
+    const c=num(r.sg)+num(r.ru)+num(r.mk);
+    if(c>0){ csChiusura+=c; chiusi.push({i, costi:c}); }
+  }
+  const mesi=[];
+  for(let i=0;i<12;i++){
+    const r=m.months[i]||{};
+    const aperto=meseAperto(i), q=Q.quote[i];
+    const csProprio=num(r.sg)+num(r.ru)+num(r.mk);
+    const quotaChiusura = (aperto && q!=null) ? csChiusura*q : 0;
+    mesi.push({i, aperto, classe:stagClasse(i).classe, quota:q,
+      ricaviAttesi: Q.attesi?Q.attesi[i]:null,
+      consuntivo:{ricavi:num(r.ricavi), mp:num(r.mp), ru:num(r.ru), sg:num(r.sg), mk:num(r.mk)},
+      csProprio, quotaChiusura,
+      csGestionale: aperto ? csProprio+quotaChiusura : 0});
+  }
+  return {quote:Q, csChiusura, chiusi, mesi,
+          ridistribuito: mesi.reduce((s,x)=>s+x.quotaChiusura,0)};
+}
+
+/* M3B-16 · gli obiettivi mensili e la coerenza con l'obiettivo ANNUALE.
+   La pianificazione non si limita a calcolare l'utile che risulta: verifica
+   che la somma degli obiettivi mensili regga l'obiettivo dell'anno. */
+function stagObiettivi(){
+  const g=stagGestionale();
+  const at=stagAttesi();
+  const T=num((S.targets||{}).ro);
+  const dich=(S.stag&&S.stag.obiettivi)||[];
+  const totAttesi=at.v.reduce((s,x,i)=>s+((meseAperto(i)&&x!=null)?x:0),0);
+  if(!(totAttesi>0)) return {disponibile:false, motivo:'senza ricavi attesi non si distribuisce un obiettivo annuale'};
+  const Q=stagQuote();
+  const mesi=[];
+  for(let i=0;i<12;i++){
+    if(!meseAperto(i)){ mesi.push({i, aperto:false, obiettivo:null, fonte:'mese chiuso'}); continue; }
+    const q=Q.quote[i];
+    const suggerito = (q!=null) ? (totAttesi*(T/100))*q : null;
+    const d=(dich[i]==null||dich[i]==='')?null:num(dich[i]);
+    mesi.push({i, aperto:true, quota:q, ricaviAttesi:at.v[i],
+      obiettivo: d!=null ? d : suggerito,
+      suggerito, fonte: d!=null ? 'dichiarato' : (suggerito!=null?'distribuito':'non calcolabile')});
+  }
+  const somma=mesi.reduce((s,x)=>s+(x.obiettivo||0),0);
+  const annuale=totAttesi*(T/100);
+  /* M3B-18 · la marginalita' annuale si legge sui valori complessivi:
+     somma degli utili diviso somma dei ricavi, MAI media delle percentuali. */
+  const incAnnuale = totAttesi>0 ? somma/totAttesi*100 : null;
+  const mediaPercentuali = (()=>{ const v=mesi.filter(x=>x.aperto&&x.obiettivo!=null&&x.ricaviAttesi>0)
+      .map(x=>x.obiettivo/x.ricaviAttesi*100); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; })();
+  return {disponibile:true, mesi, somma, annuale, T, totAttesi,
+    scarto: somma-annuale,
+    coerente: Math.abs(somma-annuale) <= Math.max(1, annuale*0.001),
+    incAnnuale, mediaPercentuali,
+    quoteComplete: Q.completo, fonteAttesi: at.fonte,
+    costiChiusuraRidistribuiti: g?g.csChiusura:0};
+}
+
 /* le ore della settimana tipo: prima i turni, se non ci sono l'organico */
 function oreTipo(){
   migrateS();
@@ -11855,16 +12323,20 @@ function percorsoRecupero(d){
     const rf=a.ricaviFood, rb=a.ricaviBev, tot=rf+rb;
     if(tot>0){
       const incF=rf>0?a.mpFood/rf:NaN, incB=rb>0?a.mpBev/rb:NaN;
-      const seFood=(rf*0.32 + a.mpBev)/a.ricavi;
-      const seBev =(a.mpFood + rb*0.24)/a.ricavi;
+      /* M3B-03 · i riferimenti di Food e Beverage si derivano dal target
+         complessivo e dal mix: non sono piu' due costanti. */
+      const bu=targetBU(a,t);
+      const rF=(bu&&bu.food!=null)?bu.food/100:null, rB=(bu&&bu.bev!=null)?bu.bev/100:null;
+      const seFood=(rF!=null)?(rf*rF + a.mpBev)/a.ricavi:NaN;
+      const seBev =(rB!=null)?(a.mpFood + rb*rB)/a.ricavi:NaN;
       const quota=x=>fmtP(x/tot);
-      if(isFinite(incB) && incB>0.24 && seBev<=num(t.mp)/100+0.001)
-        come=`Il beverage vale il ${quota(rb)} del fatturato e sta al ${fmtP(incB)} contro un riferimento del 24%: portarlo lì <b>basta da solo</b> a centrare il ${fmtNum(num(t.mp))}% complessivo, anche lasciando il food com'è.`;
-      else if(isFinite(incF) && incF>0.32 && seFood<=num(t.mp)/100+0.001)
-        come=`Il food vale il ${quota(rf)} del fatturato e sta al ${fmtP(incF)} contro un riferimento del 32%: portarlo lì <b>basta da solo</b> a centrare il ${fmtNum(num(t.mp))}% complessivo.`;
-      else if(isFinite(incF) && isFinite(incB)){
-        const peggio = (incF-0.32) > (incB-0.24) ? {n:'food', i:incF, r:32, q:quota(rf)} : {n:'beverage', i:incB, r:24, q:quota(rb)};
-        come=`Si parte dal ${peggio.n}, che vale il ${peggio.q} del fatturato e sta al ${fmtP(peggio.i)} contro un riferimento del ${peggio.r}%: è lì che c'è più spazio, e si procede per passi.`;
+      if(rB!=null && isFinite(incB) && incB>rB && seBev<=num(t.mp)/100+0.001)
+        come=`Il beverage vale il ${quota(rb)} del fatturato e sta al ${fmtP(incB)} contro un riferimento del ${fmtNum(bu.bev)}%: portarlo lì <b>basta da solo</b> a centrare il ${fmtNum(num(t.mp))}% complessivo, anche lasciando il food com'è.`;
+      else if(rF!=null && isFinite(incF) && incF>rF && seFood<=num(t.mp)/100+0.001)
+        come=`Il food vale il ${quota(rf)} del fatturato e sta al ${fmtP(incF)} contro un riferimento del ${fmtNum(bu.food)}%: portarlo lì <b>basta da solo</b> a centrare il ${fmtNum(num(t.mp))}% complessivo.`;
+      else if(rF!=null && rB!=null && isFinite(incF) && isFinite(incB)){
+        const peggio = (incF-rF) > (incB-rB) ? {n:'food', i:incF, r:bu.food, q:quota(rf)} : {n:'beverage', i:incB, r:bu.bev, q:quota(rb)};
+        come=`Si parte dal ${peggio.n}, che vale il ${peggio.q} del fatturato e sta al ${fmtP(peggio.i)} contro un riferimento del ${fmtNum(peggio.r)}%: è lì che c'è più spazio, e si procede per passi.`;
       }
     }
     passi.push({area:'Materia prima', eu, come});
@@ -11882,8 +12354,11 @@ function percorsoRecupero(d){
   /* spese generali: non si tagliano, si diluiscono */
   let cresc=null;
   if(isFinite(a.incSg) && a.incSg*100>num(t.sg)){
-    const nr=sgNonRicorrenti(d);
-    const sgPulite=a.sg-nr.tot;
+    /* §1.8 · la base e' la vista gestionale normalizzata, non il periodo
+       ripulito a zero delle voci annuali: quelle pesano per la loro
+       competenza. */
+    const gst=sgGestionale(d), nr=sgNonRicorrenti(d);
+    const sgPulite = gst ? gst.gestionale : (a.sg-nr.tot);
     const ricServono=sgPulite/(num(t.sg)/100);
     const piu=ricServono-a.ricavi;
     if(piu>0){
@@ -11916,7 +12391,7 @@ function raccontoPeriodo(d, livelli){
       ? 'L\'andamento mensile è <b>regolare</b>: i mesi si somigliano, e questo rende prevedibile la pianificazione della liquidità.'
       : 'L\'andamento mensile è <b>irregolare</b>: fra il mese più pieno e quello più magro c\'è una distanza che conta, e la pianificazione finanziaria deve tenerne conto.';
     const note=[];
-    if(nr.tot>0) note.push(`in questo periodo cadono ${fmtE(nr.tot)} di costi non ricorrenti (${nr.voci.slice(0,2).map(v=>v.nome.toLowerCase()).join(', ')}), che gonfiano le spese generali di quei mesi senza essere spesa corrente`);
+    if(nr.tot>0) note.push(`in questo periodo cadono ${fmtE(nr.tot)} di voci che nell'anno compaiono una o due volte (${nr.voci.slice(0,2).map(v=>v.nome.toLowerCase()).join(', ')}): nella lettura gestionale si distribuiscono sulla competenza invece di pesare tutte qui`);
     if(mb) note.push(`la materia prima oscilla di ${puntiTxt(mb.dpp)} da un mese all'altro, segno di acquisti in stock registrati tutti su un mese solo`);
     if(note.length) frase+=' Due cose da tenere presenti: '+note.join('; ')+'.';
     out.push(frase);
@@ -12064,7 +12539,11 @@ function repDiagnosi(d, livelli){
     const diag=[], ver=[], cause=[];
     const incF=a.ricaviFood>0?a.mpFood/a.ricaviFood:NaN;
     const incB=a.ricaviBev>0?a.mpBev/a.ricaviBev:NaN;
-    if(isFinite(incF)) diag.push(`Food al <b>${fmtP(incF)}</b> (riferimento 32%), Beverage al <b>${isFinite(incB)?fmtP(incB):'—'}</b> (riferimento 24%).`);
+    const buD=targetBU(a,t);
+    if(isFinite(incF) && buD && buD.attive==='due')
+      diag.push(`Food al <b>${fmtP(incF)}</b> (riferimento ${fmtNum(buD.food)}%), Beverage al <b>${isFinite(incB)?fmtP(incB):'—'}</b> (riferimento ${fmtNum(buD.bev)}%). I due riferimenti nascono dal ${fmtNum(buD.T)}% complessivo e da un mix Food ${fmtP(buD.f)}${buD.fonte==='periodo'?', misurato sul periodo perché il mix atteso non è dichiarato':''}.`);
+    else if(buD && buD.attive!=='due')
+      diag.push(`Il locale ha una sola business unit: il riferimento è il ${fmtNum(buD.T)}% complessivo, senza divisione fra Food e Beverage.`);
     /* il metodo del delta */
     const delta=[];
     if(d.idealeF!=null && isFinite(incF)) delta.push({n:'Food', id:d.idealeF, re:incF, d:(incF-d.idealeF)*100});
@@ -12131,10 +12610,17 @@ function repDiagnosi(d, livelli){
     if(top.length) diag.push('I gruppi che pesano di più sono '+top.map(([g,v])=>`<b>${g}</b> (${fmtE(v)}, ${fmtP(v/a.ricavi)} dei ricavi)`).join(', ')+'.');
     /* i costi che capitano una volta l'anno non devono falsare il giudizio */
     const nr=sgNonRicorrenti(d);
+    const gst=sgGestionale(d);
     let incPulita=a.incSg, dppPulito=dpp;
-    if(nr.tot>0){
-      incPulita=(a.sg-nr.tot)/a.ricavi; dppPulito=incPulita*100-tgt;
-      diag.push(`Attenzione a come si legge il periodo: ${fmtE(nr.tot)} vengono da voci che nell'anno compaiono una o due volte — ${nr.voci.slice(0,3).map(v=>`${v.nome} ${fmtE(v.euro)}`).join(', ')}. Non sono spesa corrente: al netto, l'incidenza è <b>${fmtP(incPulita)}</b> invece di ${fmtP(a.incSg)}.`);
+    if(gst && Math.abs(gst.scarto)>0.5){
+      incPulita=gst.gestionale/a.ricavi; dppPulito=incPulita*100-tgt;
+      const esempi=gst.voci.filter(v=>v.natura==='annuale').slice(0,3)
+        .map(v=>`${v.nome} ${fmtE(v.nellAnno)} l'anno`).join(', ');
+      diag.push(`Come si legge il periodo: ci sono voci che nell'anno compaiono una o due volte${esempi?` — ${esempi}` : ''}. <b>Non si escludono</b>: si distribuiscono sulla competenza, perché una polizza annuale è spesa ordinaria anche se si paga in una volta. Normalizzate così, l'incidenza del periodo è <b>${fmtP(incPulita)}</b> invece di ${fmtP(a.incSg)}. Il consuntivo resta quello che è.`);
+      if(gst.daClassificare>0)
+        diag.push(`${gst.daClassificare} ${gst.daClassificare===1?'voce è stata trattata':'voci sono state trattate'} come ricorrente annuale in base alla sola frequenza: <b>la classificazione spetta al consulente</b>, e una comparsa unica non basta a dichiararla straordinaria.`);
+      if(gst.straordinarie>0)
+        diag.push(`Fuori dal ricorrente restano ${fmtE(gst.straordinarie)} dichiarati straordinari, mostrati a parte e mai assimilati a spesa corrente.`);
     }
     const cx=contesto(a.incSg,'Sg'); if(cx) diag.push(cx);
     if(dppPulito>0){
@@ -12159,8 +12645,18 @@ function repDiagnosi(d, livelli){
         [{t:'Rinegoziare le condizioni', v:'medio', e:cm.tot*0.15,
           x:'Le commissioni su incassi e canali si trattano sui volumi: con i numeri di un anno in mano si ottiene quasi sempre qualcosa. Dove possibile, spingere i mezzi di pagamento meno cari.'}]));
     }
-    if(nr.tot>0 && dppPulito<=0)
-      diag.push('Al netto delle voci non ricorrenti l\'area è in obiettivo: non c\'è nulla da correggere, serviva solo leggere il periodo per quello che è.');
+    if(gst && Math.abs(gst.scarto)>0.5 && dppPulito<=0)
+      diag.push('Normalizzando le voci annuali sulla competenza l\'area è in obiettivo: non c\'è nulla da correggere, serviva solo leggere il periodo per quello che è.');
+    /* §1.10 · quanto di questo scostamento è davvero un risparmio identificato */
+    const risp=sgRisparmioIdentificato(d);
+    if(risp && dppPulito>0){
+      if(risp.euro>0)
+        diag.push(`<b>Risparmio quantificato:</b> ${fmtE(risp.euro)} su ${risp.quantificate} ${risp.quantificate===1?'voce documentata':'voci documentate'}. Il resto dello scostamento non è ancora denaro.`);
+      else if(risp.comprimibili>0)
+        diag.push(`<b>Nessun risparmio ancora quantificato.</b> Ci sono ${fmtE(risp.speseComprimibili)} su ${risp.comprimibili} ${risp.comprimibili===1?'voce classificata':'voci classificate'} come comprimibili: è dove cercare, non quanto si risparmia. Un contratto rinegoziabile non dice di quanto scenderà finché non lo si è trattato.`);
+      else
+        diag.push('<b>Nessun risparmio ancora quantificato.</b> Nessuna voce è classificata per comprimibilità: lo scostamento dall\'obiettivo resta una distanza dal riferimento, non una somma disponibile.');
+    }
     const cf=conferma('incSg',tgt);
     out.push({area:'Spese generali', k:'sg', inc:a.incSg, tgt, dpp, euro:Math.max(0,(incPulita-tgt/100)*a.ricavi), z,
       episodio: (z>=2 && !cf.conf && d.per && d.per.tipo==='mese'),
@@ -12177,7 +12673,7 @@ function repDiagnosi(d, livelli){
     const diag=[], ver=[], cause=[];
     if(a.cn>0){
       diag.push(`Sono stati intercettati <b>${fmtE(a.cn)}</b>, pari al ${fmtP(a.incCn)} del venduto contro una soglia del ${fmtNum(tgt)}%.`);
-      diag.push('Come si legge: se il food cost da schede è il 28%, in Conto economico ci si aspetta di trovare il 30%. Quel due per cento è fisiologico; quello che eccede è <b>margine non intercettato</b>, non una spesa in più.');
+      diag.push('Come si legge: se il food cost da schede è il '+fmtNum(num(t.mp)-2)+'%, in Conto economico ci si aspetta di trovare fino al '+fmtNum(num(t.mp))+'%. Quei due punti sono la tolleranza, già dentro l\'obiettivo; quello che eccede è <b>margine non intercettato</b>, non una spesa in più.');
       if(dpp>0) cause.push(C('Oltre la soglia fisiologica',
         `Il ${fmtP(a.incCn)} supera il ${fmtNum(tgt)}% di riferimento: ci sono ${fmtE(a.cn-tgt/100*a.ricavi)} che si possono riportare a margine.`,
         [{t:'Procedura su autoconsumi e omaggi', v:'subito', e:(a.cn-tgt/100*a.ricavi),
@@ -13013,7 +13509,7 @@ function prData(){
 function pz(v,t){ if(!isFinite(v)) return ''; if(v>=t) return 'pz-ok'; if(v>=t*.85) return 'pz-warn'; if(v>=t*.7) return 'pz-hot'; return 'pz-bad'; }
 function prKpisHTML(d){
   const t=num(S.targets.prodOra)||60;
-  const tgtRu=num(S.targets.ru)||34;
+  const tgtRu=num(S.targets.ru)||stdRif('ru');
   const incRu = d.ric>0 ? d.ru/d.ric : NaN;
   const scost = isFinite(d.prod) ? d.prod-t : NaN;
   /* lo scostamento si dichiara, la causa no: una produttivita' sotto obiettivo
@@ -13807,23 +14303,137 @@ async function renderOBMESE(){
 }
 
 /* ---------------------------------------- Punto di pareggio */
+/* ================= IL COMPORTAMENTO DEI COSTI =================
+   Metodo §1.6. Ai soli fini delle simulazioni si distinguono costi
+   strutturali, variabili sulle vendite e semi-variabili. **Il conto economico
+   non si riclassifica**: le commissioni restano contabilizzate nelle spese
+   generali, cambia solo come le si tratta quando si simula.
+     · materia prima          → variabile
+     · commissioni POS, delivery, portali → variabili sui rispettivi transati
+     · risorse umane          → SEMI-VARIABILI (M3B-12)
+     · resto delle spese generali e marketing → strutturale nel breve
+   La quota variabile del personale e' dichiarata, non indovinata: di serie 0,
+   cioe' il caso piu' prudente, e il consulente la alza quando sa che regge. */
+const RU_VAR_STD = 0;                       // quota variabile del personale, in %
+function ruQuotaVariabile(){
+  const v = (S.targets||{}).ruVar;
+  if(v==null || v==='' || !isFinite(num(v))) return {q:RU_VAR_STD/100, fonte:'di serie'};
+  return {q:Math.min(Math.max(num(v),0),100)/100, fonte:'dichiarata'};
+}
+/* le commissioni del periodo: restano nelle spese generali, qui si misurano */
+function commissioniPeriodo(rows){
+  const re=/commission|pos\b|delivery|deliveroo|glovo|just ?eat|thefork|the fork/i;
+  let tot=0; const nomi=[];
+  (S.sg||[]).forEach(c=>{
+    if(!re.test(c.nome||'')) return;
+    const v=(rows||[]).reduce((s,r)=>s+num(c.m[r.i]),0);
+    if(v>0){ tot+=v; nomi.push(c.nome); }
+  });
+  return {tot, nomi};
+}
+/* la scomposizione usata da pareggio e simulazioni */
+function costiComportamento(a, rows){
+  const cm=commissioniPeriodo(rows);
+  const ruV=ruQuotaVariabile();
+  const ruVariabile = num(a.ru)*ruV.q;
+  const variabili = num(a.mp) + cm.tot + ruVariabile;
+  const strutturali = num(a.ru) - ruVariabile + (num(a.sg) - cm.tot) + num(a.mk);
+  return {variabili, strutturali, commissioni:cm.tot, commissioniNomi:cm.nomi,
+          ruVariabile, ruQuota:ruV.q, ruFonte:ruV.fonte,
+          v: a.ricavi>0 ? variabili/a.ricavi : null};
+}
+
 function bepDati(){
   const m=compute(), t=S.targets;
   const isM=scope!=='ytd';
   const rows=isM?[m.months[scope]]:m.complete;
   const a=sumRows(rows, isM?0:m.orphanCosts);
   if(!(a.ricavi>0)) return null;
-  /* la materia prima è l'unico costo che cresce con l'incasso: tutto il resto,
-     nel conto di un locale, si comporta da fisso nel breve periodo */
-  const incMp=a.mp/a.ricavi;
-  const fissi=a.ru+a.sg+a.mk;
-  const bep = incMp<1 ? fissi/(1-incMp) : null;
+  /* M3B-11 · le commissioni crescono col fatturato: stanno al denominatore,
+     non fra i fissi. Prima finivano fra i costi fissi e su un locale con
+     delivery il pareggio usciva ottimista. */
+  const cc=costiComportamento(a, rows);
+  const incMp=a.mp/a.ricavi;                 // conservata: la usano le pagine
+  const v = cc.v;                            // incidenza di TUTTI i variabili
+  const fissi = cc.strutturali;
+  const bep = v<1 ? fissi/(1-v) : null;
   const nMesi=Math.max(1,a.n);
-  /* lo stesso conto se la materia prima rientrasse nel suo obiettivo */
-  const incT=num(t.mp)/100;
-  const bepT = incT<1 ? fissi/(1-incT) : null;
-  return {m, t, a, isM, incMp, fissi, bep, bepT, nMesi,
+  /* lo stesso conto se la materia prima rientrasse nel suo obiettivo: cambia
+     solo la componente materia prima, le altre variabili restano dove sono */
+  const vT = a.ricavi>0 ? (num(t.mp)/100) + (cc.commissioni + cc.ruVariabile)/a.ricavi : null;
+  const bepT = (vT!=null && vT<1) ? fissi/(1-vT) : null;
+  /* §1.7 · quando il denominatore non e' positivo l'obiettivo non e'
+     raggiungibile a nessun livello di fatturato, e si dice. */
+  const u = num(t.ro)/100;
+  const den = 1 - v - u;
+  const fattUtile = den>0 ? fissi/den : null;
+  return {m, t, a, isM, incMp, v, fissi, bep, bepT, nMesi, comportamento:cc,
+    fattUtile, utileImpossibile: !(den>0), denominatore:den,
     margine: a.ricavi-bep, copertura: bep>0 ? a.ricavi/bep : null};
+}
+
+/* §1.10 · i DUE fatturati necessari, che non vanno confusi.
+     - quello che porta UNA SPESA a una certa incidenza, a spesa costante
+     - quello che porta l'UTILE all'obiettivo
+   Il primo non dice niente sull'utile: serve solo a capire quanto fatturato
+   diluirebbe quella spesa. */
+function fatturatoNecessario(){
+  const d=bepDati();
+  if(!d) return null;
+  const t=d.t, a=d.a;
+  const perIncidenza=(spesa, incObiettivo)=>{
+    const io_=num(incObiettivo)/100;
+    if(!(io_>0) || !(spesa>0)) return null;
+    return spesa/io_;
+  };
+  const rows = d.isM ? [d.m.months[scope]] : d.m.complete;
+  const gst = (typeof sgGestionale==='function') ? (()=>{ try{ return sgGestionale(repDati(repPer)); }catch(e){ return null; } })() : null;
+  const sgBase = gst ? gst.gestionale : num(a.sg);
+  /* M3B-11 · crescere NON diluisce le commissioni: quelle salgono col
+     fatturato. La parte di spese generali che si diluisce davvero e' solo
+     quella strutturale. Trattare tutto come costante e' l'ottimismo che la
+     V168 aveva col delivery. */
+  const c = a.ricavi>0 ? d.comportamento.commissioni/a.ricavi : 0;
+  const sgStrutturale = Math.max(0, sgBase - d.comportamento.commissioni);
+  const io_ = num(t.sg)/100;
+  const denSg = io_ - c;
+  return {
+    /* l'ipotesi ingenua, conservata per poterla confrontare */
+    perSpeseGenerali: perIncidenza(sgBase, t.sg),
+    /* l'ipotesi corretta: le commissioni crescono insieme al fatturato */
+    perSpeseGeneraliConCommissioni: denSg>0 ? sgStrutturale/denSg : null,
+    speseImpossibile: !(denSg>0),
+    commissioniInc: c*100,
+    baseSpeseGenerali: sgBase,
+    baseStrutturale: sgStrutturale,
+    baseFonte: gst ? 'vista gestionale normalizzata' : 'consuntivo del periodo',
+    perUtile: d.fattUtile,
+    utileImpossibile: d.utileImpossibile,
+    attuale: a.ricavi,
+    nota: 'Il fatturato che porta le spese generali alla loro incidenza obiettivo vale a spese costanti, e non è il fatturato che porta l\'utile all\'obiettivo: sono due numeri diversi.',
+    notaCommissioni: 'Le commissioni su incassi e canali crescono insieme al fatturato: non si diluiscono crescendo, e vanno tolte dalla parte che si diluisce.'
+  };
+}
+
+/* §1.10 · le quattro grandezze, tenute separate per costruzione.
+   Niente di tutto questo si somma da solo: chi presenta sceglie. */
+function scostamentoArea(a, t, area){
+  const inc = {ru:a.incRu, mp:a.incMp, sg:a.incSg, mk:a.incMk}[area];
+  const tgt = num(t[area==='mk'?'mk':area]);
+  if(!isFinite(inc) || !(a.ricavi>0)) return null;
+  const teorico = Math.max(0, (inc - tgt/100) * a.ricavi);
+  let risparmio = null;
+  if(area==='sg'){
+    try{ const r=sgRisparmioIdentificato(repDati(repPer)); if(r) risparmio=r.euro; }catch(e){}
+  }
+  return {
+    area, inc:inc*100, tgt,
+    scostamentoTeorico: teorico,
+    risparmioQuantificato: risparmio,
+    crescitaNecessaria: (teorico>0 && tgt>0) ? Math.max(0, (({ru:a.ru, mp:a.mp, sg:a.sg, mk:a.mk})[area]/(tgt/100)) - a.ricavi) : 0,
+    combinato: null,          // solo con una stima combinata attendibile (§6)
+    etichetta: 'scostamento dall\'obiettivo'
+  };
 }
 async function renderOBBEP(){
   const body=document.getElementById('obbepBody');
@@ -13864,22 +14474,33 @@ async function renderOBBEP(){
 
   <section>
     <div class="sechead"><div><h2>Com'è fatto il conto</h2>
-      <div class="sub">Il pareggio è i costi fissi divisi per quello che resta di ogni euro
-      dopo aver pagato la materia prima.</div></div></div>
+      <div class="sub">Il pareggio è i costi strutturali divisi per quello che resta di ogni
+      euro dopo aver pagato <b>tutto quello che cresce con l'incasso</b>: materia prima,
+      commissioni su incassi e canali, e la parte variabile del personale.</div></div></div>
     <div class="tblwrap"><table class="entry me">
       <tr><th>Voce</th><th>Importo sul periodo</th><th>Incidenza sui ricavi</th><th>Nel conto del pareggio</th></tr>
       <tr><td class="lbl">Materia prima</td><td class="tot">${fmtE(a.mp)}</td>
-        <td class="tot">${fmtP(incMp)}</td><td class="tot" style="text-align:left">costo variabile: cresce con l'incasso</td></tr>
-      <tr><td class="lbl">Personale</td><td class="tot">${fmtE(a.ru)}</td>
-        <td class="tot">${fmtP(a.incRu)}</td><td class="tot" style="text-align:left">fisso: va pagato comunque</td></tr>
-      <tr><td class="lbl">Spese generali</td><td class="tot">${fmtE(a.sg)}</td>
-        <td class="tot">${fmtP(a.incSg)}</td><td class="tot" style="text-align:left">fisso</td></tr>
+        <td class="tot">${fmtP(incMp)}</td><td class="tot" style="text-align:left">variabile: cresce con l'incasso</td></tr>
+      ${d.comportamento.commissioni>0?`<tr><td class="lbl">Commissioni su incassi e canali<small style="display:block;font-weight:400;color:var(--ink2)">${escH(d.comportamento.commissioniNomi.slice(0,3).join(', '))} — restano contabilizzate nelle spese generali</small></td>
+        <td class="tot">${fmtE(d.comportamento.commissioni)}</td>
+        <td class="tot">${fmtP(d.comportamento.commissioni/a.ricavi)}</td>
+        <td class="tot" style="text-align:left"><b>variabile</b>: cresce con l'incasso, quindi sta qui e non fra i fissi</td></tr>`:''}
+      <tr><td class="lbl">Personale${d.comportamento.ruQuota>0?` — quota variabile ${fmtP(d.comportamento.ruQuota)}<small style="display:block;font-weight:400;color:var(--ink2)">quota ${escH(d.comportamento.ruFonte)}</small>`:''}</td>
+        <td class="tot">${fmtE(a.ru)}</td>
+        <td class="tot">${fmtP(a.incRu)}</td>
+        <td class="tot" style="text-align:left">${d.comportamento.ruQuota>0
+          ? `semi-variabile: ${fmtE(d.comportamento.ruVariabile)} seguono l'incasso, il resto va pagato comunque`
+          : `trattato come strutturale: nessuna quota variabile dichiarata`}</td></tr>
+      <tr><td class="lbl">Spese generali${d.comportamento.commissioni>0?' al netto delle commissioni':''}</td>
+        <td class="tot">${fmtE(a.sg-d.comportamento.commissioni)}</td>
+        <td class="tot">${fmtP((a.sg-d.comportamento.commissioni)/a.ricavi)}</td><td class="tot" style="text-align:left">strutturale</td></tr>
       <tr><td class="lbl">Marketing</td><td class="tot">${fmtE(a.mk)}</td>
-        <td class="tot">${fmtP(a.incMk)}</td><td class="tot" style="text-align:left">fisso</td></tr>
-      <tr class="sumrow"><td class="lbl">Costi fissi da coprire</td><td class="tot">${fmtE(fissi)}</td>
+        <td class="tot">${fmtP(a.incMk)}</td><td class="tot" style="text-align:left">strutturale</td></tr>
+      <tr class="sumrow"><td class="lbl">Costi strutturali da coprire</td><td class="tot">${fmtE(fissi)}</td>
         <td class="tot">${fmtP(fissi/a.ricavi)}</td>
-        <td class="tot" style="text-align:left">÷ (100% − ${fmtP(incMp)}) = <b>${fmtE(bep)}</b></td></tr>
+        <td class="tot" style="text-align:left">÷ (100% − ${fmtP(d.v)} di variabili) = <b>${fmtE(bep)}</b></td></tr>
     </table></div>
+    ${d.utileImpossibile?`<div class="lavvert"><b>Attenzione.</b> Con questi costi variabili l'obiettivo di utile del ${fmtNum(num(t.ro))}% non è raggiungibile a nessun livello di fatturato: i variabili più l'utile obiettivo superano il 100% dell'incasso. Prima di cercare un fatturato, va abbassata l'incidenza dei costi variabili.</div>`:''}
   </section>
 
   <section>
