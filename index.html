@@ -15,6 +15,9 @@
        --scuro   nero      · menu laterale
        --brass   arancio   · identità Planet One: logo, voce attiva, accenti
        --ok/warn/hot/bad   · stato del dato: in obiettivo, giallo, arancio, rosso
+                             tinta piena -fill (barre e grafici), tonalita'
+                             coordinata nel token nudo (testi e badge),
+                             fondo -bg, bordo -br. Nessun esadecimale a mano.
        --food/--bev        · business unit: viola Food, azzurro Beverage
        --porpora           · merchandising
      PER TORNARE ALLA VERSIONE VERDE E OCRA basta rimettere queste tre righe:
@@ -29,12 +32,21 @@
     /* l'altezza della barra in basso sul telefono, senza la safe area:
        i pannelli che devono fermarsi sopra di lei la leggono da qui */
     --tabh:61px;
-    --ok:#1E6B42; --warn:#8A6A0C; --hot:#9C4415; --bad:#A83226;
+    /* ── scala semantica del controllo di gestione ───────────────────
+       Tre livelli, tre mestieri. Le TINTE PIENE (-fill) stanno sulle barre,
+       sui riempimenti e nei grafici: il giallo e' giallo e l'arancio e'
+       arancio. Le TONALITA' COORDINATE (il token nudo) stanno sui testi e
+       sui badge, dove la tinta piena non reggerebbe il contrasto: #FACC15
+       su bianco vale 1,53 e non si legge. I FONDI (-bg) e i BORDI (-br)
+       completano le schede. Niente esadecimali sparsi: si cambia qui. */
+    --ok-fill:#219653;  --warn-fill:#FACC15; --hot-fill:#F97316; --bad-fill:#DC2626;
+    --ok:#15703F;       --warn:#92610B;      --hot:#B4480E;      --bad:#B91C1C;
+    --ok-br:#BFE3CD;    --warn-br:#F0DFA0;   --hot-br:#F6CFAA;   --bad-br:#F3C2C2;
     --porpora:#8C3A57; --porpora-bg:#F7EBEF;
     /* identità delle business unit: viola = Food, azzurro = Beverage. Non si usano per altro. */
     --food:#8355F7; --food-dk:#5B2FCC; --food-bg:#F0EAFE;
     --bev:#58BDDA; --bev-dk:#22778F; --bev-bg:#E6F4F9;
-    --ok-bg:#E8F3ED; --warn-bg:#FBF2DA; --hot-bg:#F8E8DE; --bad-bg:#FAE8E5;
+    --ok-bg:#E6F4EA; --warn-bg:#FFF8D6; --hot-bg:#FFF0E2; --bad-bg:#FDE8E8;
     --radius:14px;
     /* I numeri non hanno piu' bisogno di un carattere da macchina da scrivere:
        Inter ha le cifre tabellari, che si incolonnano da sole. Il token resta
@@ -204,8 +216,8 @@
   .alerts:empty{display:none;}
   .alert{border-radius:10px;padding:10px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;border:1px solid transparent;}
   .alert b{font-weight:600}
-  .alert.warn{background:var(--warn-bg);border-color:#EAD9A6;color:#6b5410;}
-  .alert.bad{background:var(--bad-bg);border-color:#EAC7C2;color:#7c261c;}
+  .alert.warn{background:var(--warn-bg);border-color:var(--warn-br);color:var(--warn);}
+  .alert.bad{background:var(--bad-bg);border-color:var(--bad-br);color:var(--bad);}
   .alert.info{background:#ECEAE6;border-color:#D6D3CD;color:#3A3F44;}
 
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
@@ -267,13 +279,13 @@
   /* schede costo: il semaforo dell'incidenza, come nel cruscotto */
   td.inc{font-family:var(--num);text-align:right;padding:6px 9px;white-space:nowrap;font-weight:600;}
   td.inc.v{color:var(--ok);background:var(--ok-bg);}
-  td.inc.g{color:#8A6A00;background:var(--warn-bg);}
+  td.inc.g{color:var(--warn);background:var(--warn-bg);}
   td.inc.a{color:var(--hot);background:var(--hot-bg);}
   td.inc.r{color:var(--bad);background:var(--bad-bg);}
   td.inc.n{color:var(--ink2);background:#F6F5F1;font-weight:400;}
   .stato{font-size:11px;padding:2px 6px;border-radius:5px;white-space:nowrap;}
   .stato.certo{background:var(--ok-bg);color:var(--ok);}
-  .stato.presunto{background:var(--warn-bg);color:#8A6A00;}
+  .stato.presunto{background:var(--warn-bg);color:var(--warn);}
   .stato.manca{background:var(--bad-bg);color:var(--bad);}
   /* importazione dall'archivio */
   .impbox{border:1px solid var(--brass);border-radius:12px;padding:18px 20px;background:#FFFCF7;margin-top:14px;}
@@ -304,7 +316,7 @@
   .devbar .z-ok{flex:1;background:var(--ok-bg);} .devbar .z-warn{background:var(--warn-bg);}
   .devbar .z-hot{background:var(--hot-bg);}      .devbar .z-bad{flex:1;background:var(--bad-bg);}
   .devbar .fill{position:absolute;top:0;height:18px;z-index:2;transition:left .4s,width .4s;min-width:2px;}
-  .devbar .fill.verde{left:0;background:var(--ok);border-radius:5px 0 0 5px;}
+  .devbar .fill.verde{left:0;background:var(--ok-fill);border-radius:5px 0 0 5px;}
   .devbar .fill.extra{border-radius:0 5px 5px 0;}
   .devbar .fill.oltre{border-radius:0;box-shadow:inset -3px 0 0 #fff;}
   .devbar .obj{position:absolute;left:50%;top:-4px;width:2.5px;height:26px;background:var(--ink);transform:translateX(-50%);z-index:4;border-radius:2px;}
@@ -318,7 +330,7 @@
   .devbar .val.dentro.sx{transform:translateX(calc(-100% - 8px));color:#fff!important;}
   .verdict{display:inline-block;border-radius:var(--r-xs);padding:2px 8px;font-size:var(--t-xs);
     font-weight:var(--w-md);margin-left:8px;vertical-align:1px;white-space:nowrap;}
-  .v-ok{background:var(--ok-bg);color:var(--ok)} .v-warn{background:var(--warn-bg);color:#8a6a0c}
+  .v-ok{background:var(--ok-bg);color:var(--ok)} .v-warn{background:var(--warn-bg);color:var(--warn)}
   .v-hot{background:var(--hot-bg);color:var(--hot)} .v-bad{background:var(--bad-bg);color:var(--bad)}
 
   .chartbox{position:relative;height:300px;}
@@ -391,7 +403,7 @@
   .mehead .n small{display:block;font-family:'Inter',sans-serif;font-size:11px;color:var(--ink2);font-weight:400;}
   .mebar{position:relative;height:8px;border-radius:5px;background:#EFEDE7;margin:8px 0 10px;overflow:visible;}
   .mebar i{display:block;height:100%;border-radius:5px;}
-  .mebar i.dentro{background:var(--ok);} .mebar i.sopra{background:var(--warn);}
+  .mebar i.dentro{background:var(--ok-fill);} .mebar i.sopra{background:var(--warn-fill);}
   .mebar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);}
   table.entry.me{min-width:820px;}
   table.entry.me td{padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums;}
@@ -404,7 +416,7 @@
   .mevoto{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:1px 7px;
     font-family:var(--num);font-size:12px;font-weight:700;}
   .mevoto.v5{background:var(--ok-bg);color:var(--ok);} .mevoto.v4{background:#E6F0E9;color:#3B7A54;}
-  .mevoto.v3{background:var(--warn-bg);color:#8a6a0c;} .mevoto.v2{background:#F6E7DC;color:var(--hot);}
+  .mevoto.v3{background:var(--warn-bg);color:var(--warn);} .mevoto.v2{background:#F6E7DC;color:var(--hot);}
   .mevoto.v1{background:#F7E0DC;color:var(--bad);} .mevoto.no{background:#F2F0EA;color:#B9B4A8;}
   table.entry.me th small{display:block;font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:#9A958A;}
   table.entry.me.prio{min-width:1080px;}
@@ -436,7 +448,7 @@
   .vdtot .v small{font-size:11px;color:#B9C3CC;font-family:'Inter',sans-serif;}
   .tipo{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;}
   .tipo.t5{background:var(--ok-bg);color:var(--ok);} .tipo.t4{background:#E6F0E9;color:#3B7A54;}
-  .tipo.t3{background:var(--warn-bg);color:#8a6a0c;} .tipo.t2{background:#F6E7DC;color:var(--hot);}
+  .tipo.t3{background:var(--warn-bg);color:var(--warn);} .tipo.t2{background:#F6E7DC;color:var(--hot);}
   .tipo.t1{background:#F7E0DC;color:var(--bad);} .tipo.t0{background:#F2F0EA;color:#B9B4A8;}
   table.entry.me tr.famrow td{background:#F3F1EB;font-weight:600;}
   table.entry.me.wf{min-width:1020px;}
@@ -491,7 +503,7 @@
   .qagraf .ricarea{fill:#5D6B79;fill-opacity:.07;}
   .qagraf .ricli{fill:none;stroke:#5D6B79;stroke-width:2;vector-effect:non-scaling-stroke;}
   /* la fascia fra costo effettivo e costo obiettivo */
-  .qagraf .banda{fill-opacity:.10;} .qagraf .banda.male{fill:var(--hot);} .qagraf .banda.bene{fill:var(--ok);}
+  .qagraf .banda{fill-opacity:.10;} .qagraf .banda.male{fill:var(--hot-fill);} .qagraf .banda.bene{fill:var(--ok-fill);}
   /* l'alone bianco fa staccare il costo effettivo quando le linee si toccano */
   .qagraf .alone{fill:none;stroke:#fff;stroke-width:6.5;vector-effect:non-scaling-stroke;}
   /* la striscia degli scostamenti */
@@ -500,7 +512,7 @@
   .qastrh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:2px;}
   .qastrh span{font-size:13px;font-weight:500;}
   .qastrh em{font-style:normal;font-size:11.5px;color:var(--ink2);}
-  .qagraf .sb.male{fill:var(--hot);} .qagraf .sb.bene{fill:var(--ok);}
+  .qagraf .sb.male{fill:var(--hot-fill);} .qagraf .sb.bene{fill:var(--ok-fill);}
   .qagraf text.se{font-size:11px;font-weight:600;}
   .qagraf text.se.male{fill:var(--hot);} .qagraf text.se.bene{fill:var(--ok);}
   .qagraf .hit{fill:#1B1E21;fill-opacity:0;cursor:pointer;}
@@ -523,7 +535,7 @@
   .qagraf .val{fill:none;stroke-width:2.6;vector-effect:non-scaling-stroke;}
   .qagraf .obj{fill:none;stroke:#8A7F6B;stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke;}
   .qagraf circle{vector-effect:non-scaling-stroke;stroke:#fff;stroke-width:1.2;}
-  .qagraf .dentro{fill:var(--ok);} .qagraf .fuori{fill:var(--bad);} .qagraf .neutro{fill:var(--ink2);}
+  .qagraf .dentro{fill:var(--ok-fill);} .qagraf .fuori{fill:var(--bad-fill);} .qagraf .neutro{fill:var(--ink2);}
   .qagraf .mesi text{font-family:var(--num);font-size:11px;fill:var(--ink2);}
   .qagraf .leg{display:flex;flex-wrap:wrap;gap:6px 22px;padding:9px 22px 10px;border-top:1px solid var(--line);}
   .qagraf .leg span{font-size:12px;color:var(--ink2);display:flex;align-items:center;gap:7px;}
@@ -1450,7 +1462,7 @@
   .cnxc .v{font-family:var(--num);font-size:20px;font-weight:700;letter-spacing:-.4px;}
   .cnxc .d{font-size:11.5px;color:var(--ink2);margin-top:4px;line-height:1.42;}
   .cnxc.buono{background:var(--ok-bg);border-color:#CFE3D7;} .cnxc.buono .v{color:#235F3C;}
-  .cnxc.alto{background:var(--warn-bg);border-color:#EBDCA8;} .cnxc.alto .v{color:#8A6A00;}
+  .cnxc.alto{background:var(--warn-bg);border-color:#EBDCA8;} .cnxc.alto .v{color:var(--warn);}
   .cnxlett{font-size:11.5px;color:var(--ink2);line-height:1.55;background:#FAF9F6;border:1px solid var(--line);
     border-radius:11px;padding:10px 13px;margin-bottom:14px;}
   .cnxlett b{color:var(--ink);}
@@ -1483,11 +1495,11 @@
   /* la barra che scompone lo scarto */
   .cnbar{display:flex;height:17px;border-radius:9px;overflow:hidden;margin:4px 0 11px;background:var(--line);}
   .cnbar span{display:block;height:100%;}
-  .cnbar .s1{background:#C9CFD6;} .cnbar .s2{background:var(--ok);} .cnbar .s3{background:var(--warn);}
+  .cnbar .s1{background:#C9CFD6;} .cnbar .s2{background:var(--ok-fill);} .cnbar .s3{background:var(--warn-fill);}
   .cnleg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
   .cnleg .v{border-left:3px solid var(--line);padding:1px 0 1px 9px;}
-  .cnleg .v.s1{border-left-color:#C9CFD6;} .cnleg .v.s2{border-left-color:var(--ok);}
-  .cnleg .v.s3{border-left-color:var(--warn);}
+  .cnleg .v.s1{border-left-color:#C9CFD6;} .cnleg .v.s2{border-left-color:var(--ok-fill);}
+  .cnleg .v.s3{border-left-color:var(--warn-fill);}
   .cnleg .t{font-size:11px;color:var(--ink2);font-weight:700;}
   .cnleg .e{font-family:var(--num);font-size:17px;font-weight:700;letter-spacing:-.3px;margin:2px 0 3px;}
   .cnleg .n{font-size:11.5px;color:var(--ink2);line-height:1.42;}
@@ -1644,7 +1656,7 @@
   .sg .verdict{font-size:11px;font-weight:700;
     padding:3px 7px;border-radius:5px;white-space:nowrap;flex:none;}
   .sg .verdict.v-ok{background:rgba(127,199,156,.14);color:#1E7A4B;}
-  .sg .verdict.v-warn{background:rgba(232,177,74,.14);color:#8A6A0C;}
+  .sg .verdict.v-warn{background:rgba(232,177,74,.14);color:var(--warn);}
   .sgb{display:grid;grid-template-columns:1fr;gap:13px;padding:0 13px 13px 43px;}
   .sgb .et{font-size:11px;color:#636A73;font-weight:700;margin-bottom:6px;}
   .sgb p{font-size:12.5px;line-height:1.55;margin:0 0 6px;color:#5A6069;}
@@ -1741,7 +1753,7 @@
   html:not(.litepg) .obcoe.ok{border-color:#9FCBB2;}
   html:not(.litepg) .obcoe.warn{border-color:#E0C77F;}
   html:not(.litepg) .obcoe.ok .t{color:#2E7D4F;}
-  html:not(.litepg) .obcoe.warn .t{color:#8A6A00;}
+  html:not(.litepg) .obcoe.warn .t{color:var(--warn);}
   html:not(.litepg) .obcoe .x{color:var(--ink2);}
   html:not(.litepg) .obcoe .x b{color:var(--ink);}
   /* ===== assistente e notifiche: due tasti in testata e due pannelli scuri =====
@@ -1827,7 +1839,7 @@
   .lpfvia{display:block;width:100%;background:#FFFFFF;border:1px solid var(--brass);color:var(--brass);
     border-radius:10px;padding:8px;font:inherit;font-size:12px;cursor:pointer;margin-bottom:9px;}
   .lpvoce .n small em.rinc{font-style:normal;font-weight:700;}
-  .lpvoce .n small em.rinc.su{color:#8A6A0C;} .lpvoce .n small em.rinc.giu{color:#7FC79C;}
+  .lpvoce .n small em.rinc.su{color:var(--warn);} .lpvoce .n small em.rinc.giu{color:#7FC79C;}
   .lpconta{font-size:11px;letter-spacing:.3px;color:#5A6069;margin:0 2px 9px;}
   .lpvoce{background:#FFFFFF;border:1px solid #F2F0EC;border-radius:12px;
     padding:11px 13px;margin-bottom:7px;cursor:pointer;}
@@ -1848,7 +1860,7 @@
   .lpvoce .det .r i{display:block;font-style:normal;font-size:11px;color:#5A6069;margin-top:1px;}
   .lp .lpiaz button{text-align:center;}
   .lpvoce .det .r b{color:#2A2E33;font-family:var(--num);font-size:12px;font-weight:600;white-space:nowrap;}
-  .lpvoce .det .r b.manca{color:#8A6A0C;}
+  .lpvoce .det .r b.manca{color:var(--warn);}
   .lpvoce .det .lplink{color:var(--brass);font-family:var(--num);font-size:12px;
     font-weight:600;text-decoration:none;white-space:nowrap;}
   .lpsez2{font-size:11px;color:#636A73;
@@ -1863,7 +1875,7 @@
   .lpiogg{display:block;width:100%;background:#FFFFFF;border:1px solid #E6E4DE;color:var(--brass);
     border-radius:11px;padding:9px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:12px;}
   .lpiro{background:#FBF2DA;border:1px solid #E0CFA4;border-radius:11px;padding:10px 12px;
-    font-size:11.5px;color:#8A6A0C;line-height:1.5;margin-bottom:12px;}
+    font-size:11.5px;color:var(--warn);line-height:1.5;margin-bottom:12px;}
   /* la griglia della settimana: scorre di lato, la colonna dei nomi resta ferma */
   .lpigr{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
   .lpigr table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;}
@@ -1897,7 +1909,7 @@
   .lpigr th.chi .n{font-family:'Inter',sans-serif;font-size:12px;font-weight:600;color:#15181C;
     white-space:normal;line-height:1.25;display:flex;align-items:baseline;gap:5px;}
   .lpigr th.chi .n .via{color:#4A4F56;font-size:11px;cursor:pointer;flex:none;}
-  .lpigr th.chi .n .via:hover{color:#A83226;}
+  .lpigr th.chi .n .via:hover{color:var(--bad);}
   .lpigr th.chi .s{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:400;color:#636A73;margin-top:1px;}
   /* la colonna delle ore della settimana, in fondo a destra: nella colonna
      dei nomi faceva tre righe e alzava tutta la griglia */
@@ -1975,8 +1987,8 @@
   .lpigio .gt em{font-style:normal;font-size:11px;
     color:var(--brass);font-weight:700;margin-left:6px;}
   .lpigio .tagk{font-size:11px;font-weight:700;
-    padding:2px 6px;border-radius:4px;margin-left:6px;background:rgba(224,112,94,.15);color:#A83226;}
-  .lpigio .tagk.festa{background:rgba(232,177,74,.15);color:#8A6A0C;}
+    padding:2px 6px;border-radius:4px;margin-left:6px;background:rgba(224,112,94,.15);color:var(--bad);}
+  .lpigio .tagk.festa{background:rgba(232,177,74,.15);color:var(--warn);}
   .lpigio .gv{font-family:var(--num);font-size:12.5px;font-weight:700;color:#4A4F56;white-space:nowrap;}
   .lpigio .gv small{font-family:inherit;font-size:11.5px;font-weight:500;color:#636A73;}
   .lpigio .ch{color:#5A6069;font-size:13px;flex:none;transition:transform .18s;}
@@ -2129,24 +2141,24 @@
      vengono dopo risalgono a tappare il buco invece di lasciarlo nero */
   .lspie{display:flex;flex-direction:column;gap:8px;}
   .lspia{background:#FFFFFF;border:1px solid #E6E4DE;border-radius:14px;padding:13px 15px 14px;text-align:left;}
-  .lspia.on{background:#FBF3E0;border-color:#B07D12;}
-  .lspia.on.rossa{background:#FAEDEB;border-color:#C0392B;}
-  .lspia.verde{background:#E9F3EE;border-color:#1E7A4B;}
-  .lspia.verde .n{color:#1E7A4B;}
-  .lspia.verde .d{color:#1E7A4B;}
+  .lspia.on{background:var(--warn-bg);border-color:var(--warn-fill);}
+  .lspia.on.rossa{background:var(--bad-bg);border-color:var(--bad-fill);}
+  .lspia.verde{background:var(--ok-bg);border-color:var(--ok-fill);}
+  .lspia.verde .n{color:var(--ok);}
+  .lspia.verde .d{color:var(--ok);}
   .lspia.verde .eu{color:#1E7A4B;}
   .lspia .cap{display:flex;align-items:center;gap:10px;}
   .lspia .cap svg{flex:none;}
   .lspia .n{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:#636A73;letter-spacing:.2px;}
-  .lspia.on .n{color:#8A6A0C;} .lspia.on.rossa .n{color:var(--bad);}
-  .lspia .eu{font-family:var(--num);font-size:15px;font-weight:700;color:#8A6A0C;
+  .lspia.on .n{color:var(--warn);} .lspia.on.rossa .n{color:var(--bad);}
+  .lspia .eu{font-family:var(--num);font-size:15px;font-weight:700;color:var(--warn);
     white-space:nowrap;text-align:right;line-height:1.15;}
   .lspia.on.rossa .eu{color:#C0392B;}
   .lspia:not(.on):not(.verde) .eu,.lspia .eu.muta{color:#636A73;}
   .lspia .eu small{display:block;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;
     letter-spacing:.4px;color:#636A73;margin-top:1px;}
   .lspia .d{font-size:12.5px;color:#636A73;line-height:1.45;margin-top:7px;}
-  .lspia.on .d{color:#8A6A0C;} .lspia.on.rossa .d{color:#D6A79C;}
+  .lspia.on .d{color:var(--warn);} .lspia.on.rossa .d{color:#D6A79C;}
   .lavvert{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
     font-size:var(--t-xs);line-height:1.5;color:var(--ink2);}
   .lcoda{display:flex;align-items:center;gap:18px;margin-top:20px;padding-top:16px;border-top:1px solid #E6E4DE;}
@@ -2184,7 +2196,7 @@
   /* l'etichetta non e' in maiuscoletto e non scende sotto gli 11px: sono le
      due regole della direzione visiva, e valgono anche qui */
   .sgprimo .et{font-size:11.5px;font-weight:700;letter-spacing:.2px;
-    color:#8A6A0C;margin-bottom:4px;}
+    color:var(--warn);margin-bottom:4px;}
   .sgprimo b{display:block;font-size:14.5px;line-height:1.35;color:#15181C;}
   .sgprimo .pq{font-size:11.5px;color:#636A73;line-height:1.4;margin-top:5px;}
   /* --brass-dk su #FBFAF8 sta a 4,31: sotto la soglia. --brass-dk2 su bianco
@@ -2192,7 +2204,7 @@
   .lcoda.sugbox .apri{margin-top:15px;padding:10px 17px;background:#FFFFFF;
     border-color:var(--brass-dk2);color:var(--brass-dk2);}
   .lcoda.sugbox .apri:hover{background:var(--brass-dk2);border-color:var(--brass-dk2);color:#FFFFFF;}
-  .sgprof{font-size:12px;color:#8A6A0C;line-height:1.45;margin-top:10px;}
+  .sgprof{font-size:12px;color:var(--warn);line-height:1.45;margin-top:10px;}
   /* un link alto 32px non e' un bersaglio: qui ci vuole un pulsante vero */
   .sgprofb{display:inline-flex;align-items:center;min-height:34px;margin-left:5px;
     padding:0 12px;border:1px solid #DED7C6;background:#FFFFFF;border-radius:9px;
@@ -2277,7 +2289,7 @@
     letter-spacing:.2px;color:var(--brass-dk2);margin-bottom:6px;}
   #suggmodal .sgconf p,#suggmodal .sgleve p{font-size:12.5px;line-height:1.5;color:#3A3E44;margin:0 0 7px;}
   #suggmodal .sgconf p:last-child,#suggmodal .sgleve p:last-child{margin-bottom:0;}
-  #suggmodal .sgdom{color:#8A6A0C;}
+  #suggmodal .sgdom{color:var(--warn);}
   #suggmodal .sgnota{color:#636A73;}
   #suggmodal .sgroad{display:flex;gap:11px;align-items:center;flex-wrap:wrap;
     margin-top:12px;padding-top:11px;border-top:1px solid #E6E4DE;}
@@ -2312,8 +2324,8 @@
   .rmgrt span{font-family:var(--num);color:var(--ink);}
   .rmiv{border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
     margin-bottom:9px;overflow:hidden;}
-  .rmiv.scaduto{border-left:3px solid var(--bad);}
-  .rmiv.rival{border-left:3px solid var(--warn);}
+  .rmiv.scaduto{border-left:3px solid var(--bad-fill);}
+  .rmiv.rival{border-left:3px solid var(--warn-fill);}
   .rmiv>summary{cursor:pointer;padding:12px 14px;list-style:none;}
   .rmiv>summary::-webkit-details-marker{display:none;}
   .rmh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;}
@@ -2321,8 +2333,8 @@
   .rmt small{display:block;font-size:11.5px;font-weight:400;color:var(--ink2);margin-top:2px;}
   .rmm{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);}
   .rmbadge{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;}
-  .rmbadge.st-completato{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);}
-  .rmbadge.st-corso{background:var(--warn-bg);border-color:var(--warn);color:var(--warn);}
+  .rmbadge.st-completato{background:var(--ok-bg);border-color:var(--ok-fill);color:var(--ok);}
+  .rmbadge.st-corso{background:var(--warn-bg);border-color:var(--warn-fill);color:var(--warn);}
   .rmscad.male{color:var(--bad);font-weight:600;}
   .rmbar{height:4px;background:var(--line);border-radius:9px;margin-top:10px;overflow:hidden;}
   .rmbar i{display:block;height:100%;background:var(--brass-dk2);}
@@ -2381,7 +2393,7 @@
   .rmcnt{font-size:12px;color:var(--ink2);margin-left:auto;}
   .rmtodo{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);
     border-radius:var(--r-md);background:var(--card);padding:11px 13px;margin-bottom:7px;}
-  .rmtodo.male{border-left:3px solid var(--bad);}
+  .rmtodo.male{border-left:3px solid var(--bad-fill);}
   .rmtodo input{width:18px;height:18px;margin-top:2px;flex:none;}
   .rmtodo b{display:block;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.35;}
   .rmtodo span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px;}
@@ -2666,7 +2678,7 @@
   table.week td.tot{font-family:var(--num);font-weight:600;background:#FAF9F6;}
   table.week tr.sumrow td{background:#F3F1EB;font-weight:600;font-family:var(--num);}
   table.week td.pcell{font-family:var(--num);font-weight:600;}
-  .pz-ok{color:var(--ok)} .pz-warn{color:#8a6a0c} .pz-hot{color:var(--hot)} .pz-bad{color:var(--bad)}
+  .pz-ok{color:var(--ok)} .pz-warn{color:var(--warn)} .pz-hot{color:var(--hot)} .pz-bad{color:var(--bad)}
   .prtarget{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin:6px 0 14px;}
   .prtarget input{width:62px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font-family:var(--num);text-align:right;}
 
@@ -2674,7 +2686,7 @@
   .obkpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
   .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
   .tcard{border:2px solid var(--line);border-radius:12px;padding:16px 20px;background:#fff;}
-  .tcard.over{border-color:var(--bad);} .tcard.intarget{border-color:var(--ok);}
+  .tcard.over{border-color:var(--bad-fill);} .tcard.intarget{border-color:var(--ok-fill);}
   .tcard .tk{font-size:11px;font-weight:600;color:var(--bad);margin-bottom:10px;}
   .tcard.intarget .tk{color:var(--ok);}
   .tcard .path{font-family:var(--num);font-size:25px;font-weight:600;letter-spacing:-.5px;}
@@ -2693,7 +2705,7 @@
   .obtable td:first-child{font-family:'Inter',sans-serif;font-weight:600;text-align:left;}
   .obtable td .verdict{margin-left:6px;}
   .obtable tr.cur td{background:#FBF8F0;}
-  .obtable td.zc0{color:var(--ok)} .obtable td.zc1{color:#8a6a0c} .obtable td.zc2{color:var(--hot)} .obtable td.zc3{color:var(--bad)}
+  .obtable td.zc0{color:var(--ok)} .obtable td.zc1{color:var(--warn)} .obtable td.zc2{color:var(--hot)} .obtable td.zc3{color:var(--bad)}
   /* quadro mese per mese: importo + pallino dell'incidenza */
   .obtable.quadro td b{font-weight:700;}
   .obtable.quadro .pil{display:inline-block;margin-left:7px;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;font-family:var(--num);vertical-align:1px;}
@@ -2727,7 +2739,7 @@
   .repbar .sep{width:1px;height:18px;background:var(--line);margin:0 4px;}
   /* i controlli sulla qualità del dato, solo a schermo */
   .repctrl{background:#FBF6EC;border:1px solid #EADFC6;border-radius:12px;padding:12px 16px;margin-bottom:18px;}
-  .repctrl .ct{font-size:11px;font-weight:700;color:#8A6A0C;margin-bottom:6px;}
+  .repctrl .ct{font-size:11px;font-weight:700;color:var(--warn);margin-bottom:6px;}
   .repctrl ul{margin:0 0 0 16px;font-size:13px;line-height:1.5;}
   .repctrl .cn2{font-size:11.5px;color:var(--ink2);margin-top:7px;}
   /* il quadro in sintesi */
@@ -2802,7 +2814,7 @@
   .slide .azione .vel{font-size:11px;font-weight:700;
     border-radius:20px;padding:2px 9px;margin-left:10px;vertical-align:2px;}
   .slide .azione .vel.subito{background:#E8F1E9;color:#2E7D4F;}
-  .slide .azione .vel.medio{background:#FBF3DC;color:#8A6A0C;}
+  .slide .azione .vel.medio{background:#FBF3DC;color:var(--warn);}
   .slide .azione .vel.lento{background:#EDEBE7;color:var(--ink2);}
   .slide .azione .eu{font-family:var(--num);font-size:13px;color:var(--ink2);margin-left:10px;font-weight:400;}
   /* le leve della crescita */
@@ -2856,7 +2868,7 @@
   .simsw.nuovo .pa b{font-family:var(--num);color:var(--ink);}
   .simsw.nuovo .pa .p2{font-size:11px;opacity:.75;}
   .simsw.nuovo.mezzo{border-color:#E6C98A;background:#FDF6E3;}
-  .simsw.nuovo.mezzo .pa b{color:#8A6A0C;}
+  .simsw.nuovo.mezzo .pa b{color:var(--warn);}
   .simsw.nuovo.ok{border-color:#9BC6A8;background:#EDF6F0;}
   .simsw.nuovo.ok .pa b{color:var(--ok);}
   .simsw.nuovo.ko{border-color:#E2B4AC;background:#FBEFED;}
@@ -2869,7 +2881,66 @@
   .passi .pt b{margin-left:auto;font-family:var(--num);font-size:16px;color:var(--ok);}
   .passi .px{font-size:14.5px;line-height:1.55;margin-top:4px;padding-left:32px;}
   .slide .bigclose{font-family:'Fraunces',serif;font-size:30px;line-height:1.25;margin-top:8px;}
-  .slide .bigclose b{color:#1e6a53;}
+  .slide .bigclose b{color:var(--ok);}
+  /* ── V173 · report di consulenza direzionale ─────────────────────────
+     Numeri grandi in testa, prosa breve sotto, tabelle compatte. Stessi
+     token della V172: nessun colore nuovo, nessun carattere nuovo. */
+  .slide.apertura h3{font-size:38px;margin:4px 0 6px;}
+  .slide.apertura .rsott{font-size:14.5px;color:var(--ink2);margin-bottom:20px;}
+  .rnumrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:18px;}
+  .rnumrow > div{min-width:0;padding-left:18px;border-left:1px solid var(--line);}
+  .rnumrow > div:first-child{padding-left:0;border-left:none;}
+  .rnum span{display:block;font-size:11px;letter-spacing:.4px;color:var(--ink2);text-transform:uppercase;font-weight:700;}
+  .rnum b{display:block;font-family:var(--num);font-size:29px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:5px;}
+  .rnum i{display:block;font-style:normal;font-size:11.5px;color:var(--ink2);line-height:1.35;margin-top:3px;}
+  .rnum.su b{color:var(--ok);} .rnum.giu b{color:var(--bad);}
+  .rsintesi p{font-size:14.5px;line-height:1.6;margin:9px 0;}
+  .rprima{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--warn-bg);
+    border:1px solid var(--warn-br);font-size:14px;line-height:1.55;}
+  .rbep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:16px;
+    padding-top:14px;border-top:1px dashed var(--line);}
+  .rbep > div{padding-left:18px;border-left:1px solid var(--line);}
+  .rbep > div:first-child{padding-left:0;border-left:none;}
+  .rbep span{display:block;font-size:11px;letter-spacing:.4px;color:var(--ink2);text-transform:uppercase;font-weight:700;}
+  .rbep b{display:block;font-family:var(--num);font-size:21px;font-weight:700;margin-top:4px;}
+  .rbep i{display:block;font-style:normal;font-size:11.5px;color:var(--ink2);margin-top:2px;line-height:1.35;}
+  .rpri{margin-top:4px;}
+  .rpri > div{padding:12px 0;border-bottom:1px dashed var(--line);}
+  .rpri > div:last-child{border-bottom:none;}
+  .rpri .pt{display:flex;align-items:baseline;gap:10px;font-size:15px;font-weight:600;}
+  .rpri .pt .verdict{margin-left:0;}
+  .rpri .pt em{font-style:normal;margin-left:auto;font-family:var(--num);font-size:13px;color:var(--ink2);}
+  .rpri .px{font-size:13.5px;line-height:1.55;color:var(--ink2);margin-top:4px;}
+  .rpri ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.5;}
+  .rpot{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:4px;}
+  .rpot h4{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2);margin:0 0 8px;font-weight:700;}
+  .rpot .vv{font-family:var(--num);font-size:15px;font-weight:700;}
+  .rnota{margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);
+    font-size:11.5px;color:var(--ink2);line-height:1.5;}
+  .rplan > div{display:grid;grid-template-columns:26px 1fr auto;gap:11px;align-items:start;
+    padding:11px 0;border-bottom:1px dashed var(--line);}
+  .rplan > div:last-child{border-bottom:none;}
+  .rplan .n{width:22px;height:22px;border-radius:50%;background:var(--brass-dk2);color:#fff;
+    font-family:var(--num);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .rplan .tt{font-size:14.5px;font-weight:600;line-height:1.35;}
+  .rplan .xx{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:3px;}
+  .rplan .qq{text-align:right;font-family:var(--num);font-size:12.5px;color:var(--ink2);white-space:nowrap;}
+  .rplan .qq b{display:block;font-size:14px;color:var(--ink);}
+  .rper{font-size:11.5px;color:var(--ink2);line-height:1.45;margin:-6px 0 12px;}
+  .rper b{color:var(--ink);font-weight:600;}
+  .slides-print .rnum b{font-size:33px;} .slides-print .rnumrow{padding:17px 0;}
+  .slides-print .chartbox{flex:0 0 auto;height:55mm;align-items:stretch;}
+  .slides-print .chartbox img.graf{max-height:55mm;}
+  .slides-print .rbep{margin-top:13px;padding-top:11px;}
+  /* V173 · sotto questa misura non si scende: su A4 un corpo piccolo deve
+     restare comodo da leggere, anche stampato. */
+  .slides-print .rper{font-size:12px;}
+  .slides-print .ribox{margin-top:12px;padding:12px 16px;}
+  .slides-print .ribox p{margin:7px 0;}
+  .slides-print .slide .kicker{font-size:11.5px;}
+  .slides-print .slide .sfoot{font-size:10px;}
+  .slides-print .rsintesi p{font-size:15px;}
   .slides-print header,.slides-print nav,.slides-print .side,.slides-print .anTools,.slides-print .repbar,.slides-print .repctrl,.slides-print footer,.slides-print #toast{display:none!important;}
   .slides-print .page{display:none!important;}
   .slides-print #page-an{display:block!important;}
@@ -3069,7 +3140,7 @@
   html.litepg .tgnota b{color:#3A3E44}
   html.litepg .tgaz button{background:#FBFAF8;border:1px solid #D4D1C9;color:#4A4F56}
   html.litepg .tgok{color:#1E7A4B}
-  html.litepg .tgko{color:#A83226}
+  html.litepg .tgko{color:var(--bad)}
   html.litepg .tgb{background:#FBFAF8;border:1px solid #E6E4DE}
   html.litepg .tgn{color:#15181C}
   html.litepg .tgg .d{color:#636A73}
@@ -3077,7 +3148,7 @@
   html.litepg .tgg .o b{color:#15181C}
   html.litepg .tgg .o i{color:#636A73}
   html.litepg .tgpr{background:#FBF2DA;border:1px solid #E0CFA4}
-  html.litepg .tgpr .tgt{color:#8A6A0C}
+  html.litepg .tgpr .tgt{color:var(--warn)}
   html.litepg .tgp b{color:#15181C}
   html.litepg .cnlinea .barra{background:#FBFAF8}
   html.litepg .cnlinea .leg span{color:#636A73}
@@ -3185,8 +3256,8 @@
   .dgurg{margin-left:auto;color:var(--bad);font-weight:var(--w-bd);}
   .dgs{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:var(--r-md);
     padding:13px 16px;margin-bottom:9px;background:#fff;}
-  .dgs-bad{border-left-color:var(--bad);} .dgs-hot{border-left-color:var(--hot);}
-  .dgs-warn{border-left-color:var(--warn);} .dgs-ok{border-left-color:var(--ok);}
+  .dgs-bad{border-left-color:var(--bad-fill);} .dgs-hot{border-left-color:var(--hot-fill);}
+  .dgs-warn{border-left-color:var(--warn-fill);} .dgs-ok{border-left-color:var(--ok-fill);}
   .dgsh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
   .dgsh b{font-size:var(--t-lg);}
   .dgparz{font-size:var(--t-xs);color:var(--ink2);font-style:italic;}
@@ -3233,7 +3304,7 @@
   .ruk .nm{font-size:25px;font-weight:var(--w-bd);color:var(--ink);line-height:1.15;margin:3px 0;}
   .ruk .nm small{font-size:14px;font-weight:var(--w-md);color:var(--ink2);}
   .ruk .nt{font-size:var(--t-xs);color:var(--ink2);line-height:1.45;}
-  .ruk.male{border-color:var(--hot);} .ruk.male .nm{color:var(--hot);}
+  .ruk.male{border-color:var(--hot-fill);} .ruk.male .nm{color:var(--hot);}
   .ruk.bene .nm{color:var(--ok);}
   .ruk.vuoto{background:#FBFAF8;} .ruk.vuoto .nt{margin-top:5px;}
   .ruk a,.runota a,.rubunota a{color:var(--brass-dk2);}
@@ -3262,14 +3333,14 @@
   .cnk .et{font-size:var(--t-xs);font-weight:var(--w-bd);color:var(--ink2);}
   .cnk .nm{font-size:25px;font-weight:var(--w-bd);color:var(--ink);line-height:1.15;margin:3px 0;}
   .cnk .nt{font-size:var(--t-xs);color:var(--ink2);line-height:1.45;}
-  .cnk.bene{border-color:var(--ok);} .cnk.bene .nm{color:var(--ok);}
-  .cnk.attenzione{border-color:var(--warn);} .cnk.attenzione .nm{color:var(--warn);}
-  .cnk.male{border-color:var(--bad);} .cnk.male .nm{color:var(--bad);}
+  .cnk.bene{border-color:var(--ok-fill);} .cnk.bene .nm{color:var(--ok);}
+  .cnk.attenzione{border-color:var(--warn-fill);} .cnk.attenzione .nm{color:var(--warn);}
+  .cnk.male{border-color:var(--bad-fill);} .cnk.male .nm{color:var(--bad);}
   .cnbarra{margin-top:16px;padding:13px 16px;background:#FBFAF8;border:1px solid var(--line);border-radius:var(--r-md);}
   .cnbt{font-size:var(--t-xs);font-weight:var(--w-bd);color:var(--ink2);margin-bottom:7px;}
   .cnbw{display:flex;height:9px;background:#EFEDE8;border-radius:5px;overflow:hidden;}
   .cnbw i{display:block;height:100%;}
-  .cnbok{background:var(--ok);} .cnbol{background:var(--bad);}
+  .cnbok{background:var(--ok-fill);} .cnbol{background:var(--bad-fill);}
   .cnbn{margin-top:9px;font-size:var(--t-sm);color:var(--ink2);line-height:1.55;}
   .cncol{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:26px;margin-top:14px;}
   /* classificazione delle spese generali: una griglia compatta, stessi
@@ -3375,8 +3446,8 @@
     background:#fff;font-size:var(--t-sm);line-height:1.3;}
   .metst b{font-weight:var(--w-bd);}
   .metst span{color:var(--ink2);font-size:var(--t-xs,12px);}
-  .metst.si{border-left-color:var(--ok);} .metst.si b{color:var(--ok);}
-  .metst.parz{border-left-color:var(--warn);} .metst.parz b{color:var(--warn);}
+  .metst.si{border-left-color:var(--ok-fill);} .metst.si b{color:var(--ok);}
+  .metst.parz{border-left-color:var(--warn-fill);} .metst.parz b{color:var(--warn);}
   .metst.no{border-left-color:var(--ink2);} .metst.no b{color:var(--ink2);}
   .metst.nd{border-left-color:var(--line);} .metst.nd b{color:var(--ink2);}
   .metcap .metst{margin-top:6px;max-width:560px;}
@@ -3388,7 +3459,7 @@
     font-size:var(--t-sm);color:var(--ink2);line-height:1.5;}
   .metind .metbi{display:inline-block;width:7px;height:7px;border-radius:50%;
     margin-left:6px;vertical-align:middle;}
-  .metind .metbi.si{background:var(--ok);} .metind .metbi.parz{background:var(--warn);}
+  .metind .metbi.si{background:var(--ok-fill);} .metind .metbi.parz{background:var(--warn-fill);}
   .metind .metbi.no{background:var(--ink2);} .metind .metbi.nd{background:var(--line);}
   @media(max-width:640px){ html.mobi .metlegenda{gap:6px;} html.mobi .metst{padding:6px 10px;} }
   .simleg{display:flex;flex-wrap:wrap;gap:12px;margin-top:9px;font-size:11.5px;color:var(--ink2);}
@@ -3495,9 +3566,9 @@
   .hrk .vl{font-family:var(--num);font-size:23px;font-weight:var(--w-bd);line-height:1.2;
     margin-top:3px;letter-spacing:-.4px;}
   .hrk .nt{font-size:11.5px;color:var(--ink2);line-height:1.4;margin-top:2px;}
-  .hrk.ok{border-left-color:var(--ok);}    .hrk.ok .vl{color:var(--ok);}
-  .hrk.warn{border-left-color:var(--warn);} .hrk.warn .vl{color:var(--warn);}
-  .hrk.bad{border-left-color:var(--bad);}  .hrk.bad .vl{color:var(--bad);}
+  .hrk.ok{border-left-color:var(--ok-fill);}    .hrk.ok .vl{color:var(--ok);}
+  .hrk.warn{border-left-color:var(--warn-fill);} .hrk.warn .vl{color:var(--warn);}
+  .hrk.bad{border-left-color:var(--bad-fill);}  .hrk.bad .vl{color:var(--bad);}
   .hrk.muto .vl{color:var(--ink2);font-weight:var(--w-md);}
   /* l'etichetta della fonte: discreta, ma sempre li' */
   .hrf{display:inline-block;font-size:11px;font-weight:var(--w-md);letter-spacing:.2px;
@@ -3506,7 +3577,7 @@
   .hrf-pian{background:#FBF3E0;border-color:#EADFC6;color:var(--brass-dk2);}
   .hrf-tipo{background:#EDF2F6;border-color:#DCE5EC;color:#3C5A73;}
   .hrf-mano{background:#F2F1ED;}
-  .hrf-incassi{background:#E8F1E9;border-color:#D7E6DA;color:#1E6B42;}
+  .hrf-incassi{background:#E8F1E9;border-color:#D7E6DA;color:var(--ok);}
   .hrf-stima{background:#F7F2F2;border-color:#ECDFDF;color:#8A4B4B;}
   /* il riquadro delle ipotesi: quando un numero e' teorico si dice */
   .hripo{background:#FBF6EC;border:1px solid #EADFC6;border-left:3px solid var(--brass);
@@ -3731,7 +3802,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v172</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v173</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud"><i data-ico="nuvola" data-px="14"></i><span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -5391,7 +5462,7 @@ function apriSugg(){
 function suggCarta(v, pl, et){
   const i = SUGG.indexOf(v);
   return `<div class="sg${v.pertinenza<2?' forse':''}${v.natura==='verifica'?' verif':''}" data-sg="${i}">
-      <div class="sgh" onclick="suggApri(${i})"><div class="sgn">${escH(et)}</div>
+      <div class="sgh" onclick="suggApri(${i})">${et?`<div class="sgn">${escH(et)}</div>`:''}
         <div class="sgt">${escH(v.ter.titolo)}
           <!-- V172 · l'anteprima parla all'imprenditore: titolo, orizzonte,
                importo con la sua natura, priorita'. Il codice della soluzione,
@@ -5412,14 +5483,14 @@ function suggPiano1(pl){
   const dir = pl.direzioni||[];
   if(!dir.length) return SUGG.map(v=>suggCarta(v, pl, String(SUGG.indexOf(v)+1))).join('');
   const blocco = (d)=>{
-    const p = d.primari.map((v,j)=>suggCarta(v, pl, d.priorita+'.'+(j+1))).join('');
+    const p = d.primari.map(v=>suggCarta(v, pl, '')).join('');
     const a = d.approfondimenti.length
       ? `<details class="sgpiu"><summary>Altri ${d.approfondimenti.length} intervent${d.approfondimenti.length===1?'o':'i'} di questa direzione</summary>
-          ${d.approfondimenti.map((v,j)=>suggCarta(v, pl, d.priorita+'.'+(d.primari.length+j+1))).join('')}</details>`
+          ${d.approfondimenti.map(v=>suggCarta(v, pl, '')).join('')}</details>`
       : '';
     const ve = d.verifiche.length
       ? `<details class="sgpiu verif"><summary>${d.verifiche.length} da verificare prima di impegnarsi</summary>
-          ${d.verifiche.map((v,j)=>suggCarta(v, pl, d.priorita+'.v'+(j+1))).join('')}</details>`
+          ${d.verifiche.map(v=>suggCarta(v, pl, '')).join('')}</details>`
       : '';
     return `<div class="sgdir${d.principale?'':' secondaria'}">
       <div class="sgdirh"><span class="n">${d.priorita}</span>
@@ -5759,7 +5830,10 @@ function gaugeHTML(name, subtitle, pct, euro, target, steps, maxExtra, ricavi, f
   const half=Math.max(-1,Math.min(1,dpp/span))*50;
   const scost=(pct-target/100)*ricavi;
   const oltre=Math.abs(dpp)>span;               // fuori scala: la barra arriva a fondo e lo diciamo
-  const col=['var(--ok)','var(--warn)','var(--hot)','var(--bad)'][z];
+  /* V173 · due scale, un indice solo: la tinta piena riempie la barra,
+     la tonalita' coordinata scrive il numero accanto. */
+  const col=['var(--ok-fill)','var(--warn-fill)','var(--hot-fill)','var(--bad-fill)'][z];
+  const colT=['var(--ok)','var(--warn)','var(--hot)','var(--bad)'][z];
   const inLinea=Math.abs(dpp)<0.05;   // praticamente sull'obiettivo
   const dppTxt= inLinea ? 'in linea' : (dpp>=0?'+':'−')+fmtNum(Math.abs(dpp))+' p.p.';
   const xVal=50+half;                       // posizione del dato sulla barra
@@ -5781,7 +5855,7 @@ function gaugeHTML(name, subtitle, pct, euro, target, steps, maxExtra, ricavi, f
       <div class="fill verde" style="width:${Math.min(xVal,50).toFixed(2)}%"></div>
       ${dpp>0?`<div class="fill extra${oltre?' oltre':''}" style="left:50%;width:${half.toFixed(2)}%;background:${col}"></div>`:''}
       <div class="obj"><span class="pill">${fmtNum(target)}%</span></div>
-      <div class="val ${dpp>=0?'dx':'sx'}${Math.abs(half)>38?' dentro':''}" style="left:${xVal.toFixed(2)}%;color:${dpp>0?col:'var(--ok)'}">${dppTxt}</div>
+      <div class="val ${dpp>=0?'dx':'sx'}${Math.abs(half)>38?' dentro':''}" style="left:${xVal.toFixed(2)}%;color:${dpp>0?colT:'var(--ok)'}">${dppTxt}</div>
     </div>
   </div>`;
 }
@@ -5867,7 +5941,10 @@ function devBarHTML(p, target, steps, span, z){
   const dpp=p-target;
   const half=Math.max(-1,Math.min(1,dpp/span))*50;
   const oltre=Math.abs(dpp)>span;
-  const col=['var(--ok)','var(--warn)','var(--hot)','var(--bad)'][z];
+  /* V173 · due scale, un indice solo: la tinta piena riempie la barra,
+     la tonalita' coordinata scrive il numero accanto. */
+  const col=['var(--ok-fill)','var(--warn-fill)','var(--hot-fill)','var(--bad-fill)'][z];
+  const colT=['var(--ok)','var(--warn)','var(--hot)','var(--bad)'][z];
   const xVal=50+half;
   return `<div class="devbar snella">
     <div class="zones">
@@ -5879,7 +5956,7 @@ function devBarHTML(p, target, steps, span, z){
     <div class="fill verde" style="width:${Math.min(xVal,50).toFixed(2)}%"></div>
     ${dpp>0?`<div class="fill extra${oltre?' oltre':''}" style="left:50%;width:${half.toFixed(2)}%;background:${col}"></div>`:''}
     <div class="obj"><span class="pill">${fmtNum(target)}%</span></div>
-    <div class="punta" style="left:${xVal.toFixed(2)}%;background:${dpp>0?col:'var(--ok)'}"></div>
+    <div class="punta" style="left:${xVal.toFixed(2)}%;background:${dpp>0?col:'var(--ok-fill)'}"></div>
   </div>`;
 }
 /* una riga per centro di costo */
@@ -8556,7 +8633,7 @@ function dashGauges(a, t, isM, ricaviNote, righe){
   /* sotto il pareggio la fascia è neutra: non è "molto male", è strada da fare.
      Lo stato lo dice l'arco pieno del valore, non lo sfondo. */
   const fatturatoSvg = gaugeSVG(
-    [[T(be),'var(--ink2)'], [T(obiettivo),'var(--warn)'], [1,'var(--ok)']],
+    [[T(be),'var(--ink2)'], [T(obiettivo),'var(--warn-fill)'], [1,'var(--ok-fill)']],
     T(a.ricavi),
     [ gaTick(T(be),'BE'), gaTick(T(obiettivo),'O') ],
     colF
@@ -8581,7 +8658,7 @@ function dashGauges(a, t, isM, ricaviNote, righe){
   };
   const colM = roPct<0?'var(--bad)':roPct<utile?'var(--warn)':'var(--ok)';
   const margineSvg = gaugeSVG(
-    [[TM(0),'var(--bad)'], [TM(utile),'var(--warn)'], [1,'var(--ok)']],   // qui sotto zero è perdita vera
+    [[TM(0),'var(--bad-fill)'], [TM(utile),'var(--warn-fill)'], [1,'var(--ok-fill)']],   // qui sotto zero è perdita vera
     TM(roPct),
     [ gaTick(TM(0),'BE'), gaTick(TM(utile),'O') ],
     colM
@@ -10647,7 +10724,7 @@ function renderTU(){
         style="width:90px;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--num);text-align:right;background:#fff"> €/h
     </div>
     <div class="cfleg">Il <b>costo orario di base</b> vale per tutti; nella colonna €/h si scrive solo l'eccezione. Il costo del personale di questa pagina nasce da qui, non dalle paghe${
-      isFinite(d.scartoRu)&&d.ruMeseTurni>0 ? `: la settimana dei turni vale <b>${fmtE(d.ruMeseTurni)}</b> al mese contro i <b>${fmtE(d.ruMeseCE)}</b> del bilancio, <b style="color:${Math.abs(d.scartoRu)<=0.05?'var(--ok)':(Math.abs(d.scartoRu)<=0.12?'#8a6a0c':'var(--bad)')}">${d.scartoRu>=0?'+':'−'}${fmtNum(Math.abs(d.scartoRu)*100)}%</b>. Se lo scarto è grosso, ritocca il costo orario di base finché i due numeri si avvicinano.` : '.'}</div>
+      isFinite(d.scartoRu)&&d.ruMeseTurni>0 ? `: la settimana dei turni vale <b>${fmtE(d.ruMeseTurni)}</b> al mese contro i <b>${fmtE(d.ruMeseCE)}</b> del bilancio, <b style="color:${Math.abs(d.scartoRu)<=0.05?'var(--ok)':(Math.abs(d.scartoRu)<=0.12?'var(--warn)':'var(--bad)')}">${d.scartoRu>=0?'+':'−'}${fmtNum(Math.abs(d.scartoRu)*100)}%</b>. Se lo scarto è grosso, ritocca il costo orario di base finché i due numeri si avvicinano.` : '.'}</div>
   </section>`;
 
   /* ---- incassi ---- */
@@ -10690,7 +10767,7 @@ function renderTU(){
       }).join('')}
     </table></div>
     <div class="cfleg">La settimana ricostruita dalle medie vale <b>${fmtE(d.ricSett)}</b> netti, cioè ${fmtE(d.ricMeseCassa)} al mese contro i <b>${fmtE(d.ricMeseCE)}</b> del conto economico${
-      isFinite(d.scarto) ? `: <b style="color:${Math.abs(d.scarto)<=0.03?'var(--ok)':(Math.abs(d.scarto)<=0.08?'#8a6a0c':'var(--bad)')}">${d.scarto>=0?'+':'−'}${fmtNum(Math.abs(d.scarto)*100)}%</b>. ${
+      isFinite(d.scarto) ? `: <b style="color:${Math.abs(d.scarto)<=0.03?'var(--ok)':(Math.abs(d.scarto)<=0.08?'var(--warn)':'var(--bad)')}">${d.scarto>=0?'+':'−'}${fmtNum(Math.abs(d.scarto)*100)}%</b>. ${
         Math.abs(d.scarto)<=0.03 ? 'Le due fonti si parlano: i margini per servizio qui sotto sono attendibili.'
         : 'Lo scarto è grosso: controlla l\'aliquota, il periodo coperto dal file degli incassi e se la cassa comprende tutto quello che finisce nel conto economico.'}`
       : '.'}</div>`;
@@ -11455,10 +11532,11 @@ function cascata(etInizio, inizio, pezzi, etFine, fine){
   /* i gradini */
   pezzi.forEach((p,k)=>{
     const v=num(p[1]), da=tappe[k], a=tappe[k+1], i=k+1;
-    const col = v>=0 ? 'var(--ok)' : 'var(--bad)';
+    const col  = v>=0 ? 'var(--ok-fill)' : 'var(--bad-fill)';   /* la colonna */
+    const colT = v>=0 ? 'var(--ok)'      : 'var(--bad)';        /* la cifra   */
     colonne.push(barra(i, da, a, col));
     const cima=Math.max(da,a), fondo=Math.min(da,a);
-    colonne.push(`<text class="vv" fill="${col}" x="${cx(i).toFixed(1)}" y="${(v>=0? y(cima)-9 : y(fondo)+17).toFixed(1)}">${v>=0?'+':'−'}${fmtE(Math.abs(v))}</text>`);
+    colonne.push(`<text class="vv" fill="${colT}" x="${cx(i).toFixed(1)}" y="${(v>=0? y(cima)-9 : y(fondo)+17).toFixed(1)}">${v>=0?'+':'−'}${fmtE(Math.abs(v))}</text>`);
     /* il filo che lega un gradino al successivo */
     colonne.push(`<line class="filo" x1="${(cx(i-1)+bw/2).toFixed(1)}" y1="${y(da).toFixed(1)}" x2="${(cx(i)-bw/2).toFixed(1)}" y2="${y(da).toFixed(1)}"/>`);
   });
@@ -13665,193 +13743,233 @@ function renderAN(){
   const NF=()=>`<div class="sfoot"><span>Planet One · Analisi gestionale F&B</span><span class="pg"></span></div>`;
   const S_=(cls,html)=>{ n++; slides.push(`<div class="slide ${cls||''}">${html}${NF()}</div>`); };
 
-  /* 1 — copertina */
-  S_('cover',`<div class="kicker">Planet One · Consulenza F&B</div>
-    <h3>${S.cliente}</h3>
-    <div class="sub2">Analisi gestionale extracontabile · ${periodo}</div>
-    <div class="sub2" style="font-size:13px;margin-top:14px;color:#8E8B85">${
-      livelli.length>1 ? 'Analisi a scalare: '+livelli.map(x=>x.breve.toLowerCase()).join(' → ')
-                       : d.completi.length+' mes'+(d.completi.length===1?'e':'i')+' nei conti: '+mesiDetti}</div>`);
+  /* ══════════════════════════════════════════════════════════════════
+     V173 · IL REPORT DI CONSULENZA DIREZIONALE
+     Sette sezioni al massimo, e solo quelle che hanno qualcosa da dire.
+     Il gestionale tiene tutti gli approfondimenti — Diagnosi del metodo,
+     Suggerimenti, Roadmap, pagine di area: qui resta quello che serve a
+     decidere. Nessuna formula nuova: gli stessi numeri, letti dalle stesse
+     funzioni, disposti perché un ristoratore li legga in dieci minuti.
+     ══════════════════════════════════════════════════════════════════ */
 
-  /* 1b — il periodo raccontato a parole, prima dei numeri */
-  const racconto=raccontoPeriodo(d, livelli);
-  S_('',`<div class="kicker">In sintesi</div><h3>Come è andato ${etichettaPeriodo(repPer).toLowerCase()}</h3>
-    <div class="dtesto">${racconto.map(x=>`<p>${x}</p>`).join('')}</div>`);
+  const prova = (f, alt) => { try{ const r = f(); return r===undefined?alt:r; }catch(e){ return alt; } };
+  const bep    = prova(()=>bepDati(), null);
+  const sgRis  = prova(()=>sgRisparmioIdentificato(), null);
+  const rmAp   = prova(()=>rmTutti().filter(x=>RM_APERTI.indexOf(x.stato)>=0), []);
+  const perc   = percorsoRecupero(d);
+  const racconto = raccontoPeriodo(d, livelli);
+  const NUM = (et, val, sotto, cls) =>
+    `<div class="rnum ${cls||''}"><span>${et}</span><b>${val}</b>${sotto?`<i>${sotto}</i>`:''}</div>`;
+  /* V173 · il periodo di riferimento si dichiara su ogni pagina. Dove in una
+     stessa pagina convivono valori del periodo e valori annui, si dice quale
+     e' quale: un numero senza il suo periodo non e' un'informazione. */
+  const nMesi = d.completi.length;
+  const periodoTxt = periodo + (nMesi ? ' · ' + nMesi + ' mes' + (nMesi===1?'e':'i') + ' nei conti' : '');
+  const PER = (extra) => `<div class="rper">Valori di <b>${periodo}</b>${
+    nMesi ? ' · ' + nMesi + ' mes' + (nMesi===1?'e':'i') + ' nei conti' : ''}${extra ? ' · ' + extra : ''}</div>`;
 
-  /* 2 — la scala: lo stesso numero visto da vicino e da lontano */
-  if(livelli.length>1){
-    const aree=[
-      {n:'Risorse umane', k:'incRu', tgt:num(t.ru)},
-      {n:'Materia prima', k:'incMp', tgt:num(t.mp)},
-      {n:'Spese generali', k:'incSg', tgt:num(t.sg)},
-      {n:'Costi nascosti', k:'incCn', tgt:num(t.cn), steps:[1,2]}
-    ];
-    const cella=(x,ar)=>{
-      const v=x.d.a[ar.k];
-      if(!isFinite(v)) return '<td class="num">—</td>';
-      const z=zone(v, ar.tgt, ar.steps||[5,10]);
-      return `<td class="num"><span class="verdict ${ZC[z]}">${fmtP(v)}</span></td>`;
-    };
-    S_('',`<div class="kicker">L'analisi a scalare</div><h3>Lo stesso quadro da vicino e da lontano</h3>
-      <div class="sub" style="margin-bottom:12px">Un'incidenza alta in un mese può essere un incidente o il modo in cui il locale funziona tutto l'anno. Le tre colonne servono a distinguere le due cose prima di decidere.</div>
-      <table class="scalatab">
-        <tr><th></th>${livelli.map(x=>`<th>${x.breve}<span>${x.d.completi.length} mes${x.d.completi.length===1?'e':'i'}</span></th>`).join('')}</tr>
-        <tr class="sep"><td>Ricavi</td>${livelli.map(x=>`<td class="num">${fmtE(x.d.a.ricavi)}</td>`).join('')}</tr>
-        ${aree.map(ar=>`<tr><td>${ar.n}<i>obiettivo ${fmtNum(ar.tgt)}%</i></td>${livelli.map(x=>cella(x,ar)).join('')}</tr>`).join('')}
-        <tr class="fine"><td>Risultato</td>${livelli.map(x=>`<td class="num ${x.d.a.ro>=0?'su':'giu'}">${fmtE(x.d.a.ro)}<i>${fmtP(x.d.a.ro/x.d.a.ricavi)}</i></td>`).join('')}</tr>
-      </table>
-      ${(()=>{
-        if(livelli.length<2) return '';
-        const an=livelli[livelli.length-1].d.a;
-        const righe=[['Ru','personale'],['Mp','materia prima'],['Sg','spese generali']]
-          .map(([k,nome])=>{ const c=confrontoLivelli(a['inc'+k], an['inc'+k]); return c?{nome, c}:null; }).filter(Boolean);
-        const fuori=righe.filter(x=>x.c.v!=='linea');
-        return `<div class="scalanota">${
-          fuori.length
-            ? `In questo periodo ${fuori.map(x=>`<b>${x.nome}</b> sta ${x.c.t}`).join(' e ')}. ${righe.length>fuori.length?'Le altre aree sono in linea con l\'anno.':''}`
-            : 'Tutte le aree sono in linea con la media annua: quello che si legge qui non è un episodio del periodo, è la struttura del locale.'
-        }</div>`;
-      })()}`);
-  }
+  /* ── 1 · LA SITUAZIONE DEL TUO LOCALE ───────────────────────────────
+     La copertina sta qui dentro: un report di sette pagine non si permette
+     una pagina per dire come si chiama il cliente. */
+  const roObiettivo = a.ricavi * num(t.ro) / 100;
+  S_('apertura',`<div class="kicker">Planet One · Analisi gestionale F&amp;B</div>
+    <h3>${escH(S.cliente)}</h3>
+    <div class="rsott">La situazione del tuo locale · <b>${periodo}</b>${
+      livelli.length>1 ? ' · letta anche su '+livelli.slice(1).map(x=>x.breve.toLowerCase()).join(' e ') : ''}</div>
+    <div class="rnumrow">
+      ${NUM('Ricavi', fmtE(a.ricavi), d.completi.length+' mes'+(d.completi.length===1?'e':'i')+' nei conti')}
+      ${NUM('Risultato operativo', fmtE(a.ro), fmtP(a.ro/a.ricavi)+' sui ricavi', a.ro>=0?'su':'giu')}
+      ${NUM('Obiettivo di risultato', fmtNum(num(t.ro))+'%', fmtE(roObiettivo)+' su questi ricavi')}
+      ${(()=>{ const fuori=schede.filter(x=>x.z>=1);
+        return NUM('Distanza dagli obiettivi', roS>a.ro?fmtE(roS-a.ro):'—',
+          fuori.length ? fuori.length+(fuori.length===1?' area':' aree')+' sopra obiettivo'
+                       : 'tutte le aree in obiettivo'); })()}
+    </div>
+    <div class="rper">Tutti gli importi di questa pagina sono di <b>${periodoTxt}</b>. Dove compare un valore annuo, è detto accanto.</div>
+    <div class="dtesto rsintesi">${racconto.slice(0,4).map(x=>`<p>${x}</p>`).join('')}</div>
+    ${(()=>{
+      /* la prima mossa: l'area piu' lontana dall'obiettivo, urgente o no.
+         Dire «tutte in obiettivo» quando una e' a tre punti e mezzo sarebbe
+         una rassicurazione che i numeri della pagina smentiscono. */
+      const primo = deboli[0] || schede.filter(x=>x.z===1).sort((x,y)=>(y.euro||0)-(x.euro||0))[0];
+      return primo
+        ? `<div class="rprima"><b>Da dove si comincia.</b> ${primo.area} — ${primo.sommario}</div>`
+        : `<div class="rprima"><b>Tutte le aree sono dentro gli obiettivi concordati.</b> Il lavoro dei prossimi mesi è tenerle lì: monitoraggio mensile e presidio delle procedure in essere.</div>`;
+    })()}`);
 
-  /* 3 — il quadro in sintesi: il verdetto, dopo la fotografia */
-  const riga=sc=>`<div class="qrow z${sc.z}">
-      <div class="qn">${sc.area}<span class="verdict ${ZC[sc.z]}">${sc.z===0?'forte':sc.z===1?'buono':sc.z===2?'da migliorare':'urgente'}</span></div>
-      <div class="qv">${fmtP(sc.inc)}<small> obiettivo ${fmtNum(sc.tgt)}%</small></div>
-      <div class="qe">${sc.dpp>0?`+${fmtNum(sc.dpp)} p.p. · ${fmtE(sc.euro)}`:'in obiettivo'}</div>
-    </div>`;
-  S_('',`<div class="kicker">Il quadro in sintesi</div><h3>Dove siamo forti, dove serve intervenire</h3>
-    <div class="quadro">${schede.map(riga).join('')}</div>
-    <div class="qchiusa">
-      ${forti.length?`<p><b>In obiettivo:</b> ${forti.map(x=>x.area.toLowerCase()).join(', ')}.</p>`:''}
-      ${buone.length?`<p><b>Sotto controllo, ma da non perdere di vista:</b> ${buone.map(x=>`${x.area.toLowerCase()} (+${fmtNum(x.dpp)} p.p.)`).join(', ')}.</p>`:''}
-      ${deboli.length
-        ? `<p><b>Dove intervenire per primi:</b> ${deboli[0].area.toLowerCase()} — ${deboli[0].sommario}</p>`
-        : (forti.length===schede.length ? '<p>Tutte le aree sono dentro gli obiettivi concordati: il lavoro ora è tenerle lì.</p>' : '')}
-      <p>Riportando in obiettivo le sole aree che sfondano il risultato passerebbe da <b>${fmtE(a.ro)}</b> a <b>${fmtE(roS)}</b>: un recupero di <b>${fmtE(roS-a.ro)}</b>${a.ro<0&&roS>0?', da perdita a utile':''}. Dove siamo già in obiettivo non si chiede nulla.</p>
-    </div>`);
-
-  /* 4 — andamento */
+  /* ── 2 · L'ANDAMENTO ECONOMICO ─────────────────────────────────────── */
   let yoy='';
   if(d.prec){
     const dr=(d.prec.ora.ricavi-d.prec.prima.ricavi)/d.prec.prima.ricavi;
     const dro=d.prec.ora.ro-d.prec.prima.ro;
+    const pp=(x,y)=>`<td class="${y<=x?'su':'giu'}">${(y-x)>=0?'+':'−'}${fmtNum(Math.abs((y-x)*100))} p.p.</td>`;
     yoy=`<div class="yoy">
       <div class="yt">Stesso periodo dell'anno prima · ${d.prec.n} mes${d.prec.n===1?'e':'i'} in comune (${d.prec.mesi.join(', ')})</div>
       <table class="yotab">
         <tr><th></th><th>${num(S.anno)-1}</th><th>${S.anno}</th><th>Differenza</th></tr>
         <tr><td>Ricavi</td><td>${fmtE(d.prec.prima.ricavi)}</td><td>${fmtE(d.prec.ora.ricavi)}</td><td class="${dr>=0?'su':'giu'}">${dr>=0?'+':'−'}${fmtP(Math.abs(dr))}</td></tr>
-        <tr><td>Personale</td><td>${fmtP(d.prec.prima.incRu)}</td><td>${fmtP(d.prec.ora.incRu)}</td><td class="${d.prec.ora.incRu<=d.prec.prima.incRu?'su':'giu'}">${(d.prec.ora.incRu-d.prec.prima.incRu)>=0?'+':'−'}${fmtNum(Math.abs((d.prec.ora.incRu-d.prec.prima.incRu)*100))} p.p.</td></tr>
-        <tr><td>Materia prima</td><td>${fmtP(d.prec.prima.incMp)}</td><td>${fmtP(d.prec.ora.incMp)}</td><td class="${d.prec.ora.incMp<=d.prec.prima.incMp?'su':'giu'}">${(d.prec.ora.incMp-d.prec.prima.incMp)>=0?'+':'−'}${fmtNum(Math.abs((d.prec.ora.incMp-d.prec.prima.incMp)*100))} p.p.</td></tr>
-        <tr><td>Spese generali</td><td>${fmtP(d.prec.prima.incSg)}</td><td>${fmtP(d.prec.ora.incSg)}</td><td class="${d.prec.ora.incSg<=d.prec.prima.incSg?'su':'giu'}">${(d.prec.ora.incSg-d.prec.prima.incSg)>=0?'+':'−'}${fmtNum(Math.abs((d.prec.ora.incSg-d.prec.prima.incSg)*100))} p.p.</td></tr>
+        <tr><td>Personale</td><td>${fmtP(d.prec.prima.incRu)}</td><td>${fmtP(d.prec.ora.incRu)}</td>${pp(d.prec.prima.incRu,d.prec.ora.incRu)}</tr>
+        <tr><td>Materia prima</td><td>${fmtP(d.prec.prima.incMp)}</td><td>${fmtP(d.prec.ora.incMp)}</td>${pp(d.prec.prima.incMp,d.prec.ora.incMp)}</tr>
+        <tr><td>Spese generali</td><td>${fmtP(d.prec.prima.incSg)}</td><td>${fmtP(d.prec.ora.incSg)}</td>${pp(d.prec.prima.incSg,d.prec.ora.incSg)}</tr>
         <tr class="fine"><td>Risultato</td><td>${fmtE(d.prec.prima.ro)}</td><td>${fmtE(d.prec.ora.ro)}</td><td class="${dro>=0?'su':'giu'}">${dro>=0?'+':'−'}${fmtE(Math.abs(dro))}</td></tr>
       </table></div>`;
   }
-  S_('',`<div class="kicker">Andamento</div><h3>Ricavi, costi e risultato nel tempo</h3>
+  S_('',`<div class="kicker">L'andamento economico</div><h3>Ricavi, costi e risultato nel tempo</h3>
+    ${PER('il grafico mostra <b>tutti i mesi dell\'anno ' + S.anno + '</b>, le cifre qui sotto il solo periodo')}
     <div class="chartbox"><canvas id="chAn"></canvas></div>
-    ${yoy || `<div class="sub" style="margin-top:12px">Nessun dato dell'anno precedente per questo periodo: il confronto anno su anno comparirà appena li avremo caricati.</div>`}`);
+    ${bep && isFinite(bep.bep) && bep.bep>0 ? `<div class="rbep">
+      <div><span>Punto di pareggio</span><b>${fmtE(bep.bep)}</b><i>${
+        bep.copertura!=null ? 'i ricavi del periodo lo coprono al '+fmtP(bep.copertura) : 'sul periodo analizzato'}</i></div>
+      <div><span>Ricavi del periodo</span><b>${fmtE(a.ricavi)}</b><i>${
+        bep.margine>=0 ? 'sopra il pareggio di '+fmtE(bep.margine) : 'sotto il pareggio di '+fmtE(-bep.margine)}</i></div>
+      ${isFinite(bep.fattUtile)&&bep.fattUtile>0
+        ? `<div><span>Obiettivo di fatturato</span><b>${fmtE(bep.fattUtile)}</b><i>quello che porta l'utile all'obiettivo: è un numero diverso dal pareggio</i></div>`
+        : `<div><span>Obiettivo di fatturato</span><b>—</b><i>non raggiungibile con l'attuale struttura dei costi variabili</i></div>`}
+    </div>`:''}
+    ${yoy || `<div class="rnota">Nessun dato dell'anno precedente per questo periodo: il confronto anno su anno comparirà appena saranno caricati.</div>`}`);
 
-  /* 4 — incidenze */
+  /* ── 3 · DOVE INTERVENIRE ──────────────────────────────────────────── */
+  const riga=sc=>`<div class="qrow z${sc.z}">
+      <div class="qn">${sc.area}<span class="verdict ${ZC[sc.z]}">${sc.z===0?'forte':sc.z===1?'buono':sc.z===2?'da migliorare':'urgente'}</span></div>
+      <div class="qv">${fmtP(sc.inc)}<small> obiettivo ${fmtNum(sc.tgt)}%</small></div>
+      <div class="qe">${sc.dpp>0?`+${fmtNum(sc.dpp)} p.p. · ${fmtE(sc.euro)}`:'in obiettivo'}</div>
+    </div>`;
+  /* V173 · la tabella a scalare ripeteva le stesse incidenze del quadro, a
+     tre profondita'. Qui resta il verdetto che serve a decidere — episodio o
+     struttura — in una riga. La tabella intera non e' sparita: sta nella
+     Diagnosi del metodo e nelle pagine di area. */
+  let scala='';
+  if(livelli.length>1){
+    const an=livelli[livelli.length-1].d.a;
+    const righe=[['Ru','Risorse umane'],['Mp','Materia prima'],['Sg','Spese generali']]
+      .map(([k,nome])=>{ const c=confrontoLivelli(a['inc'+k], an['inc'+k]); return c?{nome, c}:null; })
+      .filter(Boolean);
+    const fuori=righe.filter(x=>x.c.v!=='linea');
+    scala=`<div class="rnota"><b>Episodio o struttura.</b> ${
+      fuori.length
+        ? `Rispetto alla media dei ${livelli[livelli.length-1].d.completi.length} mesi dell'anno, ${fuori.map(x=>`<b>${x.nome.toLowerCase()}</b> sta ${x.c.t}`).join(' e ')}.${righe.length>fuori.length?' Le altre aree sono in linea con l\'anno: quello che si legge qui è il modo in cui il locale funziona, non un incidente del periodo.':''}`
+        : 'Tutte le aree sono in linea con la media annua: quello che si legge qui non è un episodio del periodo, è la struttura del locale.'
+    }</div>`;
+  }
   let boxRib='';
   if(rib.ribilancio){
     const q=rib.ribilancio;
-    const sfonda=q.quota.filter(x=>x.dpp>5).sort((x,y)=>y.dpp-x.dpp);
-    const capo=sfonda[0];
+    const capo=q.quota.filter(x=>x.dpp>5).sort((x,y)=>y.dpp-x.dpp)[0];
     const righe=q.quota.filter(x=>x.chiedo>0)
       .map(x=>`<li><b>${x.n}</b>: dal ${fmtP(x.inc)} al ${fmtNum(x.inc*100-x.chiedo)}%, cioè ${puntiTxt(x.chiedo)} in meno</li>`).join('');
     boxRib=`<div class="ribox">
       <div class="rt">Un obiettivo che si può davvero raggiungere</div>
-      <p>${capo ? `<b>${capo.n}</b> ${capo.n==='Spese generali'?'stanno':'sta'} al ${fmtP(capo.inc)} contro un obiettivo del ${fmtNum(capo.tgt)}%: ${puntiTxt(capo.dpp)} di distanza.` : ''}
-         Chiedere tutta quella distanza a un'area sola, in pochi mesi, non è un piano: è un auspicio. Alcune voci — l'affitto, i contratti pluriennali, l'organico a tempo indeterminato — non si muovono a comando.</p>
-      <p>Ha più senso distribuire lo sforzo su tutte e tre le aree, chiedendo a ciascuna quello che può dare:</p>
+      <p>${capo ? `<b>${capo.n}</b> ${capo.n==='Spese generali'?'stanno':'sta'} a ${puntiTxt(capo.dpp)} dall'obiettivo. ` : ''}Chiedere tutta quella distanza a un'area sola non è un piano: meglio distribuire lo sforzo.</p>
       <ul class="rilist">${righe}</ul>
-      <p>Sono <b>${puntiTxt(q.puntiTot)}</b> di incidenza in meno in tutto, che su questo periodo valgono <b>${fmtE(q.euro)}</b>. Un traguardo più basso di quello teorico, ma raggiungibile — e quindi utile.</p>
+      <p><b>${puntiTxt(q.puntiTot)}</b> di incidenza in meno in tutto: su ${periodo} valgono <b>${fmtE(q.euro)}</b>.</p>
     </div>`;
   }
-  S_('',`<div class="kicker">Incidenze</div><h3>Dove siamo rispetto agli obiettivi</h3>
-    ${gaugeHTML('Risorse umane','costo del personale su ricavi', a.incRu, a.ru, num(t.ru), [5,10], 20, a.ricavi)}
-    ${gaugeHTML('Materia prima','food + beverage su ricavi', a.incMp, a.mp, num(t.mp), [5,10], 20, a.ricavi)}
-    ${gaugeHTML('Spese generali','costi indiretti su ricavi', a.incSg, a.sg, num(t.sg), [5,10], 20, a.ricavi)}
-    ${boxRib}`);
+  S_('',`<div class="kicker">Dove intervenire</div><h3>I centri di costo rispetto agli obiettivi</h3>
+    ${PER()}
+    <div class="quadro">${schede.map(riga).join('')}</div>
+    ${scala}${boxRib}`);
 
-  /* 5 — business unit */
+  /* ── 4 · FOOD &amp; BEVERAGE ───────────────────────────────────────── */
   const totR=a.ricaviFood+a.ricaviBev;
-  const prodTxt=(v)=>{ const sc=scalaProd(v); return sc?`${fmtE(v)}/h · ${sc.t}`:'—'; };
-  S_('',`<div class="kicker">Business unit</div><h3>Food e Beverage, separati</h3>
-    <div class="legend"><span><i style="background:var(--food)"></i>Food ${fmtP(a.ricaviFood/totR)}</span><span><i style="background:var(--bev)"></i>Beverage ${fmtP(a.ricaviBev/totR)}</span></div>
-    <div class="splitbar"><div class="f" style="width:${(a.ricaviFood/totR*100)}%"></div><div class="bv" style="flex:1"></div></div>
-    <div class="bu">
-      ${buCard('Food', a.ricaviFood, a.mpFood, a.ruFood, a.sgFood, t)}
-      ${buCard('Beverage', a.ricaviBev, a.mpBev, a.ruBev, a.sgBev, t)}
-    </div>
-    ${(()=>{ const ore=oreAttendibili(d);
-      if(ore.ok) return `<div class="produ">
-        <div><span>Produttività oraria complessiva</span><b>${prodTxt(d.prod)}</b></div>
-        <div><span>Food</span><b>${prodTxt(d.prodF)}</b></div>
-        <div><span>Beverage</span><b>${prodTxt(d.prodB)}</b></div>
-        <div class="fonte">ore prese da ${d.ot.fonte}: ${fmtNum(d.ot.ore)} a settimana</div>
-      </div>`;
-      return `<div class="produ nope"><div><span>Produttività oraria</span><b>non calcolabile</b></div>
-        <div class="fonte">${d.ot.fonte?ore.perche:'non ci sono ore caricate né in Analisi dei turni né nell\'organico'}</div></div>`;
-    })()}`);
-
-  /* 6..n — le diagnosi, una scheda per area che ha qualcosa da dire */
-  schede.filter(sc=>sc.diag.length).sort((x,y)=>(y.euro||0)-(x.euro||0)).forEach(sc=>{
-    S_('',`<div class="kicker">Diagnosi · ${sc.area}</div><h3>${sc.dpp>0?'Cosa dicono i numeri':'Area in obiettivo'}</h3>
-      <div class="dsom verdict ${ZC[sc.z]}">${sc.sommario}</div>
-      ${sc.episodio?`<div class="episodio">Il mese è fuori obiettivo ma <b>né il trimestre né l'anno lo confermano</b>: lo trattiamo come un episodio da verificare, non come un allarme. Gli interventi di quest'area restano fuori dal piano finché non si ripete.</div>`:''}
-      <div class="dtesto">${sc.diag.map(x=>`<p>${x}</p>`).join('')}</div>
-      ${(sc.cause&&sc.cause.length)?`<div class="dcause"><div class="vt">Cause probabili</div>
-        ${sc.cause.map(c=>`<div class="ca"><div class="cat">${c.t}</div><div class="cax">${c.x}</div></div>`).join('')}</div>`:''}
-      ${sc.ver.length?`<div class="dver"><div class="vt">Da verificare prima di decidere</div><ul>${sc.ver.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`);
-  });
-
-  /* cure */
-  const curaHtml=(c,i)=>`<div class="azione">
-      <div class="at">${i+1}. ${c.t}<span class="vel ${c.v}">${c.vel.t}</span>${num(c.e)?`<span class="eu">${fmtE(c.e)}</span>`:''}</div>
-      <div class="ax">${c.x}</div></div>`;
-  if(piano.fase1.length) S_('',`<div class="kicker">Interventi · Fase 1</div><h3>Quello che si può fare subito</h3>
-    <div class="sub" style="margin-bottom:6px">Un'azione immediata vale tre volte una lenta: meglio mille euro recuperati questo mese che tremila fra sei. Le cifre sono stime di ordine di grandezza, non impegni.</div>
-    ${piano.fase1.slice(0,5).map(curaHtml).join('')}`);
-  if(piano.fase2.length) S_('',`<div class="kicker">Interventi · Fase 2</div><h3>Quello che si programma</h3>
-    <div class="sub" style="margin-bottom:6px">Non meno importante: solo più lento a dare frutto. Si avvia adesso e si misura nei mesi.</div>
-    ${piano.fase2.slice(0,5).map(curaHtml).join('')}`);
-
-  /* crescita in leva */
-  const L=S.leve, f=(1+num(L.cop)/100)*(1+num(L.cli)/100)*(1+num(L.vis)/100);
-  const ricN=a.ricavi*f, mpN=a.ricavi*f*(isFinite(a.incMp)?a.incMp:0);
-  const roN=ricN-mpN-a.ru-a.sg;
-  S_('',`<div class="kicker">Crescita in leva</div><h3>Tre spinte piccole valgono più di un salto</h3>
-    <div class="sub" style="margin-bottom:14px">Non serve stravolgere nulla: muovere insieme coperto medio, numero di clienti e frequenza di ritorno moltiplica, non somma. Muovi i cursori per vedere cosa cambia.</div>
-    <div class="leve">
-      ${[['cop','Coperto medio'],['cli','Clienti'],['vis','Visite per cliente']].map(([k,et])=>`
-        <label><span>${et}</span>
-          <input type="range" min="0" max="30" step="1" data-leva="${k}" value="${num(L[k])}">
-          <b>+${fmtNum(num(L[k]))}%</b></label>`).join('')}
-    </div>
-    <div class="levares">
-      <div><span>Ricavi</span><b>${fmtE(a.ricavi)} → ${fmtE(ricN)}</b><i>+${fmtP(f-1)}</i></div>
-      <div><span>Risultato</span><b>${fmtE(a.ro)} → ${fmtE(roN)}</b><i>${roN-a.ro>=0?'+':'−'}${fmtE(Math.abs(roN-a.ro))}</i></div>
-    </div>
-    <div class="sub" style="margin-top:12px">Il conto tiene la materia prima proporzionale ai ricavi e lascia fermi personale e spese generali: è l'ipotesi prudente di chi cresce senza aggiungere struttura. Se per crescere servono ore in più, il guadagno va ridotto di conseguenza.</div>`);
-
-  /* conclusione: il recupero scomposto nei passaggi che lo rendono possibile */
-  const perc=percorsoRecupero(d);
-  S_('',`<div class="kicker">Conclusioni</div><h3>Come ci si arriva</h3>
-    ${(perc.passi.length||perc.cresc)?`
-      <div class="sub" style="margin-bottom:14px">Il recupero non è una cifra da promettere: è la somma di passaggi distinti, ognuno con la sua mossa e il suo tempo. Eccoli, dal più pesante.</div>
-      <div class="passi">
-        ${perc.passi.sort((x,y)=>y.eu-x.eu).map((x,i)=>`<div class="pa">
-            <div class="pt"><span class="n">${i+1}</span>${x.area}<b>${fmtE(x.eu)}</b></div>
-            <div class="px">${x.come}</div></div>`).join('')}
-        ${perc.cresc?`<div class="pa">
-            <div class="pt"><span class="n">${perc.passi.length+1}</span>Spese generali<b>+${fmtP(perc.cresc.pct)} di fatturato</b></div>
-            <div class="px">${perc.cresc.come}</div></div>`:''}
+  if(totR>0 && a.ricaviFood>0 && a.ricaviBev>0){
+    const prodTxt=(v)=>{ const sc=scalaProd(v); return sc?`${fmtE(v)}/h · ${sc.t}`:'—'; };
+    S_('',`<div class="kicker">Food &amp; Beverage</div><h3>Le due business unit, separate</h3>
+      ${PER('le ore della produttività sono <b>settimanali</b> e pianificate')}
+      <div class="legend"><span><i style="background:var(--food)"></i>Food ${fmtP(a.ricaviFood/totR)}</span><span><i style="background:var(--bev)"></i>Beverage ${fmtP(a.ricaviBev/totR)}</span></div>
+      <div class="splitbar"><div class="f" style="width:${(a.ricaviFood/totR*100)}%"></div><div class="bv" style="flex:1"></div></div>
+      <div class="bu">
+        ${buCard('Food', a.ricaviFood, a.mpFood, a.ruFood, a.sgFood, t)}
+        ${buCard('Beverage', a.ricaviBev, a.mpBev, a.ruBev, a.sgBev, t)}
       </div>
-      <div class="bigclose" style="font-size:22px;margin-top:16px">Messi insieme, e <b>solo se messi insieme</b>, questi passaggi portano il risultato da ${fmtE(a.ro)} a ${fmtE(roS)}.</div>
-      <div class="savestate" style="margin-top:8px">Nessuno di questi passaggi è immediato né automatico: sono obiettivi di lavoro, non previsioni. Il prossimo passo è scegliere da quale partire e fissare una verifica mensile.</div>`
-    : `<div class="bigclose">Le incidenze sono in obiettivo e il risultato è ${fmtE(a.ro)}, pari al ${fmtP(a.ro/a.ricavi)} del venduto. Il lavoro dei prossimi mesi è tenere la rotta: monitoraggio mensile e presidio delle procedure in essere.</div>
-       <div class="savestate" style="margin-top:auto">Prossimo passo: verifica mensile degli obiettivi con Planet One.</div>`}`);
+      ${(()=>{ const ore=oreAttendibili(d);
+        if(ore.ok) return `<div class="produ">
+          <div><span>Produttività oraria complessiva</span><b>${prodTxt(d.prod)}</b></div>
+          <div><span>Food</span><b>${prodTxt(d.prodF)}</b></div>
+          <div><span>Beverage</span><b>${prodTxt(d.prodB)}</b></div>
+          <div class="fonte">ore pianificate, da ${d.ot.fonte}: ${fmtNum(d.ot.ore)} a settimana</div>
+        </div>`;
+        return `<div class="rnota">Produttività oraria non calcolabile: ${d.ot.fonte?ore.perche:'non ci sono ore caricate né in Analisi dei turni né nell\'organico'}.</div>`;
+      })()}`);
+  }
+
+  /* ── 5 · LE PRIORITÀ DI MIGLIORAMENTO ──────────────────────────────── */
+  const diagn = schede.filter(sc=>sc.diag.length).sort((x,y)=>(y.euro||0)-(x.euro||0));
+  if(diagn.length){
+    const tre = diagn.slice(0,3);
+    const sol = piano.fase1.concat(piano.fase2).slice(0,3);
+    S_('',`<div class="kicker">Le priorità di miglioramento</div><h3>Che cosa dicono i numeri, e su che cosa si lavora</h3>
+      ${PER()}
+      <div class="rpri">
+        ${tre.map(sc=>`<div>
+          <div class="pt">${sc.area}<span class="verdict ${ZC[sc.z]}">${sc.z===0?'forte':sc.z===1?'buono':sc.z===2?'da migliorare':'urgente'}</span>
+            <em>${sc.dpp>0?`+${fmtNum(sc.dpp)} p.p. · ${fmtE(sc.euro)}`:'in obiettivo'}</em></div>
+          <div class="px">${sc.sommario}${sc.episodio?' <b>Il mese è fuori obiettivo ma né il trimestre né l\'anno lo confermano: lo trattiamo come un episodio da verificare.</b>':''}</div>
+          ${(sc.cause&&sc.cause.length)?`<ul>${sc.cause.slice(0, tre.indexOf(sc)===0 ? 2 : 1).map(c=>`<li>${c.t}</li>`).join('')}</ul>`:''}
+        </div>`).join('')}
+      </div>
+      ${sol.length?`<div style="margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)">
+        <h4 style="font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink2);margin:0 0 9px;font-weight:700">Le soluzioni prioritarie del Metodo Planet One</h4>
+        <ul class="bul">${sol.map(c=>`<li>${c.t}<span class="vel ${c.v}" style="margin-left:8px">${c.vel.t}</span></li>`).join('')}</ul></div>`:''}
+      ${diagn[0] && diagn[0].ver && diagn[0].ver.length
+        ? `<div class="rnota"><b>Da verificare prima di decidere:</b> ${diagn[0].ver.slice(0,2).join(' · ')}</div>` : ''}`);
+  }
+
+  /* ── 6 · IL POTENZIALE DI MIGLIORAMENTO ────────────────────────────── */
+  const L=S.leve, fLev=(1+num(L.cop)/100)*(1+num(L.cli)/100)*(1+num(L.vis)/100);
+  const ricN=a.ricavi*fLev, roN=ricN-(ricN*(isFinite(a.incMp)?a.incMp:0))-a.ru-a.sg;
+  const haRisparmi = sgRis && (num(sgRis.euro)>0 || num(sgRis.ottenuto)>0);
+  const haPot = perc.passi.length || perc.cresc || haRisparmi || fLev>1;
+  if(haPot){
+    S_('',`<div class="kicker">Il potenziale di miglioramento</div><h3>Quanto vale, e a quali condizioni</h3>
+      ${PER('gli importi sono <b>riferiti al periodo</b>, non annualizzati')}
+      <div class="rpot">
+        <div>
+          <h4>Riportare le aree in obiettivo</h4>
+          ${perc.passi.length?`<div class="rpri">${perc.passi.sort((x,y)=>y.eu-x.eu).slice(0,4).map(x=>`<div>
+              <div class="pt">${x.area}<em>${fmtE(x.eu)}</em></div>
+              <div class="px">${x.come}</div></div>`).join('')}</div>`
+            : '<div class="px" style="font-size:13.5px;color:var(--ink2)">Le incidenze sono in obiettivo: da qui non arriva recupero.</div>'}
+          ${perc.cresc?`<div class="rnota" style="border-top:none;padding-top:6px"><b>Spese generali:</b> ${perc.cresc.come}</div>`:''}
+        </div>
+        <div>
+          <h4>Crescere senza aggiungere struttura</h4>
+          <div class="px" style="font-size:13.5px;color:var(--ink2);line-height:1.55">Coperto medio, numero di clienti e frequenza di ritorno si <b>moltiplicano</b>, non si sommano. Con le tre leve a ${[['cop','coperto'],['cli','clienti'],['vis','visite']].map(([k,e])=>`+${fmtNum(num(L[k]))}% ${e}`).join(', ')}:</div>
+          <div class="levares" style="margin-top:12px;padding-top:12px">
+            <div><span>Ricavi</span><b>${fmtE(a.ricavi)} → ${fmtE(ricN)}</b><i>+${fmtP(fLev-1)}</i></div>
+            <div><span>Risultato</span><b>${fmtE(a.ro)} → ${fmtE(roN)}</b><i>${roN-a.ro>=0?'+':'−'}${fmtE(Math.abs(roN-a.ro))}</i></div>
+          </div>
+          ${haRisparmi?`<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+            <h4>Risparmi sulle spese generali</h4>
+            <div class="px" style="font-size:13.5px">
+              <b class="vv">${fmtE(num(sgRis.euro))}</b> identificati su ${sgRis.quantificate} voc${sgRis.quantificate===1?'e':'i'}${
+                num(sgRis.ottenuto)>0?` · <b class="vv">${fmtE(num(sgRis.ottenuto))}</b> già ottenuti${
+                  num(sgRis.maturato)>0?`, di cui ${fmtE(num(sgRis.maturato))} maturati nell'esercizio`:''}`:' · nessuno ancora ottenuto'}
+            </div></div>`:''}
+        </div>
+      </div>
+      <div class="rnota"><b>Che cosa è e che cosa non è.</b> Lo <b>scostamento dagli obiettivi</b> è una distanza da un riferimento, non denaro disponibile. Il <b>risparmio identificato</b> è quantificato su una voce ma non ancora conseguito; il <b>risparmio ottenuto</b> sì. Le <b>leve di crescita</b> sono uno scenario a parità di struttura: se per crescere servono ore in più, il guadagno va ridotto. Nessuno di questi numeri si somma agli altri.</div>`);
+  }
+
+  /* ── 7 · IL PIANO D'AZIONE ─────────────────────────────────────────── */
+  const azioni = piano.fase1.slice(0,4).concat(piano.fase2.slice(0,2));
+  S_('',`<div class="kicker">Il piano d'azione</div><h3>Da dove si parte, e con quali tempi</h3>
+    ${PER('le cifre accanto a ogni intervento sono ordini di grandezza sul periodo')}
+    ${azioni.length?`<div class="rplan">
+      ${azioni.map((c,i)=>`<div>
+        <div class="n">${i+1}</div>
+        <div><div class="tt">${c.t}</div><div class="xx">${String(c.x).replace(/<[^>]+>/g,'')}</div></div>
+        <div class="qq"><b>${c.vel.t}</b>${num(c.e)?fmtE(c.e):''}</div>
+      </div>`).join('')}
+    </div>`:`<div class="px">Non ci sono interventi da avviare: le aree sono in obiettivo e il lavoro è di presidio.</div>`}
+    ${rmAp.length?`<div class="rnota" style="border-top:1px dashed var(--line);padding-top:12px">
+      <b>Già nella roadmap del cliente:</b> ${rmAp.length} intervent${rmAp.length===1?'o aperto':'i aperti'} — ${rmAp.slice(0,3).map(x=>escH(x.titolo||'')).filter(Boolean).join(' · ')}${rmAp.length>3?' e altri':''}. Lo stato e le attività si seguono nella pagina Roadmap.</div>`:''}
+    <div class="bigclose" style="font-size:20px;margin-top:16px">${
+      perc.passi.length||perc.cresc
+        ? `<b>Scenario teorico di miglioramento del risultato</b>, su ${periodo}: da ${fmtE(a.ro)} a ${fmtE(roS)}.`
+        : `Le incidenze sono in obiettivo e il risultato di ${periodo} è ${fmtE(a.ro)}, pari al ${fmtP(a.ro/a.ricavi)} del venduto. Il lavoro dei prossimi mesi è <b>tenere la rotta</b>.`}</div>
+    <div class="rnota">${perc.passi.length||perc.cresc
+      ? 'È uno <b>scenario</b>, non un risultato garantito: si realizza solo se tutti i passaggi qui sopra vengono completati, e nessuno di essi è immediato né automatico. '
+      : ''}Il prossimo passo è scegliere da quale intervento partire e fissare la verifica mensile con Planet One.</div>`);
 
   const avvisi = controlli.length ? `<div class="repctrl">
       <div class="ct">Prima di leggere i numeri</div>
@@ -14044,7 +14162,7 @@ function stampaUnaPagina(){
  td{padding:8px 6px;text-align:center;border-bottom:1px dashed #E4E1DA}
  td:first-child{text-align:left;font-weight:600}
  td .p{display:inline-block;border-radius:20px;padding:2px 10px;font-family:'IBM Plex Mono',monospace;font-size:12.5px}
- .v-ok{background:#EAF4EE;color:#2E7D4F} .v-warn{background:#FBF3DC;color:#8a6a0c}
+ .v-ok{background:#EAF4EE;color:#2E7D4F} .v-warn{background:#FBF3DC;color:var(--warn)}
  .v-hot{background:#F4E2D8;color:#B4501A} .v-bad{background:#F7E4E1;color:#C0392B}
  .az{padding:11px 0;border-bottom:1px dashed #E4E1DA}
  .az:last-child{border-bottom:none}
@@ -14053,7 +14171,7 @@ function stampaUnaPagina(){
    border-radius:20px;padding:2px 8px;margin-left:8px;vertical-align:2px}
  .az .x{font-size:12.5px;color:#3C4A58;margin-top:3px;line-height:1.5}
  .rec{margin-top:auto;background:#FBF6EC;border:1px solid #EADFC6;border-radius:12px;padding:14px 18px}
- .rec .t{font:700 9px/1 Inter;letter-spacing:1.5px;text-transform:uppercase;color:#8A6A0C;margin-bottom:6px}
+ .rec .t{font:700 9px/1 Inter;letter-spacing:1.5px;text-transform:uppercase;color:var(--warn);margin-bottom:6px}
  .rec .b{font:600 17px/1.35 Fraunces,Georgia,serif}
  .pie{margin-top:10px;font-size:10px;color:#8A8680;display:flex;justify-content:space-between}
  @media screen{ body{background:#55585C;padding:18px} .pag{margin:0 auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.25)} }
@@ -14177,7 +14295,7 @@ ${stili}
  img.graf{width:100%;max-height:95mm;object-fit:contain;}
  .leve label{grid-template-columns:190px 80px;}
  /* su una pagina intera il respiro è diverso: si allarga la spaziatura */
- .quadro .qrow{padding:21px 0;}
+ .quadro .qrow{padding:13px 0;}
  .qchiusa{margin-top:26px;font-size:16px;}
  .qchiusa p{margin:9px 0;}
  .dtesto p{font-size:15px;line-height:1.65;margin:13px 0;}
@@ -14190,7 +14308,7 @@ ${stili}
  .levares{margin-top:26px;padding-top:20px;}
  .slide .bigclose{font-size:34px;}
  .yoy{margin-top:18px;}
- .yotab td{padding:9px 8px;}
+ .yotab td{padding:6px 8px;} .slides-print .yoy{margin-top:13px;}
  .ribox{margin-top:20px;padding:16px 20px;}
  .produ{margin-top:22px;padding-top:17px;}
  .slide ul.bul li{font-size:16px;padding:11px 0 11px 26px;}
@@ -14203,7 +14321,9 @@ function adatta(){
   document.querySelectorAll('.slide').forEach(function(sl){
     var c=sl.querySelector('.cnt'); if(!c) return;
     c.style.zoom=''; var k=1;
-    while(c.scrollHeight>c.clientHeight+1 && k>0.62){ k-=0.02; c.style.zoom=k; }
+    /* V173 · non si scende sotto il 94%: meglio una pagina piena che un
+       testo che su carta non si legge. Se non entra, si toglie contenuto. */
+    while(c.scrollHeight>c.clientHeight+1 && k>0.94){ k-=0.01; c.style.zoom=k; }
   });
 }
 window.addEventListener('load', adatta);
@@ -16970,7 +17090,7 @@ function qaCosto(tipo,cfg,m,a0,t,per,qF){
   const serieVal = m.months.map((x,i)=> mesiIdx.includes(i) && ricBU(x)>0 ? cosBU(x) : null);
   const grafico = qaGrafico({ric:serieRic, val:serieVal, tgt:tgt,
     etRic:'Ricavi', etVal:cfg.nome, etTgt:`In obiettivo (${fmtNum(tgt)}%)`,
-    col: z===0?'var(--ok)':z===1?'#C9A227':z===2?'var(--hot)':'var(--bad)'});
+    col: z===0?'var(--ok-fill)':z===1?'var(--warn-fill)':z===2?'var(--hot-fill)':'var(--bad-fill)'});
 
   return `<section class="qa">
     <div class="sechead"><div><h2>Il quadro · ${cfg.nome}${a.bu&&a.bu!=='tot'?' · '+a.et:''}</h2>
@@ -17039,7 +17159,7 @@ function qaRicavi(m,a,per,qF){
   const tRo  = num(S.targets.ro);
   const grafico = qaGrafico({ric:sRic, val:sRo, tgt:tRo, giuMeglio:true,
     etRic:'Incasso', etVal:'Margine operativo', etTgt:`Obiettivo (${fmtNum(tRo)}%)`,
-    col:'var(--ok)'});
+    col:'var(--ok-fill)'});
   const roTot = m.months.reduce((t,x,i)=> mesiIdx.includes(i)&&x.ricavi>0 ? t+num(x.ro) : t, 0);
   const roF = a.ricaviFood>0 ? null : null;
 
@@ -17620,7 +17740,7 @@ async function renderCHK(){
       <div class="sub">Che cosa serve, mese per mese, per chiudere il cruscotto e per fare l'analisi sul venduto.
       La spunta non la mette nessuno a mano: la legge dall'archivio.</div></div></div>
     <div class="legend" style="margin-top:10px">
-      <span><i style="background:var(--ok)"></i>caricato</span>
+      <span><i style="background:var(--ok-fill)"></i>caricato</span>
       <span><i style="background:#D8D4CA"></i>manca</span>
       <span><i style="background:var(--brass)"></i>serve per il cruscotto</span>
       <span><i style="background:#8355F7"></i>serve per il venduto e il menu engineering</span>
