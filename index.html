@@ -1589,6 +1589,46 @@
   #suggmodal .ph .mini:hover{border-color:#C6C2B9;color:#15181C;}
   #suggmodal .ph .x{margin-left:4px;font-size:15px;color:#5A6069;cursor:pointer;line-height:1;padding:2px 4px;}
   #suggmodal .ph .x:hover{color:#15181C;}
+
+  /* ===== V172 · i popup sfruttano lo schermo che c'e' ====================
+     620px erano pochi per quello che c'e' dentro: il piano per direzioni, i
+     testi dei suggerimenti su due colonne, gli importi con la loro natura, le
+     checklist della bozza e i KPI. Si leggeva tutto a fisarmonica.
+     Da tablet in su la finestra prende l'80% del viewport e non scende mai
+     sotto il 75%, si ferma al 94% dell'altezza, sta al centro, scorre dentro
+     di se' e tiene ferma la testata.
+     Il confine e' quello che l'app usa gia' per il telefono (`syncMobi`:
+     900px): sotto, e in anteprima telefono a qualunque larghezza, vale
+     `html.mobi` e NON cambia niente — li' la finestra e' un foglio che sale
+     dal basso, largo quanto lo schermo, e allargarla la stringerebbe. */
+  @media(min-width:901px){
+    #suggmodal,#rmbozzamodal{align-items:center;padding:3vh 16px;}
+    #suggmodal .pan,#rmbozzamodal .pan{
+      width:80vw;min-width:75vw;max-width:calc(100vw - 32px);max-height:94vh;}
+  }
+  /* sul tablet l'80% lascerebbe margini che non servono a nessuno */
+  @media(min-width:901px) and (max-width:1100px){
+    #suggmodal .pan,#rmbozzamodal .pan{width:94vw;min-width:0;}
+  }
+  /* la testata della bozza scorreva via insieme all'elenco: adesso resta,
+     come quella dei suggerimenti */
+  #rmbozzamodal .ph{position:sticky;top:-17px;background:#FFFFFF;z-index:2;
+    padding-top:17px;margin-top:-17px;}
+  /* lo spazio in piu' va dove serve leggere: testi, importi e checklist */
+  @media(min-width:1101px){
+    #suggmodal .pan{padding:19px 24px 18px;}
+    #rmbozzamodal .pan{padding:19px 24px 18px;}
+    .sgb-grid{gap:6px 40px;}
+    .sgb{padding:0 20px 15px 43px;}
+    #suggmodal .sg .sgt{font-size:14.5px;}
+    #suggmodal .sgb p,#suggmodal .sgb li{font-size:13px;line-height:1.6;}
+    #rmbozzamodal .rmbzr b{font-size:14px;}
+  }
+  /* l'anteprima telefono si attiva a qualunque larghezza (`toggleVista`):
+     `html.mobi` deve vincere comunque sulle regole qui sopra */
+  html.mobi #suggmodal,html.mobi #rmbozzamodal{align-items:flex-start;padding:26px 16px;}
+  html.mobi #suggmodal .pan,html.mobi #rmbozzamodal .pan{
+    width:100%;min-width:0;max-width:620px;max-height:calc(100vh - 52px);padding:17px 18px 15px;}
   .sg{background:#FBFAF8;border:1px solid #E6E4DE;border-radius:12px;margin-bottom:8px;overflow:hidden;}
   .sgh{display:flex;align-items:center;gap:10px;padding:11px 13px;}
   .sgn{width:20px;height:20px;border-radius:50%;background:var(--brass);color:#1A1A1A;
@@ -3691,7 +3731,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v171</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v172</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud"><i data-ico="nuvola" data-px="14"></i><span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -5249,7 +5289,7 @@ function suggCorpo(v, pl){
     ? `<p>${seg.map(x=>escH(x.titolo)).join(' · ')}</p>`
       + ((v.note&&v.note.length)?`<p class="sgnota">${v.note.map(escH).join(' · ')}</p>`:'')
       + ((v.attesa&&v.attesa.length)?`<p class="sgnota">Viene dopo ${escH(v.attesa.join(', '))}: senza, non produce l'effetto atteso.</p>`:'')
-      + (v.sovrapposta?`<p class="sgnota">In parte tocca lo stesso euro di <b>${escH(v.sovrapposta)}</b>: resta un intervento a sé, ma il suo importo non si somma a quello, per non contarlo due volte.</p>`:'')
+      + (v.sovrapposta?`<p class="sgnota">In parte tocca lo stesso euro di <b>${escH(v.sovrappostaNome||v.sovrapposta)}</b>: resta un intervento a sé, ma il suo importo non si somma a quello, per non contarlo due volte.</p>`:'')
     : '';
   const evidenze = seg.length
     ? seg.map(x=>`<p>${x.perche}${x.certezza!=='piena'?' <span class="sgparz">certezza parziale</span>':''}</p>`
@@ -5276,7 +5316,7 @@ function suggCorpo(v, pl){
     ? 'È il <b>fatturato in più che servirebbe</b> a sostenere la struttura a spese costanti, non un ricavo già acquisito né un risparmio: va letto insieme alla capacità produttiva e alla marginalità.'
     : 'È uno <b>scostamento teorico</b> dai riferimenti, non un risparmio già disponibile: quanto se ne recuperi dipende da che cosa si riesce a cambiare.';
   const impSovr = (v.euro>0 && !v.sommabile)
-    ? `<p class="sgnota">Questo importo è <b>lo stesso</b> di «${escH(v.sovrapposta||'')}»: agiscono sulla stessa cassa economica e <b>non si sommano</b>. Nel totale del piano entra una volta sola.</p>`
+    ? `<p class="sgnota">Questo importo è <b>lo stesso</b> di «${escH(v.sovrappostaNome||v.sovrapposta||'')}»: agiscono sulla stessa cassa economica e <b>non si sommano</b>. Nel totale del piano entra una volta sola.</p>`
     : '';
   const imp = (v.euro>0)
     ? `<p><b>${fmtE(v.euro)}</b> — ${escH(v.euroEtichetta||'')}: ${escH(v.euroNota||'')}</p>
@@ -5297,6 +5337,9 @@ function suggCorpo(v, pl){
     ${kbLetture(t).length ? bloc('Letture di dettaglio', lista(kbLetture(t))+'<div class="sgnota">Sono tagli e confronti degli indicatori qui sopra, non indicatori a sé.</div>') : ''}
     ${bloc('Impatto economico', imp)}
     ${(t.rischi&&t.rischi.length)?bloc('Attenzione', lista(t.rischi)):''}
+    ${bloc('Riferimento metodologico', `<p>${escH(t.id)} · ${escH(t.fonte)}</p>
+      <p class="sgnota">Identificativo della soluzione in libreria e capitolo del
+      Metodo Planet One da cui viene. Serve a ritrovarla, non a decidere.</p>`)}
     ${alla}
   </div>`;
 }
@@ -5350,12 +5393,16 @@ function suggCarta(v, pl, et){
   return `<div class="sg${v.pertinenza<2?' forse':''}${v.natura==='verifica'?' verif':''}" data-sg="${i}">
       <div class="sgh" onclick="suggApri(${i})"><div class="sgn">${escH(et)}</div>
         <div class="sgt">${escH(v.ter.titolo)}
-          <small>${escH(v.ter.id)} · ${escH(v.ter.fonte)} · ${DG_VEL[v.ter.velocita]||''}${
-            v.natura==='verifica'?' · da verificare':''}</small></div>
+          <!-- V172 · l'anteprima parla all'imprenditore: titolo, orizzonte,
+               importo con la sua natura, priorita'. Il codice della soluzione,
+               il rimando al metodo e la sigla della famiglia diagnostica non
+               aiutano a decidere, e stanno interi nel suggerimento aperto. -->
+          <small>${[DG_VEL[v.ter.velocita]||'', v.natura==='verifica'?'da verificare':'']
+            .filter(Boolean).join(' · ')}</small></div>
         <div class="sgvw">${v.euro>0
           ? `<div class="sgv${v.sommabile?'':' sovr'}">${v.sommabile?'':'('}${fmtE(v.euro)}${v.sommabile?'':')'}</div>
              <div class="sgvet">${escH(v.euroEtichetta||'')}${v.sommabile?''
-               :' · già contato su '+escH(v.sovrapposta||'un altro intervento')}</div>`
+               :' · già contato su «'+escH(v.sovrappostaNome||v.sovrapposta||'un altro intervento')+'»'}</div>`
           : '<div class="sgv"><span class="sgnq">—</span></div>'}</div>
         <div class="sgch">⌄</div></div>
       <div class="sgb">${suggCorpo(v, pl)}</div>
@@ -5836,6 +5883,21 @@ function devBarHTML(p, target, steps, span, z){
   </div>`;
 }
 /* una riga per centro di costo */
+/* I nomi delle aree sul cruscotto, in un posto solo (approvati il 6 dicembre
+   2026). Pro e Smart leggono da qui: lo stesso numero non puo' piu' avere due
+   nomi diversi a seconda della modalita'. Gli identificativi interni — `pers`,
+   `mp`, `mkt`, `sg`, `spr`, `bu`, `dati` — non c'entrano e restano quelli. */
+const AREE_NOMI = {
+  ru:   'Risorse umane',
+  mp:   'Materia prima',
+  sg:   'Spese generali',
+  mkt:  'Marketing',
+  cn:   'Costi nascosti',
+  food: 'Food',
+  bev:  'Beverage',
+  bu:   'Food e Beverage',
+  dati: 'Completezza dei dati'
+};
 function areaRiga(opt){
   /* opt: {pagina, nome, sotto, euro, inc (frazione), target, steps, span,
            forchetta, dettaglio} */
@@ -5872,7 +5934,7 @@ function areaRigaCN(a){
   const c = (a && a.ricavi>0) ? cnConfronto() : null;
   const tgt = num(S.targets.cn);
   if(!c) return `<div class="ar" data-goto="cn">
-    <div class="nm">Costi nascosti<small>sprechi, omaggi, dosi fuori scheda</small></div>
+    <div class="nm">${AREE_NOMI.cn}<small>sprechi, omaggi, dosi fuori scheda</small></div>
     <div class="eu"><span class="e">—</span><span class="i">non calcolabili</span></div>
     <div class="devbar vuota"></div>
     <div class="sc">${CNV && !CNV.nProd
@@ -6182,7 +6244,7 @@ function renderDashLite(a, t, m, isM){
   const sp=[];
   const incRu=a.incRu*100, incMp=a.incMp*100, incSg=a.incSg*100;
   const exRu=Math.max(0, a.ru-a.ricavi*t.ru/100);
-  sp.push(lSpia('pers','Stipendi',
+  sp.push(lSpia('pers',AREE_NOMI.ru,
     `${R(incRu)} € di stipendi spesi ogni 100 € incassati (target ${R(t.ru)} €)`,
     incRu<=t.ru ? 'ok' : incRu>t.ru+10 ? 'rossa' : 'on',
     incRu<=t.ru ? Math.max(0, a.ricavi*t.ru/100-a.ru) : exRu,
@@ -6197,7 +6259,7 @@ function renderDashLite(a, t, m, isM){
   const incMpF = a.ricaviFood>0 ? a.mpFood/a.ricaviFood*100 : null;
   const exMp=Math.max(0, a.mp-a.ricavi*t.mp/100);
   const incMpB = a.ricaviBev>0 ? a.mpBev/a.ricaviBev*100 : null;
-  sp.push(lSpia('mp','Materia prima',
+  sp.push(lSpia('mp',AREE_NOMI.mp,
     `${R(incMp)} € di merce spesi ogni 100 € incassati${
       incMpF!=null && incMpF>incMp+3 ? `, sul Food ${R(incMpF)} €` : ''} (target ${R(t.mp)} €)`,
     incMp<=t.mp ? 'ok' : incMp>t.mp+10 ? 'rossa' : 'on',
@@ -6211,7 +6273,7 @@ function renderDashLite(a, t, m, isM){
      `Prima di toccare i prezzi va capito se è pricing o dispersione: lo dice il confronto fra bilancio e schede costo, in <b>Costi nascosti</b>.`]));
   const incMk=a.incMk*100, zMk=mktZona(incMk, t.mk);
   const scMk=a.mk-a.ricavi*num(t.mk)/100;
-  sp.push(lSpia('mkt','Marketing',
+  sp.push(lSpia('mkt',AREE_NOMI.mkt,
     zMk===0 ? `${R(incMk)} € investiti ogni 100 € incassati (fascia ${R(t.mk)} €)`
     : incMk < num(t.mk)
       ? (incMk<0.5 ? `il locale non si sta facendo vedere (fascia ${R(t.mk)} €)`
@@ -6232,7 +6294,7 @@ function renderDashLite(a, t, m, isM){
     const v=(scope!=='ytd'?[scope]:m.complete.map(x=>x.i)).reduce((x,i)=>x+num(c.m[i]),0);
     if(Math.abs(v)>0.005 && (c.m||[]).filter(x=>num(x)>0).length<=2) unaTantum+=v;
   });
-  sp.push(lSpia('sg','Spese fisse',
+  sp.push(lSpia('sg',AREE_NOMI.sg,
     `${R(incSg)} € spesi ogni 100 € incassati (target ${R(t.sg)} €)`,
     incSg<=t.sg ? 'ok' : incSg>t.sg+10 ? 'rossa' : 'on',
     incSg<=t.sg ? Math.max(0, a.ricavi*t.sg/100-a.sg) : exSg,
@@ -6247,7 +6309,7 @@ function renderDashLite(a, t, m, isM){
   if(c){
     const dpp=(c.incReale-c.incTeor)*100;
     const dppT=(dpp>=0?'':'−')+fmtNum(Math.abs(Math.round(dpp*10)/10))+'%';
-    sp.push(lSpia('spr','Schede e bilancio',
+    sp.push(lSpia('spr',AREE_NOMI.cn,
       dpp<=2 ? 'quello che compri e quello che vendi si parlano'
              : `il bilancio spende più di quello che le ricette spiegano: ${E(c.oltre)}`,
       dpp<=2 ? 'ok' : dpp>4 ? 'rossa' : 'on',
@@ -6258,7 +6320,7 @@ function renderDashLite(a, t, m, isM){
        `Si guarda voce per voce in <b>Cruscotto · Costi nascosti</b>: autoconsumi, omaggi, rimanenze, dosi fuori scheda.`],
       'distacco dalle schede', dppT));
   } else {
-    sp.push(lSpia('spr','Schede e bilancio','non si sa: servono le schede costo col venduto','',0,
+    sp.push(lSpia('spr',AREE_NOMI.cn,'non si sa: servono le schede costo col venduto','',0,
       ['Il confronto fra quello che le ricette dicono di dover costare e quello che il bilancio dice di aver speso è la misura della dispersione: autoconsumi, omaggi, rotture, dosi fuori scheda, errori di carico.',
        'Senza schede costo quel confronto non si può fare, e la materia prima resta un numero solo, senza una spiegazione.',
        'Si parte dalle ricette dei prodotti che fanno l\'80% del venduto: con quelle il numero già regge.']));
@@ -6268,7 +6330,7 @@ function renderDashLite(a, t, m, isM){
   const iB = a.ricaviBev>0  ? a.ruBev /a.ricaviBev*100  : null;
   if(iF!=null && iB!=null){
     const gap=Math.abs(iF-iB), altoF=iF>iB;
-    const nome=altoF?'Il Food':'Il Beverage', alto=altoF?iF:iB, basso=altoF?iB:iF, altro=altoF?'Beverage':'Food';
+    const nome=altoF?AREE_NOMI.food:AREE_NOMI.bev, alto=altoF?iF:iB, basso=altoF?iB:iF, altro=altoF?'Beverage':'Food';
     const ricAlto = altoF?a.ricaviFood:a.ricaviBev;
     const exBU = Math.max(0, (alto-num(t.ru))/100*ricAlto);
     sp.push(lSpia('bu', nome,
@@ -6281,7 +6343,7 @@ function renderDashLite(a, t, m, isM){
                         : `Vale la pena verificare se è questione di ore mal distribuite o di ore in eccesso.`,
        exBU>0 ? `Portare il ${altoF?'Food':'Beverage'} all'obiettivo vale <b>${E(exBU)}</b> sul periodo. È il valore pieno dello scarto, non una mossa da fare in una volta.` : ``]));
   } else {
-    sp.push(lSpia('bu','Food e Beverage','servono i ricavi divisi fra Food e Beverage','',0,
+    sp.push(lSpia('bu',AREE_NOMI.bu,'servono i ricavi divisi fra Food e Beverage','',0,
       ['Senza i ricavi divisi fra food e beverage il personale resta un numero solo e la differenza fra i due reparti non si vede.',
        'La divisione si carica nel Conto economico, a mano oppure dal venduto di cassa.']));
   }
@@ -6289,7 +6351,7 @@ function renderDashLite(a, t, m, isM){
   const vuoti = m.months.filter(x=>x.ricavi===0 && x.totCosti===0).map(x=>x.mese);
   const oggi = new Date(), annoCorr = +S.anno===oggi.getFullYear();
   const mancanti = annoCorr ? vuoti.filter((_,i)=>m.months.findIndex(x=>x.mese===vuoti[i])<oggi.getMonth()) : vuoti;
-  sp.push(lSpia('dati','I dati',
+  sp.push(lSpia('dati',AREE_NOMI.dati,
     mancanti.length ? `manca ${mancanti.length===1?'':'ancora '}${mancanti.slice(0,2).join(' e ')}${mancanti.length>2?' e altri':''}`
                     : 'tutti i mesi del periodo sono caricati',
     mancanti.length ? 'on' : 'ok', 0,
@@ -8738,19 +8800,19 @@ function renderDash(){
     <div class="bh"><div><h2>I quattro centri di costo</h2>
       <div class="sub">L'obiettivo Planet One è sempre al centro della barra, uguale in ogni riga: a sinistra si spende meno, a destra di più. Clicca una riga per aprire l'area.</div></div></div>
     <div class="arlist">
-      ${areaRiga({pagina:'ce', nome:'Materia prima', sotto:'food + beverage su ricavi',
+      ${areaRiga({pagina:'ce', nome:AREE_NOMI.mp, sotto:'food + beverage su ricavi',
         euro:a.mp, inc:a.incMp, target:t.mp, steps:[5,10], span:20, ricavi:a.ricavi,
         dettaglio:`cucina ${fmtE(a.mpFood)} · bar ${fmtE(a.mpBev)}`})}
-      ${areaRiga({pagina:'ru', nome:'Risorse umane', sotto:'costo del personale su ricavi',
+      ${areaRiga({pagina:'ru', nome:AREE_NOMI.ru, sotto:'costo del personale su ricavi',
         euro:a.ru, inc:a.incRu, target:t.ru, steps:[5,10], span:20, ricavi:a.ricavi,
         dettaglio:(()=>{const att=S.ru.filter(p=>p.m.some(v=>num(v)>0)).length;
           return `${att} ${att===1?'persona attiva':'persone attive'} su ${S.ru.length} in organico`;})()})}
-      ${areaRiga({pagina:'sg', nome:'Spese generali', sotto:'costi indiretti su ricavi',
+      ${areaRiga({pagina:'sg', nome:AREE_NOMI.sg, sotto:'costi indiretti su ricavi',
         euro:a.sg, inc:a.incSg, target:t.sg, steps:[5,10], span:20, ricavi:a.ricavi,
         dettaglio:(()=>{const g={};S.sg.forEach(c=>{g[c.gruppo]=(g[c.gruppo]||0)+c.m.reduce((x,v)=>x+num(v),0);});
           const top=Object.entries(g).sort((x,y)=>y[1]-x[1])[0];
           return top&&top[1]>0?'gruppo principale: '+top[0]:'nessuna voce caricata';})()})}
-      ${areaRiga({pagina:'mkt', nome:'Marketing', sotto:'promozione su ricavi · fascia, non tetto',
+      ${areaRiga({pagina:'mkt', nome:AREE_NOMI.mkt, sotto:'promozione su ricavi · fascia, non tetto',
         euro:a.mk, inc:a.incMk, target:t.mk, steps:[1,2], span:4, ricavi:a.ricavi, forchetta:true,
         dettaglio:(()=>{ if(!(a.mk>0)) return 'nessuna spesa riconosciuta: o non ce n\'è, o è dentro un\'altra voce';
           const v={}; S.sg.filter(isMktSG).forEach(c=>{ v[c.nome]=(v[c.nome]||0)+c.m.reduce((x,n)=>x+num(n),0); });
@@ -15165,6 +15227,22 @@ function bepDati(){
      - quello che porta l'UTILE all'obiettivo
    Il primo non dice niente sull'utile: serve solo a capire quanto fatturato
    diluirebbe quella spesa. */
+/* §1.10 · il fatturato che porta una spesa alla sua incidenza obiettivo, a
+   spese costanti. Pura: riceve i numeri e non legge niente.
+   M3B-11 · le commissioni su incassi e canali NON si diluiscono crescendo,
+   perche' crescono insieme ai ricavi: si tolgono dalla parte che si diluisce
+   e si lasciano al denominatore. Trattarle come fisse e' l'ottimismo che la
+   V168 aveva con il delivery.
+   Restituisce null quando il denominatore non e' positivo: a quel punto non
+   esiste nessun fatturato che riporti la spesa all'obiettivo, e si dice. */
+function fattPerIncidenza(speseBase, commissioni, ricavi, incObiettivo){
+  const io_ = num(incObiettivo)/100;
+  const comm = num(commissioni)||0;
+  const c = (num(ricavi)>0) ? comm/num(ricavi) : 0;
+  const strutturale = Math.max(0, num(speseBase) - comm);
+  const den = io_ - c;
+  return (den>0 && strutturale>0) ? strutturale/den : null;
+}
 function fatturatoNecessario(){
   const d=bepDati();
   if(!d) return null;
@@ -15188,8 +15266,8 @@ function fatturatoNecessario(){
   return {
     /* l'ipotesi ingenua, conservata per poterla confrontare */
     perSpeseGenerali: perIncidenza(sgBase, t.sg),
-    /* l'ipotesi corretta: le commissioni crescono insieme al fatturato */
-    perSpeseGeneraliConCommissioni: denSg>0 ? sgStrutturale/denSg : null,
+    /* l'ipotesi corretta, con la formula che usa anche il motore */
+    perSpeseGeneraliConCommissioni: fattPerIncidenza(sgBase, d.comportamento.commissioni, a.ricavi, t.sg),
     speseImpossibile: !(denSg>0),
     commissioniInc: c*100,
     baseSpeseGenerali: sgBase,
@@ -18335,7 +18413,7 @@ function rmBozzaApri(){
       <input type="checkbox" id="bz${i}" ${x.scelto?'checked':''}${(x.gia&&!x.nuovoCiclo)?' disabled':''}
              onchange="rmBozzaSet(${i},'scelto',this.checked)">
       <div class="rmbzt"><label for="bz${i}"><b>${escH(x.voce.ter.titolo)}</b></label>
-        <span>${escH(x.direzione.titolo)} · ${escH(x.voce.ter.id)} · ${(x.voce.ter.azioni||[]).length} attività</span>
+        <span>${escH(x.direzione.titolo)} · ${(x.voce.ter.azioni||[]).length} attività</span>
         ${x.gia?`<label class="rmbzciclo"><input type="checkbox" ${x.nuovoCiclo?'checked':''}
             onchange="rmBozzaSet(${i},'nuovoCiclo',this.checked)"> già in roadmap: farne ripartire un <b>nuovo ciclo</b></label>`:''}
         ${x.scelto?`<div class="rmbzpian">
@@ -18811,7 +18889,8 @@ function rmSchedaHTML(iv, compatta){
     <summary>
       <div class="rmh">
         <div class="rmt">${escH(iv.titolo)}
-          <small>${iv.direzione?escH(iv.direzione)+' · ':''}${iv.soluzione?escH(iv.soluzione):'intervento manuale'}${iv.ciclo>1?' · ciclo '+iv.ciclo:''}</small></div>
+          <small>${[iv.direzione?escH(iv.direzione):'', iv.soluzione?'':'intervento manuale',
+            iv.ciclo>1?'ciclo '+iv.ciclo:''].filter(Boolean).join(' · ')}</small></div>
         <div class="rmm">
           <span class="rmbadge st-${iv.stato}">${escH(RM_STATO_N[iv.stato])}</span>
           <span class="rmresp">${resp}</span>
@@ -18827,6 +18906,9 @@ function rmSchedaHTML(iv, compatta){
       ${iv.motivazione?`<div class="rmsez"><div class="et">Perché è stato deciso</div><p>${escH(iv.motivazione)}</p></div>`:''}
       ${(iv.evidenze&&iv.evidenze.length)?`<div class="rmsez"><div class="et">Evidenze del momento della decisione</div>${iv.evidenze.map(e=>`<p class="rmev">${e}</p>`).join('')}</div>`:''}
       ${(!iv.motivazione && !(iv.evidenze&&iv.evidenze.length) && !iv.contesto)?'<p class="rmev">Intervento deciso a mano: nessuna evidenza registrata.</p>':''}
+      ${iv.soluzione?`<div class="rmsez"><div class="et">Riferimento metodologico</div>
+        <p class="rmev">Soluzione <b>${escH(iv.soluzione)}</b> della libreria Planet One${
+          iv.ciclo>1?' · ciclo '+iv.ciclo:''}.</p></div>`:''}
       ${iv.contesto?`<div class="rmsez"><div class="et">Contesto economico alla decisione</div>
         <p class="rmev">${escH(iv.contesto.periodo)} · deciso il ${escH(rmData(iv.creato))} · materia prima ${fmtNum(iv.contesto.inc.mp)}% · personale ${fmtNum(iv.contesto.inc.ru)}% · spese generali ${fmtNum(iv.contesto.inc.sg)}% · utile ${fmtNum(iv.contesto.inc.ro)}%</p></div>`:''}
 
@@ -23556,6 +23638,35 @@ function fatti(a, t, complete){
     const b = (typeof bepDati==='function') ? bepDati() : null;
     if(b && isFinite(b.bep)) mettere('bep', b.bep, 'calcolato', 'derivato');
   }catch(e){}
+  /* I DUE FATTURATI, che si somigliano e non sono lo stesso (§1.7 e §1.10):
+       · quello che porta le SPESE GENERALI alla loro incidenza obiettivo, a
+         spese costanti — una simulazione per area, NON un KPI (M3K-41);
+       · quello che porta l'UTILE all'obiettivo — K-CG-05.
+     Si calcolano QUI, dai numeri che questo strato ha gia' in mano, con la
+     formula approvata del §1.10. Non si chiama `fatturatoNecessario()`:
+     quella e' una funzione di pagina, legge `scope` e `repPer` e passa da
+     `repDati`, e chiamarla da qui faceva muovere l'obiettivo di fatturato al
+     variare del target delle spese generali, che non c'entra niente. */
+  try{
+    const b2 = (typeof bepDati==='function') ? bepDati() : null;
+    if(b2){
+      const comm = (b2.comportamento && b2.comportamento.commissioni) || 0;
+      /* la base e' la vista gestionale normalizzata quando c'e': una polizza
+         annuale non deve far sembrare il fabbisogno piu' alto di quello che e' */
+      const g2 = (typeof sgGestionale==='function')
+        ? (()=>{ try{ return sgGestionale({completi: complete||[]}); }catch(e){ return null; } })() : null;
+      const sgBase = (g2 && g2.gestionale>0) ? g2.gestionale : num(a.sg);
+      const perSg = fattPerIncidenza(sgBase, comm, a.ricavi, num(t.sg));
+      mettere('fatt.perSg', perSg,
+              'fatturato che porta le spese generali all\'incidenza obiettivo, a spese costanti e con le commissioni variabili',
+              perSg!=null ? 'derivato' : 'assente');
+      mettere('fatt.perUtile', (b2.utileImpossibile ? null : b2.fattUtile),
+              'obiettivo di fatturato: porta l\'utile operativo all\'obiettivo (K-CG-05)',
+              b2.utileImpossibile ? 'assente' : 'derivato');
+      mettere('fatt.commissioniInc', (a.ricavi>0 ? comm/a.ricavi*100 : null),
+              'commissioni su incassi e canali: crescono col fatturato, non si diluiscono', 'derivato');
+    }
+  }catch(e){}
   mettere('mp.ballerina', (()=>{ try{ const b=mpBallerina(); return b?b.dpp:null; }catch(e){ return null; } })(),
           'conto economico', 'derivato');
   /* costi nascosti: non basta sapere QUANTO manca, serve sapere quanto di
@@ -23859,25 +23970,33 @@ const SOGLIE_SPER = {
 };
 const SOGLIE_SPER_NOTA = 'Criterio sperimentale, approvato in via provvisoria il 3 dicembre 2026 e da validare con l\'uso: il superamento della soglia non dimostra una causa.';
 
+/* Soglia APPROVATA dal Product Owner il 5 dicembre 2026 — non sperimentale,
+   quindi non sta in SOGLIE_SPER. Oltre 3 punti percentuali sopra il target
+   DEL CLIENTE (non lo standard: ogni locale ha il suo), la sola riduzione dei
+   costi smette di essere una spiegazione sufficiente, e la crescita del
+   fatturato entra fra le priorita' invece di restare un approfondimento.
+   Con il target standard del 18% la soglia vale 21%. */
+const SOGLIA_SG_CRESCITA = 3;
+
 /* ── 4 · SEGNALI ───────────────────────────────────────────────────────────
    Una tabella di regole, non una cascata di if sparsi nell'HTML. Ogni segnale
    dichiara che cosa guarda, quando si accende e con quale gravita'. Il motore
    restituisce anche il PERCHE' e il grado di certezza: un'ipotesi non si
    presenta mai come una diagnosi. */
 const REGOLE = [
-  { id:'mp.sopra', area:'mp', titolo:'Materia prima sopra obiettivo',
+  { id:'mp.sopra', area:'mp', titolo:'Costo della materia prima sopra obiettivo',
     guarda:['inc.mp'],
     quando:(F,O)=> V(F,'inc.mp')!=null && V(F,'inc.mp') > O.mp + 0.5,
     gravita:(F,O)=> V(F,'inc.mp') > O.mp+4 ? 3 : V(F,'inc.mp') > O.mp+2 ? 2 : 1,
     perche:(F,O)=> 'La materia prima pesa '+fmtNum(V(F,'inc.mp'))+'% sui ricavi contro un obiettivo del '+fmtNum(O.mp)+'%.' },
 
-  { id:'mp.dispersione', area:'mp', titolo:'Distanza fra schede costo e bilancio',
+  { id:'mp.dispersione', area:'mp', titolo:'Differenza tra schede costo e materia prima acquistata',
     guarda:['schede.delta'],
     quando:(F,O)=> V(F,'schede.delta')!=null && V(F,'schede.delta') > O.cnTolleranza,
     gravita:(F,O)=> V(F,'schede.delta') > O.cnTolleranza+4 ? 3 : V(F,'schede.delta') > O.cnTolleranza+2 ? 2 : 1,
     perche:(F,O)=> 'Le schede dicono '+fmtNum(V(F,'schede.incTeor'))+'%, il bilancio '+fmtNum(V(F,'schede.incReale'))+'%: '+fmtNum(V(F,'schede.delta'))+' punti di distanza, contro una tolleranza di '+O.cnTolleranza+'. Si accende anche a materia prima in obiettivo.' },
 
-  { id:'mp.origine', area:'mp', titolo:'Costruzione economica dell\'offerta',
+  { id:'mp.origine', area:'mp', titolo:'Pricing e listino prezzi',
     guarda:['schede.incTeor'],
     quando:(F,O)=> V(F,'schede.incTeor')!=null && V(F,'schede.incTeor') > O.mpIdeale + 1,
     gravita:(F,O)=> V(F,'schede.incTeor') > O.mpIdeale+4 ? 3 : 2,
@@ -23905,7 +24024,7 @@ const REGOLE = [
       if(p!=null && r>0) t+=' Tradotto in ore: ogni ora pianificata produce '+fmtE(p)+' di ricavi contro i '+fmtE(r)+' che servirebbero perché il costo stesse in obiettivo. È la stessa distanza detta in euro per ora, su ore <b>pianificate</b> e non su presenze rilevate.';
       return t; } },
 
-  { id:'ru.squilibrio', area:'ru', titolo:'Squilibrio del personale fra Food e Beverage',
+  { id:'ru.squilibrio', area:'ru', titolo:'Squilibrio del costo del personale tra Food e Beverage',
     guarda:['bu.incRuFood','bu.incRuBev'],
     quando:(F)=> V(F,'bu.incRuFood')!=null && Math.abs(V(F,'bu.incRuFood')-V(F,'bu.incRuBev')) > 10,
     gravita:(F)=> Math.abs(V(F,'bu.incRuFood')-V(F,'bu.incRuBev')) > 20 ? 2 : 1,
@@ -23937,7 +24056,7 @@ const REGOLE = [
   /* §1.10 — le soglie relative orientano l'intervento. NON dichiarano che il
      costo sia eccessivo ne' che il fatturato sia insufficiente: dicono quanto
      pesa, nella valutazione, l'ipotesi della struttura rispetto al fatturato. */
-  { id:'sg.orientamento', area:'sg', titolo:'Quanto pesa l\'ipotesi del fatturato insufficiente',
+  { id:'sg.orientamento', area:'sg', titolo:'Fatturato potenzialmente insufficiente rispetto alle spese generali',
     guarda:['inc.sg'],
     quando:(F,O)=> V(F,'inc.sg')!=null && O.sg>0 && (V(F,'inc.sg')/O.sg*100) > 120,
     gravita:(F,O)=> (V(F,'inc.sg')/O.sg*100) > 150 ? 2 : 1,
@@ -23946,7 +24065,39 @@ const REGOLE = [
         ? 'Oltre il 150% la sola riduzione dei costi raramente basta: si valuta insieme la sostenibilità della struttura rispetto al fatturato.'
         : 'Fra il 120% e il 150% il metodo suggerisce di lavorare sui costi e sulla crescita insieme.')+' È un criterio di orientamento, non una diagnosi: non dimostra né che le spese siano eccessive né che il fatturato sia insufficiente.'; } },
 
-  { id:'sg.senzaRisparmio', area:'sg', titolo:'Nessun risparmio ancora quantificato',
+  /* ===== 5 dicembre 2026 · oltre 3 punti si allarga il ragionamento ======
+     Non e' una diagnosi di fatturato insufficiente: e' il punto oltre il
+     quale presentare lo scostamento come «costi da tagliare» diventa una
+     semplificazione. Le tre direzioni sono COMPLEMENTARI, non alternative. */
+  { id:'sg.crescita', area:'sg',
+    titolo:'Spese generali elevate: valutare strategie di crescita del fatturato',
+    guarda:['inc.sg','fatt.perSg','fatt.perUtile','ricavi'],
+    quando:(F,O)=> V(F,'inc.sg')!=null && O.sg>0
+                && V(F,'inc.sg') > O.sg + SOGLIA_SG_CRESCITA,
+    gravita:()=>2,
+    perche:(F,O)=>{
+      const inc=V(F,'inc.sg'), R=V(F,'ricavi');
+      const perSg=V(F,'fatt.perSg'), perUt=V(F,'fatt.perUtile'), comm=V(F,'fatt.commissioniInc');
+      const cre = (x)=> (x!=null && R>0 && x>R) ? ' (+'+fmtNum((x/R-1)*100)+'% sul fatturato di oggi)' : '';
+      const due = (perSg!=null || perUt!=null)
+        ? ' Con le formule del metodo i numeri in gioco sono <b>due e diversi</b>: '
+          + (perSg!=null
+              ? 'per riportare le spese generali al '+fmtNum(O.sg)+'% <b>a spese costanti</b> servirebbero <b>'+fmtE(perSg)+'</b>'+cre(perSg)
+                + (comm!=null && comm>0 ? ', tenendo conto che le commissioni ('+fmtNum(comm)+'% dei ricavi) crescono insieme al fatturato e non si diluiscono' : '')
+              : 'il fatturato che riporterebbe le spese generali all\'obiettivo non esiste a nessun livello, perche\' le commissioni crescono quanto i ricavi')
+          + '; l\'<b>obiettivo di fatturato</b>, quello che porta l\'utile al '+fmtNum(O.ro)+'%, è '
+          + (perUt!=null ? '<b>'+fmtE(perUt)+'</b>'+cre(perUt) : 'non raggiungibile a nessun fatturato con questa struttura di costi')
+          + '. Non si sommano, non si sostituiscono e non sono lo stesso obiettivo.'
+        : '';
+      return 'Le spese generali pesano <b>'+fmtNum(inc)+'%</b> contro un obiettivo del <b>'+fmtNum(O.sg)+'%</b>: '
+        + 'la distanza supera i '+SOGLIA_SG_CRESCITA+' punti oltre i quali il metodo smette di leggere lo scostamento come un problema di soli costi. '
+        + 'Non vuol dire che quella distanza sia un importo risparmiabile: un\'incidenza alta può venire da <b>costi eccessivi</b>, '
+        + 'da un <b>fatturato insufficiente</b> rispetto alla struttura aziendale, o da <b>tutte e due</b>. '
+        + 'Il lavoro va su tre direzioni <b>complementari, non alternative</b>: chiudere le spese eliminabili, '
+        + 'rinegoziare e ottimizzare quelle comprimibili, e <b>far crescere il fatturato</b> che la struttura già sostiene.'
+        + due; } },
+
+  { id:'sg.senzaRisparmio', area:'sg', titolo:'Risparmi sulle spese generali non ancora quantificati',
     guarda:['sg.comprimibili','sg.risparmio'],
     quando:(F,O)=> V(F,'inc.sg')!=null && V(F,'inc.sg') > O.sg + 0.5
                 && V(F,'sg.comprimibili')!=null && V(F,'sg.comprimibili') > 0
@@ -23954,7 +24105,7 @@ const REGOLE = [
     gravita:()=>1,
     perche:(F)=> 'Ci sono '+fmtE(V(F,'sg.comprimibili'))+' su '+fmtNum(V(F,'sg.classificate'))+' voci classificate come comprimibili, e nessun risparmio ancora quantificato riga per riga. È dove cercare, non quanto si risparmia: finché nessuno scrive l\'importo su una voce, il risparmio identificato vale zero.' },
 
-  { id:'mkt.sotto', area:'mkt', titolo:'Investimento marketing sotto la fascia',
+  { id:'mkt.sotto', area:'mkt', titolo:'Investimento in marketing sotto obiettivo',
     guarda:['inc.mk','inc.ro'],
     quando:(F,O)=> V(F,'inc.mk')!=null && V(F,'inc.mk') < O.mk - 1,
     /* §1.9 eccezione fondamentale: zero marketing con utile in obiettivo non
@@ -23964,13 +24115,13 @@ const REGOLE = [
       ? 'Investimento sotto la fascia del '+fmtNum(O.mk)+'%, ma l\'utile è in obiettivo: è una scelta consapevole, non una criticità. Un investimento sperimentale dell\'1–2% resta un\'opportunità, mai un obbligo.'
       : 'Investimento al '+fmtNum(V(F,'inc.mk'))+'% contro una fascia del '+fmtNum(O.mk)+'%, con l\'utile sotto obiettivo: vale la pena capire se il locale si sta facendo vedere abbastanza.' },
 
-  { id:'mkt.verifica', area:'mkt', titolo:'Marketing da verificare',
+  { id:'mkt.verifica', area:'mkt', titolo:'Efficacia degli investimenti in marketing da verificare',
     guarda:['inc.mk'],
     quando:(F,O)=> V(F,'inc.mk')!=null && V(F,'inc.mk') >= O.mktVerifica && V(F,'inc.mk') < O.mktCritico,
     gravita:()=>1,
     perche:(F,O)=> 'Investimento al '+fmtNum(V(F,'inc.mk'))+'%, oltre la soglia metodologica del '+O.mktVerifica+'%. La soglia apre una verifica, non dichiara un\'inefficacia.' },
 
-  { id:'mkt.critico', area:'mkt', titolo:'Marketing oltre la soglia critica',
+  { id:'mkt.critico', area:'mkt', titolo:'Spese di marketing eccessive rispetto al fatturato',
     guarda:['inc.mk'],
     quando:(F,O)=> V(F,'inc.mk')!=null && V(F,'inc.mk') >= O.mktCritico,
     gravita:()=>2,
@@ -24001,7 +24152,7 @@ const REGOLE = [
   /* Una leva commerciale senza la sua misura non si puo' pilotare: la prima
      attivita' e' rilevare, non stimare. Non e' una criticita' economica: e'
      una condizione di lavoro dichiarata. */
-  { id:'com.misuraAssente', area:'com', titolo:'Manca la grandezza commerciale di riferimento',
+  { id:'com.misuraAssente', area:'com', titolo:'Scontrino medio o spesa per coperto non rilevati',
     guarda:['com.medio','com.misura'],
     quando:(F,O,seg)=> V(F,'com.medio')==null
                     && seg.some(s=>['d06.fatturato','sg.orientamento','mkt.sotto','ru.sopra'].indexOf(s.id)>=0),
@@ -24013,21 +24164,21 @@ const REGOLE = [
           ? 'qui vale lo scontrino medio — '+p+' — e non risulta rilevato.'
           : 'categoria e modello di servizio non sono compilati, quindi non è ancora deciso se valga lo scontrino medio o la spesa media per coperto.')+' La prima attività è rilevarla: non si stima un valore medio per poterlo poi usare come obiettivo.'; } },
 
-  { id:'d07.compensazione', area:'com', titolo:'Compensazione fra centri di costo',
+  { id:'d07.compensazione', area:'com', titolo:'Costi fuori obiettivo compensati da altre aree',
     guarda:['inc.ro'],
     quando:(F,O,seg)=> V(F,'inc.ro')!=null && V(F,'inc.ro') >= O.ro
                     && seg.some(s=>s.gravita>=2 && s.area!=='com'),
     gravita:()=>1,
     perche:(F,O)=> 'L\'utile è in obiettivo ('+fmtNum(V(F,'inc.ro'))+'%) ma un\'area è fuori: un vantaggio da qualche parte sta assorbendo un\'inefficienza altrove. Va capito se è una scelta del modello di business o un alibi.' },
 
-  { id:'d01.equilibrio', area:'com', titolo:'Equilibrio economico',
+  { id:'d01.equilibrio', area:'com', titolo:'Equilibrio economico dell\'attività',
     guarda:['inc.ro'],
     quando:(F,O,seg)=> V(F,'inc.ro')!=null && V(F,'inc.ro') >= O.ro
                     && !seg.some(s=>s.gravita>=2),
     gravita:()=>0,
     perche:(F,O)=> 'Tutte le aree sono in zona e l\'utile è al '+fmtNum(V(F,'inc.ro'))+'%. Raggiungere l\'obiettivo non dimostra l\'assenza di inefficienze: si consolida e si cerca il potenziale inespresso.' },
 
-  { id:'bep.impossibile', area:'com', titolo:'Obiettivo non raggiungibile a nessun fatturato',
+  { id:'bep.impossibile', area:'com', titolo:'Obiettivo economico non raggiungibile con l\'attuale struttura dei costi',
     guarda:['inc.mp','inc.ro'],
     quando:(F,O)=> { const v=(V(F,'inc.mp')||0)/100, u=O.ro/100; return (1-v-u)<=0; },
     gravita:()=>3,
@@ -24038,7 +24189,7 @@ const REGOLE = [
      Queste regole dicono se quella distanza ha un nome, se supera quella che
      il locale stesso mette in conto, se il teorico e' abbastanza solido da
      reggere il confronto, e su quale business unit si concentra. */
-  { id:'cn.senzaNome', area:'cn', titolo:'La dispersione non ha ancora un nome',
+  { id:'cn.senzaNome', area:'cn', titolo:'Costi nascosti ancora da identificare',
     guarda:['cn.oltre','cn.registrati','schede.delta'],
     quando:(F,O)=> V(F,'cn.oltre')!=null && V(F,'cn.oltre') > 0
                 && V(F,'schede.delta')!=null && V(F,'schede.delta') > O.cnTolleranza
@@ -24049,14 +24200,14 @@ const REGOLE = [
         ? 'Nessuna riga di autoconsumi, omaggi, rimanenze o scarti è stata registrata: il delta resta un numero senza fonte e non si può attribuire a niente.'
         : 'Le registrazioni ne spiegano il '+fmtNum(q)+'%: il resto non ha ancora una causa documentata.'); } },
 
-  { id:'cn.oltrePrevisto', area:'cn', titolo:'Si perde più di quanto il locale mette in conto',
+  { id:'cn.oltrePrevisto', area:'cn', titolo:'Costi nascosti superiori al previsto',
     guarda:['cn.scartoEff','cn.scartoPrev'],
     quando:(F)=> V(F,'cn.scartoEff')!=null && V(F,'cn.scartoPrev')!=null
               && V(F,'cn.scartoEff') > 0 && V(F,'cn.scartoEff') > V(F,'cn.scartoPrev')*1.5,
     gravita:(F)=> V(F,'cn.scartoEff') > V(F,'cn.scartoPrev')*3 ? 2 : 1,
     perche:(F)=> 'Lo scarto messo in conto vale '+fmtE(V(F,'cn.scartoPrev'))+', quello che risulta dai numeri '+fmtE(V(F,'cn.scartoEff'))+'. La differenza non è una stima prudente che tiene: è una dispersione più larga di quella prevista.' },
 
-  { id:'cn.copertura', area:'cn', titolo:'Il teorico copre troppo poco venduto',
+  { id:'cn.copertura', area:'cn', titolo:'Schede costo incomplete rispetto ai prodotti venduti',
     guarda:['cn.copertura'],
     sper:true,
     quando:(F)=> V(F,'cn.copertura')!=null && V(F,'cn.copertura') > 0
@@ -24064,7 +24215,7 @@ const REGOLE = [
     gravita:(F)=> V(F,'cn.copertura') < SOGLIE_SPER.coperturaGrave.v ? 2 : 1,
     perche:(F)=> 'Le schede costo coprono il '+fmtNum(V(F,'cn.copertura'))+'% del venduto. Sotto il 70% il costo teorico non è ancora un riferimento affidabile, e ogni delta calcolato su di esso va letto con prudenza.' },
 
-  { id:'cn.squilibrioBU', area:'cn', titolo:'La dispersione si concentra su una business unit',
+  { id:'cn.squilibrioBU', area:'cn', titolo:'Costi nascosti concentrati nel Food o nel Beverage',
     guarda:['bu.scartoFood','bu.scartoBev'],
     sper:true,
     quando:(F)=> { const sf=V(F,'bu.scartoFood'), sb=V(F,'bu.scartoBev'), S=SOGLIE_SPER.scartoBU.v;
@@ -24145,7 +24296,7 @@ function segnali(F, O){
 const KB = [
 /* ---------- MATERIA PRIMA · origine ---------- */
 { id:'MP-01', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Aggiornare le schede costo ai prezzi di oggi',
+  titolo:'Aggiornare le schede costo ai prezzi di acquisto attuali',
   quando:{segnali:['mp.origine','mp.sopra'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['listini fornitori aumentati senza revisione dei prezzi di vendita',
@@ -24168,7 +24319,7 @@ const KB = [
   strumenti:['Ricette e schede costo'] },
 
 { id:'MP-02', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Rivedere il pricing sui prodotti a marginalità bassa',
+  titolo:'Rivedere i prezzi dei prodotti poco redditizi',
   quando:{segnali:['mp.origine'], gravitaMin:2},
   profilo:{categorie:['*'], penalizza:['veloce']},
   cause:['prezzi fermi da troppo tempo','mix di vendita spostato sui prodotti meno marginali'],
@@ -24192,7 +24343,7 @@ const KB = [
   strumenti:['Menu engineering','Ricette e schede costo'] },
 
 { id:'MP-06', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Misurare le rese reali: dal prodotto comprato al prodotto servito',
+  titolo:'Calcolare la resa effettiva delle materie prime',
   quando:{segnali:['mp.origine','mp.dispersione'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['rese scritte in scheda sul peso lordo invece che sul prodotto pulito',
@@ -24216,7 +24367,7 @@ const KB = [
   strumenti:['Ricette e schede costo'] },
 
 { id:'MP-07', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Confrontare i fornitori a parità di prodotto, non di prezzo',
+  titolo:'Confrontare qualità, resa e costi dei fornitori',
   quando:{segnali:['mp.sopra','mp.origine'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['listini mai messi a confronto','acquisti concentrati su un fornitore per abitudine',
@@ -24240,7 +24391,7 @@ const KB = [
   strumenti:['Archivio prodotti','Ricette e schede costo'] },
 
 { id:'MP-08', area:'mp', fonte:'Metodo Planet One · D03 / D08',
-  titolo:'Menu engineering: spingere quello che guadagna, non quello che gira',
+  titolo:'Menu engineering: valorizzare i prodotti più redditizi',
   quando:{segnali:['mp.origine','mp.sopra','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['mix di vendita spostato sui prodotti a margine basso',
@@ -24266,7 +24417,7 @@ const KB = [
   strumenti:['Menu engineering','Venduto'] },
 
 { id:'MP-09', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Accorciare la carta dove non toglie niente al cliente',
+  titolo:'Semplificare e ottimizzare il menu',
   quando:{segnali:['mp.origine'], gravitaMin:1},   /* era anche ru.produttivita, rimosso il 4/12 */
   profilo:{categorie:['*'], penalizza:['bar']},
   cause:['carta cresciuta per aggiunte successive e mai sfoltita',
@@ -24336,7 +24487,7 @@ const KB = [
   strumenti:['Costi nascosti'] },
 
 { id:'MP-05', area:'mp', fonte:'Metodo Planet One · D03',
-  titolo:'Registrare i consumi, non gli acquisti',
+  titolo:'Calcolare il consumo effettivo di materia prima',
   /* IN STANDBY dal 4 dicembre 2026. Resta nella libreria e non si propone da
      sola: il suo unico innesco era l'oscillazione mensile, che non e' piu' un
      segnale. Nessun automatismo nuovo sulle rimanenze e nessun obbligo di
@@ -24366,7 +24517,7 @@ const KB = [
 
 /* ---------- RISORSE UMANE ---------- */
 { id:'RU-01', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Scaglionare ingressi e uscite prima di toccare l\'organico',
+  titolo:'Ottimizzare gli orari di entrata e uscita del personale',
   quando:{segnali:['ru.sopra'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['sovrapposizioni nei cambi turno','personale presente fuori dalle fasce di lavoro reale'],
@@ -24390,7 +24541,7 @@ const KB = [
   strumenti:['Pianificazione turni','Analisi dei turni'] },
 
 { id:'RU-02', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Ribilanciare le ore fra Food e Beverage',
+  titolo:'Ottimizzare la distribuzione del personale tra Food e Beverage',
   quando:{segnali:['ru.squilibrio'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['ore imputate a un reparto che non le produce',
@@ -24413,7 +24564,7 @@ const KB = [
   strumenti:['Risorse umane','Analisi dei turni'] },
 
 { id:'RU-03', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Formazione commerciale della sala',
+  titolo:'Formare il personale alle tecniche di vendita',
   quando:{segnali:['ru.sopra'], gravitaMin:1},
   profilo:{categorie:['ristorazione','gastronomica','beverage'], richiede:['servizio=tavolo']},
   cause:['personale che prende ordinazioni invece di proporre',
@@ -24438,7 +24589,7 @@ const KB = [
 
 /* ---------- SPESE GENERALI ---------- */
 { id:'RU-04', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Distribuire le ore sulle giornate e sulle fasce che le reggono',
+  titolo:'Distribuire le ore di lavoro in base al fatturato',
   quando:{segnali:['ru.sopra'], gravitaMin:1},   /* era anche ru.produttivita, rimosso il 4/12 */
   profilo:{categorie:['*']},
   cause:['organico uguale tutti i giorni su incassi che uguali non sono',
@@ -24462,7 +24613,7 @@ const KB = [
   strumenti:['Analisi dei turni','Pianificazione turni'] },
 
 { id:'RU-05', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Pianificare sui picchi del servizio, non sulla media della giornata',
+  titolo:'Organizzare i turni in base ai picchi di lavoro',
   quando:{segnali:['ru.sopra'], gravitaMin:1},   /* era anche ru.produttivita, rimosso il 4/12 */
   profilo:{categorie:['*'], penalizza:['pasticceria']},
   cause:['presenze distribuite in modo piatto su un servizio che piatto non e\'',
@@ -24486,7 +24637,7 @@ const KB = [
   strumenti:['Pianificazione turni','Archivio incassi'] },
 
 { id:'RU-07', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Semplificare i processi prima di togliere persone',
+  titolo:'Migliorare i processi operativi prima di ridurre l\'organico',
   quando:{segnali:['ru.sopra'], gravitaMin:2},   /* era anche ru.produttivita, rimosso il 4/12 */
   profilo:{categorie:['*']},
   cause:['preparazioni lunghe che nessuno ha più rivisto da quando sono nate',
@@ -24511,7 +24662,7 @@ const KB = [
   strumenti:['Analisi dei turni','Menu engineering'] },
 
 { id:'RU-08', area:'ru', fonte:'Metodo Planet One · D02 / D06',
-  titolo:'Verificare quanto la struttura può produrre prima di ridurla',
+  titolo:'Verificare quanto può produrre il personale attuale prima di ridurlo',
   quando:{segnali:['d06.fatturato','ru.sopra'], gravitaMin:2},
   profilo:{categorie:['*']},
   cause:['incidenza del personale alta per fatturato insufficiente, non per organico eccessivo',
@@ -24535,7 +24686,7 @@ const KB = [
   strumenti:['Analisi dei turni','Obiettivi per area'] },
 
 { id:'RU-09', area:'ru', fonte:'Metodo Planet One · D02 / D08',
-  titolo:'Indirizzare la proposta: che cosa, a chi, in quale momento',
+  titolo:'Definire quali prodotti il personale deve proporre e quando',
   quando:{segnali:['ru.sopra','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*'], penalizza:['veloce']},
   cause:['personale formato sui prodotti ma senza indicazioni su che cosa proporre',
@@ -24559,7 +24710,7 @@ const KB = [
   strumenti:['Menu engineering','Venduto'] },
 
 { id:'RU-11', area:'ru', fonte:'Metodo Planet One · D02',
-  titolo:'Guardare la composizione dell\'organico, non solo il totale',
+  titolo:'Ottimizzare la composizione dell\'organico',
   quando:{segnali:['ru.sopra'], gravitaMin:2},
   profilo:{categorie:['*']},
   cause:['organico sbilanciato verso inquadramenti alti su mansioni che non li richiedono',
@@ -24583,7 +24734,7 @@ const KB = [
   strumenti:['Analisi dei turni','Risorse umane'] },
 
 { id:'SG-01', area:'sg', fonte:'Metodo Planet One · D04',
-  titolo:'Separare le spese eliminabili da quelle rinegoziabili e strutturali',
+  titolo:'Classificare le spese generali e individuare le opportunità di risparmio',
   quando:{segnali:['sg.sopra'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['contratti non rivisti da anni','servizi che non si usano più','costi strutturali elevati'],
@@ -24606,7 +24757,7 @@ const KB = [
             'scostamento ottenuto sulle voci rinegoziate, sui dodici mesi di contratto'], strumenti:['Spese generali'] },
 
 { id:'SG-02', area:'sg', fonte:'Metodo Planet One · D04',
-  titolo:'Verificare le commissioni dei canali intermediati',
+  titolo:'Controllare le commissioni di POS, delivery e piattaforme',
   quando:{segnali:['sg.sopra'], gravitaMin:1},
   profilo:{categorie:['*'], richiede:['canale=delivery']},
   cause:['commissioni delivery che erodono il margine','pricing di canale non differenziato'],
@@ -24631,7 +24782,7 @@ const KB = [
 
 /* ---------- MARKETING ---------- */
 { id:'SG-03', area:'sg', fonte:'Metodo Planet One · §1.8',
-  titolo:'Chiudere le spese che non servono più a niente',
+  titolo:'Eliminare le spese non necessarie',
   quando:{segnali:['sg.senzaRisparmio','sg.sopra'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['abbonamenti e servizi attivati una volta e mai più verificati',
@@ -24655,7 +24806,7 @@ const KB = [
   strumenti:['Spese generali'] },
 
 { id:'SG-04', area:'sg', fonte:'Metodo Planet One · §1.8',
-  titolo:'Rinegoziare i contratti ricorrenti a parità di servizio',
+  titolo:'Rinegoziare i contratti mantenendo la qualità dei servizi',
   quando:{segnali:['sg.sopra','sg.senzaRisparmio'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['contratti fermi da anni su condizioni di mercato cambiate',
@@ -24679,7 +24830,7 @@ const KB = [
   strumenti:['Spese generali'] },
 
 { id:'SG-05', area:'sg', fonte:'Metodo Planet One · §1.8',
-  titolo:'Ridurre i consumi prima di ridurre i contratti',
+  titolo:'Ridurre i consumi e i costi delle utenze',
   quando:{segnali:['sg.sopra'], gravitaMin:2},
   profilo:{categorie:['*']},
   cause:['attrezzature accese fuori dagli orari di servizio',
@@ -24703,8 +24854,8 @@ const KB = [
   strumenti:['Spese generali'] },
 
 { id:'SG-06', area:'sg', fonte:'Metodo Planet One · §1.10',
-  titolo:'Verificare se la struttura è sostenibile per il fatturato che produce',
-  quando:{segnali:['sg.orientamento'], gravitaMin:1},
+  titolo:'Verificare la sostenibilità delle spese generali rispetto al fatturato',
+  quando:{segnali:['sg.orientamento','sg.crescita'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['costi strutturali dimensionati per un fatturato più alto di quello attuale',
          'affitto, utenze e servizi fissi che non scendono con il calo dei ricavi'],
@@ -24727,7 +24878,7 @@ const KB = [
   strumenti:['Spese generali','Obiettivi per area'] },
 
 { id:'SG-07', area:'sg', fonte:'Metodo Planet One · §1.8',
-  titolo:'Portare le spese annuali alla loro competenza',
+  titolo:'Ripartire correttamente le spese annuali sui mesi',
   quando:{segnali:['sg.sopra','sg.senzaRisparmio'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['premi assicurativi e canoni annuali che pesano tutti sul mese di pagamento',
@@ -24751,8 +24902,8 @@ const KB = [
   strumenti:['Spese generali'] },
 
 { id:'SG-08', area:'sg', fonte:'Metodo Planet One · §1.10',
-  titolo:'Quando la leva non è il taglio: crescere a struttura data',
-  quando:{segnali:['sg.orientamento'], gravitaMin:2},
+  titolo:'Aumentare il fatturato senza aumentare i costi strutturali',
+  quando:{segnali:['sg.orientamento','sg.crescita'], gravitaMin:2},
   profilo:{categorie:['*']},
   cause:['spese strutturali già al minimo sostenibile','fatturato sotto la capacità della struttura'],
   verifiche:['verificare che le voci comprimibili siano già state lavorate, perché questa strada si propone dopo l\'ottimizzazione e non al posto suo',
@@ -24774,7 +24925,7 @@ const KB = [
   strumenti:['Spese generali','Obiettivi per area'] },
 
 { id:'MKT-01', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Audit delle campagne: conversioni, CAC e ROAS',
+  titolo:'Analizzare i risultati delle campagne pubblicitarie',
   quando:{segnali:['mkt.verifica','mkt.critico'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['spesa non tracciata','campagne che producono visibilità e non coperti'],
@@ -24796,8 +24947,8 @@ const KB = [
             'ricavi totali del periodo con e senza campagna attiva'], strumenti:['Marketing'] },
 
 { id:'MKT-02', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Costruire il database clienti e la fidelizzazione',
-  quando:{segnali:['mkt.sotto','d06.fatturato'], gravitaMin:1},
+  titolo:'Creare un database clienti e un programma di fidelizzazione',
+  quando:{segnali:['mkt.sotto','d06.fatturato','sg.crescita'], gravitaMin:1},
   profilo:{categorie:['*'], penalizza:['veloce'], richiede:['checkup.crm!=si']},
   cause:['nessun database dei clienti','nessuna leva sulla frequenza di visita'],
   verifiche:['verificare se esiste un database clienti e se è aggiornato: una lista di tre anni fa non è un database, è un archivio',
@@ -24819,7 +24970,7 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'MKT-03', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Presenza digitale e prenotazioni',
+  titolo:'Migliorare la presenza online e il sistema di prenotazione',
   quando:{segnali:['mkt.sotto','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*'], richiede:['checkup.google!=si']},
   cause:['scheda Google assente o non curata','nessun canale di prenotazione diretto'],
@@ -24842,7 +24993,7 @@ const KB = [
 
 /* ---------- COMMERCIALE · D06 ---------- */
 { id:'MKT-04', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Profilo Google e recensioni: la vetrina che decide la visita',
+  titolo:'Ottimizzare Google Business Profile e gestione delle recensioni',
   quando:{segnali:['mkt.sotto','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['scheda Google incompleta o non aggiornata','recensioni senza risposta',
@@ -24866,8 +25017,8 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'MKT-05', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Campagne di acquisizione a budget controllato',
-  quando:{segnali:['mkt.sotto','d06.fatturato'], gravitaMin:1},
+  titolo:'Attivare campagne per acquisire nuovi clienti',
+  quando:{segnali:['mkt.sotto','d06.fatturato','sg.crescita'], gravitaMin:1},
   profilo:{categorie:['*'], richiede:['checkup.misurazione=si']},
   cause:['nessun investimento in acquisizione','campagne attivate senza un budget dichiarato e senza misura'],
   verifiche:['verificare che esista già un modo di misurare quanti clienti arrivano da una campagna, perché senza quello l\'investimento non si può giudicare',
@@ -24889,7 +25040,7 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'MKT-06', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Spostare l\'investimento sui canali che portano margine',
+  titolo:'Investire nei canali marketing più redditizi',
   quando:{segnali:['mkt.verifica','mkt.critico'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['budget distribuito per abitudine fra i canali','canali mai confrontati sul risultato'],
@@ -24912,7 +25063,7 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'MKT-07', area:'mkt', fonte:'Metodo Planet One · D05 / §1.10',
-  titolo:'Misurare il margine incrementale, non il fatturato aggiuntivo',
+  titolo:'Misurare il guadagno generato dalle campagne marketing',
   quando:{segnali:['mkt.verifica','mkt.critico','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['risultati delle iniziative letti sul fatturato e non sul margine',
@@ -24936,7 +25087,7 @@ const KB = [
   strumenti:['Marketing','Venduto'] },
 
 { id:'MKT-10', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Scegliere uno strumento per i contatti, invece di tenerli su un quaderno',
+  titolo:'Adottare uno strumento digitale per la gestione dei clienti',
   quando:{segnali:['mkt.sotto','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*'], richiede:['checkup.crm=no']},
   cause:['contatti dei clienti sparsi fra quaderno, telefono personale e prenotazioni',
@@ -24960,7 +25111,7 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'MKT-09', area:'mkt', fonte:'Metodo Planet One · D05',
-  titolo:'Collaborazioni, convenzioni ed eventi che portano margine',
+  titolo:'Sviluppare collaborazioni, convenzioni ed eventi redditizi',
   quando:{segnali:['d06.fatturato','mkt.sotto'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['fasce o giornate deboli mai aggredite con iniziative dedicate',
@@ -24984,8 +25135,8 @@ const KB = [
   strumenti:['Marketing','Archivio incassi'] },
 
 { id:'COM-01', area:'com', fonte:'Metodo Planet One · D06',
-  titolo:'Calcolare il fatturato che la struttura può sostenere',
-  quando:{segnali:['d06.fatturato'], gravitaMin:1},
+  titolo:'Calcolare il fatturato necessario per raggiungere l\'utile obiettivo',
+  quando:{segnali:['d06.fatturato','sg.crescita'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['struttura dimensionata per un volume superiore a quello attuale'],
   verifiche:['calcolare il fatturato necessario a coprire la struttura con l\'utile obiettivo, tenendo i costi variabili come variabili',
@@ -25008,7 +25159,7 @@ const KB = [
   strumenti:['Obiettivi per area','Analisi dei turni'] },
 
 { id:'COM-02', area:'com', fonte:'Metodo Planet One · D06',
-  titolo:'Aprire una fascia oraria o un servizio non presidiato',
+  titolo:'Valutare nuove aperture e servizi aggiuntivi',
   quando:{segnali:['d06.fatturato'], gravitaMin:2},
   profilo:{categorie:['ristorazione','pizzeria','bar','veloce','etnica']},
   cause:['capacità produttiva inutilizzata in alcune fasce'],
@@ -25032,7 +25183,7 @@ const KB = [
   strumenti:['Analisi dei turni','Venduto'] },
 
 { id:'COM-03', area:'com', fonte:'Metodo Planet One · D06',
-  titolo:'Valutare il delivery come canale, non come rimedio',
+  titolo:'Valutare la redditività del servizio delivery',
   quando:{segnali:['d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['pizzeria','veloce','etnica'], richiede:['canale!=delivery']},
   cause:['canale di vendita non presidiato per una categoria che lo sopporta'],
@@ -25061,8 +25212,8 @@ const KB = [
    la marginalita' della vendita. Vendere di piu' e vendere meglio sono due
    obiettivi complementari e separati, e non si sommano fra loro. */
 { id:'COM-07', area:'com', fonte:'Metodo Planet One · D04 / D06',
-  titolo:'Prima leva: da dove arrivano i clienti nuovi',
-  quando:{segnali:['d06.fatturato','sg.orientamento','d01.equilibrio'], gravitaMin:0},
+  titolo:'Prima leva: acquisire nuovi clienti',
+  quando:{segnali:['d06.fatturato','sg.orientamento','sg.crescita','d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*']},
   cause:['bacino di clienti fermo','nessun canale di acquisizione presidiato',
          'visibilità locale lasciata al passaggio'],
@@ -25085,8 +25236,8 @@ const KB = [
   strumenti:['Marketing','Archivio incassi'] },
 
 { id:'COM-08', area:'com', fonte:'Metodo Planet One · D04 / D06',
-  titolo:'Seconda leva: dare un motivo per tornare',
-  quando:{segnali:['d06.fatturato','sg.orientamento','d01.equilibrio'], gravitaMin:0},
+  titolo:'Seconda leva: aumentare la frequenza di visita',
+  quando:{segnali:['d06.fatturato','sg.orientamento','sg.crescita','d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*']},
   cause:['nessun contatto conservato dei clienti che già vengono',
          'nessuna occasione costruita per farli tornare'],
@@ -25109,8 +25260,10 @@ const KB = [
   strumenti:['Marketing'] },
 
 { id:'COM-09', area:'com', fonte:'Metodo Planet One · D04 / §1.10',
-  titolo:'Terza leva: alzare il valore della visita senza confonderlo con il margine',
-  quando:{segnali:['d06.fatturato','sg.orientamento','d01.equilibrio'], gravitaMin:0},
+  titolo:'Terza leva: aumentare lo scontrino medio',
+  /* dove si contano i coperti e non gli scontrini, il titolo cambia parola */
+  titoloCoperto:'Terza leva: aumentare la spesa media per coperto',
+  quando:{segnali:['d06.fatturato','sg.orientamento','sg.crescita','d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*']},
   cause:['vendita ferma su una sola portata per visita','proposta lasciata all\'iniziativa del cliente'],
   verifiche:['separare le quattro grandezze del valore e guardarle una per una: scontrino medio, spesa media per coperto, margine medio per scontrino, margine medio per coperto. Sono quattro numeri diversi e si muovono in modo diverso',
@@ -25140,8 +25293,8 @@ const KB = [
    e' entrato. Si sovrappone in parte al cross-selling: per questo le stesse
    vendite non si contano due volte quando si misurano l'uno e l'altre. */
 { id:'COM-10', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Upselling: la versione che vale di più, non il prezzo più alto',
-  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento'], gravitaMin:0},
+  titolo:'Upselling: proporre prodotti di maggior valore',
+  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento','sg.crescita'], gravitaMin:0},
   profilo:{categorie:['*'], esclude:['modello=ayce','modello=buffet']},
   cause:['nessuna alternativa premium costruita accanto ai prodotti base',
          'differenza fra versione base e versione premium non percepibile dal cliente'],
@@ -25164,8 +25317,8 @@ const KB = [
   strumenti:['Menu engineering','Venduto'] },
 
 { id:'COM-11', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Cross-selling: il prodotto che accompagna quello scelto',
-  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento'], gravitaMin:0},
+  titolo:'Cross-selling: proporre abbinamenti e prodotti complementari',
+  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento','sg.crescita'], gravitaMin:0},
   profilo:{categorie:['*'], esclude:['modello=ayce']},
   cause:['abbinamenti mai costruiti','sala che non sa che cosa proporre accanto a che cosa'],
   verifiche:['guardare nel venduto quanti scontrini contengono solo la portata principale: è la misura di quanto cross-selling non si sta facendo',
@@ -25187,8 +25340,8 @@ const KB = [
   strumenti:['Menu engineering','Venduto'] },
 
 { id:'COM-12', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Terze vendite: le occasioni di consumo che non erano in programma',
-  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento'], gravitaMin:0},
+  titolo:'Terze vendite: stimolare acquisti aggiuntivi non programmati',
+  quando:{segnali:['d06.fatturato','d01.equilibrio','sg.orientamento','sg.crescita'], gravitaMin:0},
   profilo:{categorie:['*'], esclude:['modello=ayce','modello=buffet']},
   cause:['esperienza costruita intorno alla sola ragione della visita',
          'nessuna proposta nei momenti in cui il cliente è disponibile'],
@@ -25211,7 +25364,7 @@ const KB = [
   strumenti:['Menu engineering','Venduto'] },
 
 { id:'COM-13', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Progettare l\'offerta perché la proposta sia possibile',
+  titolo:'Strutturare il menu per favorire le vendite aggiuntive',
   quando:{segnali:['d06.fatturato','d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*'], esclude:['modello=ayce','modello=buffet']},
   cause:['carta che non prevede niente per i momenti di attesa e di chiusura',
@@ -25235,7 +25388,7 @@ const KB = [
   strumenti:['Menu engineering','Ricette e schede costo'] },
 
 { id:'COM-14', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Far vedere il prodotto e cambiare la forma della domanda',
+  titolo:'Migliorare la presentazione dei prodotti e le tecniche di vendita',
   quando:{segnali:['d06.fatturato','d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*']},
   cause:['proposte fatte con domande chiuse e generiche',
@@ -25259,7 +25412,8 @@ const KB = [
   strumenti:['Menu engineering','Marketing'] },
 
 { id:'COM-15', area:'com', fonte:'Metodo Planet One · §8',
-  titolo:'Misurare per servizio: il pranzo non è la cena',
+  titolo:'Analizzare lo scontrino medio per servizio',
+  titoloCoperto:'Analizzare la spesa media per coperto, servizio per servizio',
   quando:{segnali:['com.misuraAssente','d06.fatturato'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['nessuna rilevazione di coperti o scontrini per servizio',
@@ -25283,7 +25437,7 @@ const KB = [
   strumenti:['Archivio incassi'] },
 
 { id:'COM-16', area:'com', fonte:'Metodo Planet One · D08',
-  titolo:'Chiudere il ciclo: formare, indirizzare, misurare',
+  titolo:'Formare il personale e monitorare i risultati di vendita',
   quando:{segnali:['d06.fatturato','d01.equilibrio','ru.sopra'], gravitaMin:0},
   profilo:{categorie:['*'], penalizza:['veloce']},
   cause:['iniziative commerciali avviate e mai verificate',
@@ -25307,7 +25461,7 @@ const KB = [
   strumenti:['Marketing','Venduto'] },
 
 { id:'COM-04', area:'com', fonte:'Metodo Planet One · D07',
-  titolo:'Capire che cosa sta compensando che cosa',
+  titolo:'Individuare gli squilibri tra le aree di costo',
   quando:{segnali:['d07.compensazione'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['un vantaggio strutturale o operativo che assorbe un\'inefficienza altrove'],
@@ -25330,7 +25484,7 @@ const KB = [
 
 /* ---------- EQUILIBRIO · D01 ---------- */
 { id:'COM-05', area:'com', fonte:'Metodo Planet One · D01',
-  titolo:'Consolidare e cercare il potenziale inespresso',
+  titolo:'Mantenere il controllo e scegliere una leva di crescita alla volta',
   quando:{segnali:['d01.equilibrio'], gravitaMin:0},
   profilo:{categorie:['*']},
   cause:[],
@@ -25353,7 +25507,7 @@ const KB = [
 
 /* ---------- PAREGGIO IMPOSSIBILE ---------- */
 { id:'COM-06', area:'com', fonte:'Metodo Planet One · §1.7',
-  titolo:'Lavorare sui costi variabili prima che sul volume',
+  titolo:'Migliorare la marginalità prima di aumentare le vendite',
   quando:{segnali:['bep.impossibile'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['incidenza dei costi variabili troppo alta perché il volume possa compensarla'],
@@ -25380,7 +25534,7 @@ const KB = [
    e tutte agiscono sulla stessa cassa di MP-03 e MP-04, così lo stesso euro
    non si conta due volte. */
 { id:'CN-01', area:'cn', fonte:'Metodo Planet One · D03 / costi nascosti',
-  titolo:'Dare un nome al delta fra schede e bilancio',
+  titolo:'Identificare le cause dei costi nascosti',
   quando:{segnali:['cn.senzaNome'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['dispersioni reali mai registrate','schede costo incomplete o vecchie',
@@ -25404,7 +25558,7 @@ const KB = [
   strumenti:['Costi nascosti','Ricette e schede costo'] },
 
 { id:'CN-02', area:'cn', fonte:'Metodo Planet One · costi nascosti',
-  titolo:'Mettere un tetto agli autoconsumi e ai pasti del personale',
+  titolo:'Definire un budget per autoconsumi e pasti del personale',
   quando:{segnali:['cn.senzaNome','cn.oltrePrevisto'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['pasti del personale non quantificati','consumazioni durante il turno mai contate',
@@ -25478,7 +25632,7 @@ const KB = [
   strumenti:['Costi nascosti','Venduto'] },
 
 { id:'CN-06', area:'cn', fonte:'Metodo Planet One · costi nascosti',
-  titolo:'Rotazione del magazzino e prodotti che scadono',
+  titolo:'Migliorare la rotazione del magazzino e ridurre le scadenze',
   quando:{segnali:['cn.oltrePrevisto'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['scorte costruite su offerte di acquisto invece che sui consumi',
@@ -25503,7 +25657,7 @@ const KB = [
   strumenti:['Costi nascosti','Archivio prodotti'] },
 
 { id:'CN-07', area:'cn', fonte:'Metodo Planet One · costi nascosti',
-  titolo:'Rimanenze e registrazioni: rendere confrontabili i numeri',
+  titolo:'Verificare le rimanenze e la correttezza dei dati',
   quando:{segnali:['cn.senzaNome','cn.copertura'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['rimanenze stimate e non contate','fatture di fine mese imputate al mese sbagliato',
@@ -25527,7 +25681,7 @@ const KB = [
   strumenti:['Costi nascosti','Bilanci e conto economico'] },
 
 { id:'CN-08', area:'cn', fonte:'Metodo Planet One · D03 / costi nascosti',
-  titolo:'Cercare la dispersione dove si concentra, non su tutto il locale',
+  titolo:'Individuare dove si concentrano i costi nascosti',
   quando:{segnali:['cn.squilibrioBU'], gravitaMin:1},
   profilo:{categorie:['*']},
   cause:['una sola area produttiva genera la dispersione','controlli uguali su reparti con rischi diversi'],
@@ -25550,7 +25704,7 @@ const KB = [
   strumenti:['Costi nascosti','Ricette e schede costo'] },
 
 { id:'CN-09', area:'cn', fonte:'Metodo Planet One · costi nascosti',
-  titolo:'Quando il residuo non si spiega: le verifiche prima delle conclusioni',
+  titolo:'Verificare le cause dei costi nascosti non ancora identificati',
   quando:{segnali:['cn.senzaNome'], gravitaMin:2},
   profilo:{categorie:['*']},
   cause:['residuo di dispersione che le registrazioni non spiegano',
@@ -25749,36 +25903,37 @@ function leveAttive(voci, F){
    perche' crescere su un margine sbagliato moltiplica il problema. */
 const DIREZIONI = [
   { id:'offerta', ordine:1,
-    titolo:'Rendere profittevole quello che si vende',
-    sotto:'Schede costo, prezzi, grammature, dispersioni: il margine di ogni singola vendita.',
+    titolo:'Migliorare la marginalità dei prodotti',
+    sotto:'Schede costo, prezzi di vendita, grammature e riduzione degli sprechi.',
     casse:['mp.origine','mp.dispersione','mp.misura'] },
   { id:'struttura', ordine:2,
-    titolo:'Rimettere in riga i costi di struttura',
-    sotto:'Spese generali: che cosa si può chiudere, che cosa si rinegozia, che cosa resta.',
+    titolo:'Ottimizzare le spese generali',
+    sotto:'Eliminare le spese inutili, rinegoziare i contratti e controllare i consumi.',
     casse:['sg.costi'] },
   { id:'organizzazione', ordine:3,
-    titolo:'Organizzare il lavoro e valorizzare la capacità',
-    sotto:'Ore, turni, produttività e processi: quanto rende il lavoro che c\'è già.',
+    titolo:'Migliorare la produttività del personale',
+    sotto:'Organizzazione dei turni, distribuzione delle ore e processi di lavoro.',
     casse:['ru.ore'] },
   { id:'vendere', ordine:4,
-    titolo:'Vendere meglio a chi già viene',
-    sotto:'Mix, abbinamenti, proposte aggiuntive e margine della singola visita.',
+    titolo:'Aumentare lo scontrino medio',
+    titoloCoperto:'Aumentare la spesa media per coperto',
+    sotto:'Upselling, cross-selling, terze vendite e marginalità per cliente.',
     casse:['ricavi.scontrino','ricavi.margine','ricavi.misura'] },
   { id:'tornare', ordine:5,
-    titolo:'Far tornare chi è già venuto',
-    sotto:'Database clienti, fidelizzazione, occasioni di ritorno.',
+    titolo:'Aumentare la frequenza di visita',
+    sotto:'Fidelizzazione, database clienti e occasioni di ritorno.',
     casse:['ricavi.frequenza'] },
   { id:'farsi-conoscere', ordine:6,
-    titolo:'Farsi conoscere da chi non viene ancora',
-    sotto:'Visibilità, reputazione, acquisizione e misura di quello che si investe.',
+    titolo:'Acquisire nuovi clienti',
+    sotto:'Marketing, visibilità, reputazione e acquisizione.',
     casse:['ricavi.clienti','mkt.efficacia'] },
   { id:'far-rendere', ordine:7,
-    titolo:'Far rendere la struttura che c\'è già',
-    sotto:'Capacità disponibile, fasce scoperte, canali e fatturato che la struttura sostiene.',
+    titolo:'Aumentare il fatturato a parità di struttura',
+    sotto:'Sfruttare la capacità disponibile, nuovi servizi e opportunità commerciali.',
     casse:['ricavi.volume'] },
   { id:'consolidare', ordine:8,
-    titolo:'Consolidare e cercare il potenziale inespresso',
-    sotto:'Quando le aree sono in obiettivo: tenere la rotta e guardare dove si può crescere.',
+    titolo:'Consolidare i risultati e individuare nuove opportunità',
+    sotto:'Mantenere gli obiettivi raggiunti e individuare ulteriori margini di crescita.',
     casse:['equilibrio'] }
 ];
 const DIR_DI_CASSA = (()=>{ const m={};
@@ -25788,7 +25943,14 @@ const DIR_DI_CASSA = (()=>{ const m={};
    spariscono e non finiscono in un elenco indistinto */
 const PRIMARI_PER_DIREZIONE = 3;
 const PRIORITA_MAX = 5;
-function direzioniDelPiano(voci){
+/* Le direzioni che fanno crescere il fatturato. Quando la soglia delle spese
+   generali e' superata, salgono SUBITO DOPO i costi di struttura invece di
+   finire fra gli approfondimenti: il metodo dice che ottimizzazione dei costi
+   e sviluppo commerciale procedono in parallelo (D06), e una direzione
+   nascosta in un elenco a scomparsa non e' una priorita'. */
+const DIR_CRESCITA = ['vendere','tornare','farsi-conoscere','far-rendere'];
+function direzioniDelPiano(voci, segAttivi){
+  const crescitaInPriorita = (segAttivi||[]).some(s=>s.id==='sg.crescita');
   const per = {};
   voci.forEach(v=>{
     const id = DIR_DI_CASSA[v.ter.agisceSu] || 'offerta';
@@ -25805,8 +25967,23 @@ function direzioniDelPiano(voci){
              approfondimenti: interventi.slice(PRIMARI_PER_DIREZIONE),
              verifiche, interventi, n: dentro.length };
   });
-  /* prima l'urgenza economica, poi l'ordine del metodo */
-  out.sort((x,y)=> (y.gravita - x.gravita) || (x.ordine - y.ordine));
+  /* prima l'urgenza economica, poi l'ordine del metodo. Con la soglia delle
+     spese generali superata, le direzioni della crescita valgono 2.5: subito
+     dopo «rimettere in riga i costi di struttura» (2) e prima di tutto il
+     resto. Fra loro restano nell'ordine del metodo. */
+  /* D06 · «ottimizzazione dei costi e sviluppo commerciale procedono in
+     PARALLELO». Parallelo vuol dire alternati, non al posto: la k-esima
+     direzione della crescita si infila fra la k-esima e la k+1-esima delle
+     altre (2.5, 3.5, 4.5…). Cosi' la crescita entra davvero fra le priorita'
+     e il lavoro sui costi e sull'organizzazione resta dov'era. Promuoverle
+     tutte e quattro in blocco buttava fuori l'organizzazione del lavoro. */
+  const ordCrescita = {};
+  DIR_CRESCITA.forEach((id,k)=>{ ordCrescita[id] = 2.5 + k; });
+  const rango = (d)=> (crescitaInPriorita && ordCrescita[d.id]!=null)
+    ? ordCrescita[d.id] : d.ordine;
+  out.forEach(d=>{ d.crescita = DIR_CRESCITA.indexOf(d.id)>=0;
+                   d.promossa = crescitaInPriorita && d.crescita; });
+  out.sort((x,y)=> (y.gravita - x.gravita) || (rango(x) - rango(y)) || (x.ordine - y.ordine));
   out.forEach((d,i)=>{ d.priorita = i+1; d.principale = i < PRIORITA_MAX; });
   return out;
 }
@@ -25906,7 +26083,10 @@ function piano(F, O, segAttivi, a, p){
     v.sommabile = (perSecchio[v.ter.agisceSu]===v);
     v.relazioni = voci.filter(w=>w!==v).map(w=>({id:w.ter.id, rel:relazioneFra(v.ter, w.ter)}))
                       .filter(x=>x.rel && x.rel!=='complementari');
+    /* l'identificativo resta quello di sempre: lo usano il report e chi
+       confronta due piani. Accanto, il nome, che e' quello che si mostra. */
     v.sovrapposta = !v.sommabile ? perSecchio[v.ter.agisceSu].ter.id : null;
+    v.sovrappostaNome = !v.sommabile ? perSecchio[v.ter.agisceSu].ter.titolo : null;
   });
 
   /* dipendenze: una terapia non precede il suo prerequisito, se il
@@ -25935,9 +26115,21 @@ function piano(F, O, segAttivi, a, p){
     return (r && r.ottenuto>0) ? {euro:r.ottenuto, voci:r.ottenute,
       nota:'Risparmi annui <b>ottenuti</b> con interventi conclusi sulle spese generali: sono risultati documentati, non stime, e si aggregano fra loro. Non si sommano allo scostamento, che è una distanza dal riferimento. Gli importi quantificati su interventi non ancora conclusi restano opportunità identificate e non compaiono qui.'} : null;
   }catch(e){ return null; } })();
+  /* D-124 · la grandezza commerciale dipende dal modello di servizio e dai
+     dati rilevati, non dalla categoria. Qui il titolo la segue: si sostituisce
+     il testo, NON l'identificativo, e si lavora su una copia della voce di
+     libreria perche' la Knowledge Base non venga modificata. */
+  if(V(F,'com.misura')==='coperto'){
+    voci.forEach(v=>{ if(v.ter.titoloCoperto)
+      v.ter = Object.assign({}, v.ter, {titolo: v.ter.titoloCoperto}); });
+  }
   const conflitti = conflittiFra(voci.map(v=>v.ter.id));
   const leve = leveAttive(voci, F);
-  const direzioni = direzioniDelPiano(voci);
+  const direzioni = direzioniDelPiano(voci, segAttivi);
+  if(V(F,'com.misura')==='coperto'){
+    direzioni.forEach(d=>{ const alt=(DIREZIONI.find(x=>x.id===d.id)||{}).titoloCoperto;
+                           if(alt) d.titolo = alt; });
+  }
   /* §6, quarto criterio: la coerenza del piano — le direzioni — viene prima
      della fascia, dello sforzo e degli euro. Quindi l'ordine del piano E'
      quello delle direzioni, e tutte le uscite lo seguono: cruscotto,
