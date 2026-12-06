@@ -1655,8 +1655,8 @@
   .sgvet{font-size:11px;color:var(--ink2);line-height:1.3;margin-top:1px;}
   .sg .verdict{font-size:11px;font-weight:700;
     padding:3px 7px;border-radius:5px;white-space:nowrap;flex:none;}
-  .sg .verdict.v-ok{background:rgba(127,199,156,.14);color:#1E7A4B;}
-  .sg .verdict.v-warn{background:rgba(232,177,74,.14);color:var(--warn);}
+  .sg .verdict.v-ok{background:var(--ok-bg);color:var(--ok);}
+  .sg .verdict.v-warn{background:var(--warn-bg);color:var(--warn);}
   .sgb{display:grid;grid-template-columns:1fr;gap:13px;padding:0 13px 13px 43px;}
   .sgb .et{font-size:11px;color:#636A73;font-weight:700;margin-bottom:6px;}
   .sgb p{font-size:12.5px;line-height:1.55;margin:0 0 6px;color:#5A6069;}
@@ -1733,7 +1733,7 @@
   .lpc.ok{border-color:#BFDCCB;}
   .lpc.warn{border-color:#E0CFA4;background:#FBF2DA;}
   .lpc.bad{border-color:#E9C9C3;background:#241513;}
-  .lpc.ok .et{color:#1E7A4B;} .lpc.warn .et{color:#E8B14A;} .lpc.bad .et{color:#E0705E;}
+  .lpc.ok .et{color:var(--ok);} .lpc.warn .et{color:var(--warn);} .lpc.bad .et{color:var(--bad);}
   /* una card il cui numero è una frase: stesso peso, corpo più contenuto */
   .lpc.frase .nm{font-size:22px;letter-spacing:-.4px;line-height:1.25;}
   /* due card sulla stessa riga: si risparmia metà altezza e si leggono appaiate */
@@ -1746,7 +1746,7 @@
   .obcoe.ok{background:#17241C;border-color:#2F5340;}
   .obcoe.warn{background:#241E13;border-color:#6B5520;}
   .obcoe .t{font-size:13px;font-weight:700;margin-bottom:6px;}
-  .obcoe.ok .t{color:#7FC79C;} .obcoe.warn .t{color:#E8B14A;}
+  .obcoe.ok .t{color:var(--ok);} .obcoe.warn .t{color:var(--warn);}
   .obcoe .x{font-size:12.5px;color:#A8A8A8;line-height:1.55;}
   .obcoe .x b{color:#E8E8E8;}
   html:not(.litepg) .obcoe{background:var(--card);}
@@ -1767,8 +1767,7 @@
   .azbtn:hover{color:var(--ink);border-color:var(--ink2);}
   .azbtn.on{background:var(--brass);border-color:var(--brass);color:#1A1A1A;}
   .azbtn .bdg{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;
-    background:var(--bad)!important;
-    background:#E0705E;color:#fff;font-size:11.5px;font-weight:700;line-height:17px;
+    background:var(--bad-fill);color:#fff;font-size:11.5px;font-weight:700;line-height:17px;
     text-align:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg);}
   html.litepg .azbtn{background:#FFFFFF;border-color:#E6E4DE;color:#636A73;}
   html.litepg .azbtn .bdg{box-shadow:0 0 0 2px #F6F5F2;}
@@ -1799,9 +1798,9 @@
   .azno{display:flex;gap:10px;background:#212121;border:1px solid #2E2E2E;border-left-width:3px;
     border-radius:11px;padding:10px 12px;margin-bottom:7px;cursor:pointer;}
   .azno:hover{background:#262626;}
-  .azno.ok{border-left-color:#7FC79C;} .azno.warn{border-left-color:#E8B14A;} .azno.bad{border-left-color:#E0705E;}
+  .azno.ok{border-left-color:var(--ok-fill);} .azno.warn{border-left-color:var(--warn-fill);} .azno.bad{border-left-color:var(--bad-fill);}
   .azno .pt{width:7px;height:7px;border-radius:50%;flex:none;margin-top:5px;}
-  .azno.ok .pt{background:#7FC79C;} .azno.warn .pt{background:#E8B14A;} .azno.bad .pt{background:#E0705E;}
+  .azno.ok .pt{background:var(--ok-fill);} .azno.warn .pt{background:var(--warn-fill);} .azno.bad .pt{background:var(--bad-fill);}
   .azno .c{flex:1;min-width:0;}
   .azno .t{font-size:12.5px;font-weight:600;color:#E8E8E8;line-height:1.35;}
   .azno .d{font-size:11.5px;color:#8F8F8F;line-height:1.45;margin-top:3px;}
@@ -1833,13 +1832,13 @@
   .lpkpi .k[data-lpfiltro]:hover{border-color:#444;}
   .lpkpi .k.on{border-color:var(--brass);background:#231B11;}
   .lpkpi .v{font-family:var(--num);font-size:21px;font-weight:700;color:#15181C;line-height:1.1;}
-  .lpkpi .k.ok .v{color:#1E7A4B;} .lpkpi .k.warn .v{color:#E8B14A;} .lpkpi .k.bad .v{color:#E0705E;}
+  .lpkpi .k.ok .v{color:var(--ok);} .lpkpi .k.warn .v{color:var(--warn);} .lpkpi .k.bad .v{color:var(--bad);}
   .lpkpi .e{font-size:11.5px;font-weight:600;color:#4A4F56;margin-top:4px;line-height:1.25;}
   .lpkpi .s{font-size:11px;color:#636A73;margin-top:3px;line-height:1.3;}
   .lpfvia{display:block;width:100%;background:#FFFFFF;border:1px solid var(--brass);color:var(--brass);
     border-radius:10px;padding:8px;font:inherit;font-size:12px;cursor:pointer;margin-bottom:9px;}
   .lpvoce .n small em.rinc{font-style:normal;font-weight:700;}
-  .lpvoce .n small em.rinc.su{color:var(--warn);} .lpvoce .n small em.rinc.giu{color:#7FC79C;}
+  .lpvoce .n small em.rinc.su{color:var(--warn);} .lpvoce .n small em.rinc.giu{color:var(--ok);}
   .lpconta{font-size:11px;letter-spacing:.3px;color:#5A6069;margin:0 2px 9px;}
   .lpvoce{background:#FFFFFF;border:1px solid #F2F0EC;border-radius:12px;
     padding:11px 13px;margin-bottom:7px;cursor:pointer;}
@@ -1850,7 +1849,7 @@
     white-space:nowrap;text-align:right;line-height:1.2;}
   .lpvoce .v small{display:block;font-family:inherit;font-size:11px;color:#636A73;
     font-weight:500;letter-spacing:.3px;margin-top:2px;}
-  .lpvoce .v.ok{color:#1E7A4B;} .lpvoce .v.warn{color:#E8B14A;} .lpvoce .v.bad{color:#E0705E;}
+  .lpvoce .v.ok{color:var(--ok);} .lpvoce .v.warn{color:var(--warn);} .lpvoce .v.bad{color:var(--bad);}
   .lpvoce .det{display:none;margin-top:11px;padding-top:10px;border-top:1px solid #E6E4DE;}
   .lpvoce.aperta{border-color:#3C3C3C;background:#1E1E1E;}
   .lpvoce.aperta .det{display:block;}
@@ -1916,7 +1915,7 @@
   .lpigr th.tt,.lpigr td.tt{position:sticky;right:0;z-index:1;background:#FFFFFF;
     min-width:48px;font-weight:700;color:#636A73;box-shadow:-1px 0 0 #E6E4DE;}
   .lpigr thead th.tt{font-family:'Inter',sans-serif;font-size:11px;color:#636A73;}
-  .lpigr td.tt.ok{color:#1E7A4B;} .lpigr td.tt.warn{color:#E8B14A;} .lpigr td.tt.bad{color:#E0705E;}
+  .lpigr td.tt.ok{color:var(--ok);} .lpigr td.tt.warn{color:var(--warn);} .lpigr td.tt.bad{color:var(--bad);}
   /* ogni reparto è un blocco a sé, che si apre e si chiude */
   .lpirep{background:#FFFFFF;border:1px solid #F2F0EC;border-radius:14px;margin-bottom:12px;overflow:hidden;}
   .lpirep.aperta{border-color:#D4D1C9;background:#FFFFFF;}
@@ -2062,7 +2061,7 @@
   .lprow .n small{display:block;font-size:11px;color:#636A73;margin-top:1px;}
   .lprow .v{font-family:var(--num);font-size:14px;font-weight:600;color:#15181C;white-space:nowrap;}
   .lprow .p{font-family:var(--num);font-size:12.5px;color:#636A73;white-space:nowrap;min-width:56px;text-align:right;}
-  .lprow .p.ok{color:#1E7A4B;} .lprow .p.warn{color:#E8B14A;} .lprow .p.bad{color:#E0705E;}
+  .lprow .p.ok{color:var(--ok);} .lprow .p.warn{color:var(--warn);} .lprow .p.bad{color:var(--bad);}
   .lpnota{font-size:11.5px;color:#5A6069;line-height:1.55;margin-top:18px;padding-top:12px;border-top:1px solid #FBFAF8;}
   .lpvuoto{text-align:center;color:#636A73;font-size:13.5px;padding:34px 12px;line-height:1.65;}
   .lpvuoto b{color:#3A3E44;}
@@ -2146,25 +2145,25 @@
   .lspia.verde{background:var(--ok-bg);border-color:var(--ok-fill);}
   .lspia.verde .n{color:var(--ok);}
   .lspia.verde .d{color:var(--ok);}
-  .lspia.verde .eu{color:#1E7A4B;}
+  .lspia.verde .eu{color:var(--ok);}
   .lspia .cap{display:flex;align-items:center;gap:10px;}
   .lspia .cap svg{flex:none;}
   .lspia .n{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:#636A73;letter-spacing:.2px;}
   .lspia.on .n{color:var(--warn);} .lspia.on.rossa .n{color:var(--bad);}
   .lspia .eu{font-family:var(--num);font-size:15px;font-weight:700;color:var(--warn);
     white-space:nowrap;text-align:right;line-height:1.15;}
-  .lspia.on.rossa .eu{color:#C0392B;}
+  .lspia.on.rossa .eu{color:var(--bad);}
   .lspia:not(.on):not(.verde) .eu,.lspia .eu.muta{color:#636A73;}
   .lspia .eu small{display:block;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;
     letter-spacing:.4px;color:#636A73;margin-top:1px;}
   .lspia .d{font-size:12.5px;color:#636A73;line-height:1.45;margin-top:7px;}
-  .lspia.on .d{color:var(--warn);} .lspia.on.rossa .d{color:#D6A79C;}
+  .lspia.on .d{color:var(--warn);} .lspia.on.rossa .d{color:var(--bad);}
   .lavvert{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
     font-size:var(--t-xs);line-height:1.5;color:var(--ink2);}
   .lcoda{display:flex;align-items:center;gap:18px;margin-top:20px;padding-top:16px;border-top:1px solid #E6E4DE;}
   .lcoda .az{flex:1;font-size:13.5px;color:#3A3E44;line-height:1.5;}
   .lcoda .az b{color:#15181C;}
-  .lcoda .eu{font-family:var(--num);font-size:23px;font-weight:700;color:#1E7A4B;white-space:nowrap;text-align:right;}
+  .lcoda .eu{font-family:var(--num);font-size:23px;font-weight:700;color:var(--ok);white-space:nowrap;text-align:right;}
   .lcoda .eu small{display:block;font-family:inherit;font-size:11.5px;color:#636A73;font-weight:400;letter-spacing:0;}
   .lcoda .apri{border:1px solid #C6C2B9;background:#FBFAF8;color:#2A2E33;border-radius:10px;padding:9px 15px;
     font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;}
@@ -3111,7 +3110,7 @@
   html.litepg .pfoot{color:#5A6069;border-top:1px solid #E6E4DE}
   html.litepg .obcoe.ok{background:#E8F3ED;border-color:#BFDCCB}
   html.litepg .obcoe.warn{background:#FBF2DA;border-color:#E0CFA4}
-  html.litepg .obcoe.ok .t{color:#1E7A4B}
+  html.litepg .obcoe.ok .t{color:var(--ok)}
   html.litepg .obcoe .x{color:#5A6069}
   html.litepg .obcoe .x b{color:#15181C}
   html.litepg .azbtn .bdg{color:#15181C}
@@ -3139,7 +3138,7 @@
   html.litepg .tgnota{color:#636A73}
   html.litepg .tgnota b{color:#3A3E44}
   html.litepg .tgaz button{background:#FBFAF8;border:1px solid #D4D1C9;color:#4A4F56}
-  html.litepg .tgok{color:#1E7A4B}
+  html.litepg .tgok{color:var(--ok)}
   html.litepg .tgko{color:var(--bad)}
   html.litepg .tgb{background:#FBFAF8;border:1px solid #E6E4DE}
   html.litepg .tgn{color:#15181C}
@@ -3684,16 +3683,19 @@
 <!-- «Altro»: sale a metà schermo, non copre tutto -->
 <div class="sheet" id="altSheet"><div class="velo" onclick="chiudiSheet()"></div>
   <div class="pan"><div class="grip"></div>
-    <div class="st">Le aree</div>
+    <div class="st">Ricavi</div>
     <button class="vo" onclick="vaiDa('rica')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Ricavi</span><span class="fr">›</span></button>
+    <div class="st">Centri di costo</div>
     <button class="vo" onclick="vaiDa('ce')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Materia prima</span><span class="fr">›</span></button>
     <button class="vo" onclick="vaiDa('ru')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Risorse umane</span><span class="fr">›</span></button>
     <button class="vo" onclick="vaiDa('sg')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Spese generali</span><span class="fr">›</span></button>
     <button class="vo" onclick="vaiDa('mkt')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Marketing</span><span class="fr">›</span></button>
+    <div class="st">Approfondimenti</div>
     <button class="vo" onclick="vaiDa('cn')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Costi nascosti</span><span class="fr">›</span></button>
     <div class="st">Confronti</div>
     <button class="vo" onclick="vaiDa('cf')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Confronto tra periodi</span><span class="fr">›</span></button>
     <div class="st">Il locale</div>
+    <button class="vo" onclick="vaiDa('metodo')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="3.6"/><path d="M5.2 20a6.8 6.8 0 0 1 13.6 0"/></svg><span>Diagnosi Planet One</span><span class="fr">&rsaquo;</span></button>
     <button class="vo" onclick="vaiDa('me')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span>Metodo Planet One</span><span class="fr">›</span></button>
     <button class="vo" onclick="vaiDa('home')"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>Cambia locale</span><span class="fr">›</span></button>
     <button class="vo" onclick="chiudiSheet();window.print()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span>Scarica il report</span><span class="fr">›</span></button>
@@ -3730,25 +3732,29 @@
       <button data-page="aiask" class="soon">Chiedi all'assistente</button>
       <button data-page="aimsg" class="soon">Messaggi al cliente</button>
       <button data-page="chk">Checklist dati da caricare</button>
+      <button data-page="me">Metodo Planet One</button>
     </div>
 
     <div class="gh" data-g="cru">Cruscotto<span class="ca">▼</span></div>
     <div class="gb" data-gb="cru">
       <button data-page="dash" class="active">Cruscotto dell'attività</button>
       <button data-page="profilo" class="cli">Profilo cliente</button>
-      <button data-page="metodo" class="cli">Diagnosi del metodo</button>
+      <button data-page="metodo" class="cli">Diagnosi Planet One</button>
       <button data-page="roadmap" class="cli">Roadmap</button>
-      <div class="grp">Le aree</div>
+      <div class="grp">Centri di costo</div>
       <button data-page="ce">Materia prima</button>
       <button data-page="ru">Risorse umane</button>
       <button data-page="sg">Spese generali</button>
       <button data-page="mkt">Marketing</button>
+      <!-- i costi nascosti non sono un quinto centro di costo: sono la
+           differenza fra il teorico delle schede e il consuntivo, e stanno
+           sotto come approfondimento. -->
+      <div class="grp">Approfondimenti</div>
       <button data-page="cn">Costi nascosti</button>
       <div class="grp">Analisi</div>
       <button data-page="cf">Confronto tra periodi</button>
       <div class="grp">Report al cliente</div>
       <button data-page="an">Analisi e presentazione</button>
-      <button data-page="me">Metodo Planet One</button>
     </div>
 
     <div class="gh" data-g="ven">Venduto<span class="ca">▼</span></div>
@@ -3802,7 +3808,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v173</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v174</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud"><i data-ico="nuvola" data-px="14"></i><span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -5448,7 +5454,7 @@ function apriSugg(){
           : '.'}</p>
       <p class="sgnota">${escH(pl.leve.nota)}</p></div>` : ''}
     <div class="pfoot">Tocca un titolo per aprirlo. Sono gli stessi suggerimenti della pagina
-      <b>Diagnosi del metodo</b>, lette sullo stesso profilo e sugli stessi dati.
+      <b>Diagnosi Planet One</b>, lette sullo stesso profilo e sugli stessi dati.
       L'ordine è quello del metodo: urgenza economica, poi dipendenze fra gli interventi, poi
       pertinenza al profilo, poi fascia temporale e rapporto fra impatto e sforzo. Il valore in
       euro conta per ultimo e non è un criterio.
@@ -6287,8 +6293,8 @@ function lSpia(ico, nome, testo, stato, euro, det, euLab, euTxt){
    un riquadro all'altro. Si aprono una alla volta, e aprendone una le altre
    scendono, non si spostano di lato. */
 function lSpiaHTML(s, i){
-  const col = s.stato==='rossa' ? '#E0705E' : s.stato==='on' ? '#E8B14A'
-            : s.stato==='ok' ? '#1E7A4B' : '#636A73';
+  const col = s.stato==='rossa' ? 'var(--bad-fill)' : s.stato==='on' ? 'var(--warn-fill)'
+            : s.stato==='ok' ? 'var(--ok-fill)' : '#636A73';
   const apribile = s.det && s.det.length;
   return `<div class="lspia ${s.stato==='rossa'?'on rossa':s.stato==='on'?'on':s.stato==='ok'?'verde':''} ${apribile?'apribile':''}"
       ${apribile?`data-spia="${i}"`:''}>
@@ -6503,11 +6509,17 @@ function renderDashLite(a, t, m, isM){
                                    : 'ne mancano <b>'+E(budget.tot-budget.fatto)+'</b>'}` : ''}`;
   /* «Ti resta» suonava come un avanzo. È un guadagno, e si dice per intero:
      quanto si guadagna ogni cento euro incassati. */
-  const qResta = `<div class="lq"><div class="l">Stai guadagnando</div>${lGauge(utile/30, tUtile/30, '#1E7A4B')}
+  /* le stesse soglie del quadrante «Margine operativo» della Pro:
+     sotto zero rosso, sotto l'obiettivo giallo, in obiettivo verde. */
+  const colResta = utile<0 ? 'var(--bad-fill)' : utile<tUtile ? 'var(--warn-fill)' : 'var(--ok-fill)';
+  const qResta = `<div class="lq"><div class="l">Stai guadagnando</div>${lGauge(utile/30, tUtile/30, colResta)}
         <div class="v">${fmtNum(utile)}<small> € ogni 100 € incassati</small></div>
         <div class="d">l'obiettivo è il <b>${fmtNum(tUtile)}%</b>, <span class="par">in euro ${
           E(a.ricavi*tUtile/100)}</span> · oggi <b>${E(a.ro)}</b></div></div>`;
-  const qIncasso = `<div class="lq"><div class="l">Incasso</div>${lGauge((a.ricavi-be)/(topF-be||1), (obiettivo-be)/(topF-be||1), '#E8B14A')}
+  /* le stesse soglie del quadrante «Fatturato» della Pro:
+     sotto il pareggio rosso, sotto l'obiettivo giallo, in obiettivo verde. */
+  const colInc = a.ricavi<be ? 'var(--bad-fill)' : a.ricavi<obiettivo ? 'var(--warn-fill)' : 'var(--ok-fill)';
+  const qIncasso = `<div class="lq"><div class="l">Incasso</div>${lGauge((a.ricavi-be)/(topF-be||1), (obiettivo-be)/(topF-be||1), colInc)}
         <div class="v">${E(a.ricavi)}</div><div class="d">${incTesto}</div></div>`;
   const rIncasso = `<div class="lriga"><div class="l">Incasso</div><div class="v">${E(a.ricavi)}</div>
         <div class="d">${incTesto}</div></div>`;
@@ -7618,7 +7630,7 @@ function liteSG(){
 function lpCnLinea(c, sp){
   const spiegato=Math.max(0,num(c.teor));
   const noti=[
-    ['Autoconsumi', num(sp.auto), '#E8B14A'],
+    ['Autoconsumi', num(sp.auto), 'var(--warn-fill)'],
     ['Omaggi e customer care', num(sp.omag), '#DD9A3F'],
     ['Rimanenze invendute', num(sp.rim), '#CC7F38'],
     ['Dosi, rotture, dispersioni', num(sp.ghost), '#BB6A33']
@@ -7628,7 +7640,7 @@ function lpCnLinea(c, sp){
   const tot=spiegato + noti.reduce((a,x)=>a+x[1],0) + nonInt;
   if(!(tot>0)) return '';
   const seg=[['Spiegato dalle ricette', spiegato, '#5B7F6A']].concat(noti);
-  if(nonInt>0) seg.push(['Costi non intercettati', nonInt, '#E0705E']);
+  if(nonInt>0) seg.push(['Costi non intercettati', nonInt, 'var(--bad-fill)']);
   return `<div class="cnlinea">
     <div class="barra">${seg.map(([n,v,col])=>
       `<i style="width:${(v/tot*100).toFixed(2)}%;background:${col}" title="${escH(n)}: ${fmtE(v)}"></i>`).join('')}</div>
@@ -8629,7 +8641,7 @@ function dashGauges(a, t, isM, ricaviNote, righe){
     return Math.min(1, .75+.25*(v-obiettivo)/(topF-obiettivo));
   };
   const sopraBE = a.ricavi>=be, sopraO = a.ricavi>=obiettivo;
-  const colF = !sopraBE?'var(--bad)':!sopraO?'var(--warn)':'var(--ok)';
+  const colF = !sopraBE?'var(--bad-fill)':!sopraO?'var(--warn-fill)':'var(--ok-fill)';
   /* sotto il pareggio la fascia è neutra: non è "molto male", è strada da fare.
      Lo stato lo dice l'arco pieno del valore, non lo sfondo. */
   const fatturatoSvg = gaugeSVG(
@@ -8656,7 +8668,7 @@ function dashGauges(a, t, isM, ricaviNote, righe){
     if(v<=uM) return .5 + .25*v/uM;
     return Math.min(1, .75 + .25*(v-uM)/((topM-uM)||1));
   };
-  const colM = roPct<0?'var(--bad)':roPct<utile?'var(--warn)':'var(--ok)';
+  const colM = roPct<0?'var(--bad-fill)':roPct<utile?'var(--warn-fill)':'var(--ok-fill)';
   const margineSvg = gaugeSVG(
     [[TM(0),'var(--bad-fill)'], [TM(utile),'var(--warn-fill)'], [1,'var(--ok-fill)']],   // qui sotto zero è perdita vera
     TM(roPct),
@@ -8752,7 +8764,7 @@ function dashGauges(a, t, isM, ricaviNote, righe){
     return `<div class="metodorow" onclick="gotoPage('metodo')" role="button" tabindex="0"
         onkeydown="if(event.key==='Enter')gotoPage('metodo')">
       <div class="mrico"><i data-ico="profilo" data-px="19"></i></div>
-      <div class="mrtx"><b>Diagnosi del metodo</b>
+      <div class="mrtx"><b>Diagnosi Planet One</b>
         <span>Gli stessi suggerimenti con il ragionamento che li produce: fatti, profilo,
           obiettivi, rilievi e piano degli interventi${
           q<30?` &middot; il profilo cliente &egrave; compilato al ${q}%`:''}</span></div>
@@ -8948,7 +8960,7 @@ function renderDash(){
 }
 /* le tinte condivise: la stessa cosa ha lo stesso colore in tutta l'app */
 const CHART_COL = {
-  ricavi:'#5D6B79', costi:'#D5D0C6', margine:'#1E7A4B',
+  ricavi:'#5D6B79', costi:'#D5D0C6', margine:'#219653',   /* tinta piena: canvas, var() non si risolve */
   food:'#8355F7', bev:'#58BDDA', obiettivo:'#6E6E6E', fuoco:'#F07F1F'
 };
 function chartOpts(extra){
@@ -12290,7 +12302,7 @@ function metodoUfficiale(){ return [
 "t": "Metodo ufficiale · 0 · Visione",
 "g": "uff",
 "st": "parz",
-"sn": "Il motore distingue i sei stati nella Diagnosi del metodo. Il risultato misurato non esiste ancora: arriva con lo stato degli interventi, al capitolo 7.",
+"sn": "Il motore distingue i sei stati nella Diagnosi Planet One. Il risultato misurato non esiste ancora: arriva con lo stato degli interventi, al capitolo 7.",
 "x": "Menu Profits non è un software che mostra scostamenti. È uno strumento che aiuta il consulente a **capire, approfondire, scegliere la soluzione, costruire un piano e misurarne il risultato**. Il riferimento qualitativo è il ragionamento di un consulente esperto di ristorazione.\n\nNon basta dire «devi incrementare il fatturato di 130.000 euro»: va detto attraverso quali azioni, a quali condizioni, e come si misura.\n\nIl motore distingue sempre **sei stati**:\n\n- dato disponibile\n- anomalia rilevata\n- possibile causa\n- causa verificata\n- intervento\n- risultato misurato\n\nUn'ipotesi non si presenta mai come una diagnosi certa."
 },
 {
@@ -12367,7 +12379,7 @@ function metodoUfficiale(){ return [
 "t": "Metodo ufficiale · 3 · I tre livelli di approfondimento",
 "g": "uff",
 "st": "si",
-"sn": "La Diagnosi del metodo dichiara il livello raggiunto, da 1 a 3, e la percentuale di compilazione del profilo. I dati mancanti non bloccano i consigli: il suggerimento resta e porta con sé le verifiche.",
+"sn": "La Diagnosi Planet One dichiara il livello raggiunto, da 1 a 3, e la percentuale di compilazione del profilo. I dati mancanti non bloccano i consigli: il suggerimento resta e porta con sé le verifiche.",
 "x": "| Livello | Dati disponibili | Che cosa produce |\n|---|---|---|\n| 1 · diagnosi economica | conto economico | consigli operativi, anche generici, pertinenti alle anomalie |\n| 2 · diagnosi contestualizzata | più profilo cliente, caratteristiche commerciali, stagionalità | suggerimenti personalizzati |\n| 3 · diagnosi strategica | più schede ricetta, venduto, menu engineering, turnistica, coperti, scontrino medio, costi nascosti, check-up | analisi specifiche e piani personalizzati |\n\n## Regola fondamentale sui dati mancanti\n\n**Non si blocca la produzione di consigli** perché mancano dei dati. Meglio un consiglio generale e utile che nessuna soluzione. Più informazioni ci sono, più il suggerimento è su misura.\n\n**Mai inventare** dati, risultati, costi o caratteristiche del cliente. Quando manca un'informazione, il suggerimento porta con sé **le indicazioni per verificare le ipotesi**. La mancanza di informazioni **non è** un'inefficienza dell'attività.\n\n## Analisi temporale\n\nTre prospettive: **mensile** per i segnali tempestivi, **trimestrale** per la persistenza, **annuale** per il modello economico. Confronti con lo stesso periodo dell'anno precedente quando disponibili e comparabili. Si distinguono **eventi episodici, stagionalità e squilibri persistenti**.\n\n**D06 e D07 non sono subordinate a un anno completo**: producono indicazioni anche su periodi brevi, **dichiarando il grado di fondatezza** e le verifiche necessarie. Un cliente nuovo non aspetta dodici mesi per ricevere consigli strategici."
 },
 {
@@ -12381,7 +12393,7 @@ function metodoUfficiale(){ return [
 "t": "Metodo ufficiale · 5 · Knowledge Base",
 "g": "uff",
 "st": "parz",
-"sn": "Diciannove soluzioni scritte con tutti e diciassette i campi, su una libreria che ne propone fino a sessantatre come organizzazione. La famiglia dei costi nascosti è l'unica del tutto scoperta, perché le sue regole economiche stanno in M3B. La copertura è dichiarata, famiglia per famiglia, in fondo alla Diagnosi del metodo.",
+"sn": "Diciannove soluzioni scritte con tutti e diciassette i campi, su una libreria che ne propone fino a sessantatre come organizzazione. La famiglia dei costi nascosti è l'unica del tutto scoperta, perché le sue regole economiche stanno in M3B. La copertura è dichiarata, famiglia per famiglia, in fondo alla Diagnosi Planet One.",
 "x": "Libreria di soluzioni riutilizzabili. Ogni soluzione porta: identificativo, area diagnostica, fonte metodologica, condizioni di applicabilità, contesto pertinente, possibili cause, verifiche consigliate, azioni concrete, modalità di esecuzione, dipendenze, investimento necessario, impatto economico potenziale, velocità, difficoltà, rischi e controindicazioni, KPI di monitoraggio, collegamenti agli strumenti Menu Profits.\n\n- **niente duplicazioni** fra famiglie diagnostiche;\n- il contributo di conoscenze esterne va **verificato, contestualizzato e integrato**, senza sostituire le regole validate;\n- si distinguono **benchmark statistici, riferimenti consulenziali e obiettivi personalizzati**;\n- la Knowledge Base si amplia e si mantiene **senza riscrivere il motore**;\n- **non serve** un sistema di intelligenza artificiale generativa.\n\n## Quantificazione dei suggerimenti\n\n**Nessun range di recupero predefinito senza fonte.** Tre forme ammesse:\n\n- **calcolato**, con la formula, dai dati di *quel* cliente;\n- **riferimento**, solo con la fonte dichiarata;\n- **non quantificabile**, con la misura di come si verifica il risultato.\n\nSe il beneficio non è quantificabile, **il suggerimento si propone comunque** e si spiega come misurarlo.\n\n## Libreria iniziale\n\nIdentificativi **proposti come organizzazione**, non come commessa da riempire: RU da 01 a 12, MP da 01 a 09, CN da 01 a 10, SG da 01 a 08, MKT da 01 a 12, COM da 01 a 12. Si unificano i duplicati e si riusano le soluzioni già presenti. Le quindici cause e venticinque soluzioni già codificate sono il punto di partenza, **non il limite**."
 },
 {
@@ -12402,7 +12414,7 @@ function metodoUfficiale(){ return [
 "t": "Metodo ufficiale · 8 · Output consulenziale",
 "g": "uff",
 "st": "parz",
-"sn": "La Diagnosi del metodo copre la situazione, le criticità, le cause, i dati mancanti, gli interventi prioritari, le indicazioni operative e i KPI. Mancano l'ordine in nove punti come struttura dichiarata, gli obiettivi economici dentro il piano e gli indicatori di ricavo come grandezze a sé con la soglia del 5%.",
+"sn": "La Diagnosi Planet One copre la situazione, le criticità, le cause, i dati mancanti, gli interventi prioritari, le indicazioni operative e i KPI. Mancano l'ordine in nove punti come struttura dichiarata, gli obiettivi economici dentro il piano e gli indicatori di ricavo come grandezze a sé con la soglia del 5%.",
 "x": "Il report è utile al consulente e comprensibile al titolare:\n\n- situazione economica sintetica\n- principali criticità\n- possibili cause\n- dati mancanti da approfondire\n- interventi prioritari\n- indicazioni operative\n- obiettivi economici\n- piano temporale\n- KPI di monitoraggio\n\n**Poche azioni prioritarie davvero pertinenti**, con gli approfondimenti accessibili. Il titolare capisce **subito** quali sono le prime azioni. Niente presentazioni lunghe generate automaticamente. Si preservano i formati di report esistenti quando coerenti.\n\n## Indicatori di ricavo\n\nCoperto medio, scontrino medio, prodotti per coperto, incasso medio per servizio. Si giudicano **contro lo stesso mese dell'anno precedente**, altrimenti contro la media degli ultimi dodici mesi. **Freccia, non semaforo**, e si segnala oltre il **5%**.\n\n**Scontrino medio e incasso per servizio: inserimento manuale**, più il riuso dei dati già disponibili. **Non si aspetta l'integrazione con la cassa**: l'automazione sarà di iPratico."
 },
 {
@@ -26511,12 +26523,12 @@ function dgImpatto(v){
 }
 function renderMETODO(){
   const el=document.getElementById('metodoBody'); if(!el) return;
-  if(!CLIENTS.activeId){ el.innerHTML='<section><h2>Diagnosi del metodo</h2><div class="sub">Apri un cliente.</div></section>'; return; }
+  if(!CLIENTS.activeId){ el.innerHTML='<section><h2>Diagnosi Planet One</h2><div class="sub">Apri un cliente.</div></section>'; return; }
   const prof = MP1.profilo();
   let a=null, complete=[];
   try{ const m=compute(); a=sumRows(m.complete,m.orphanCosts); complete=m.complete; }catch(e){}
   const pl = a ? MP1.analizza(a, S.targets||{}, complete, prof) : null;
-  if(!pl){ el.innerHTML='<section><h2>Diagnosi del metodo</h2><div class="sub">Servono i ricavi del periodo per ragionare.</div></section>'; return; }
+  if(!pl){ el.innerHTML='<section><h2>Diagnosi Planet One</h2><div class="sub">Servono i ricavi del periodo per ragionare.</div></section>'; return; }
   const c=MP1.completezza();
   const LIV = {1:'diagnosi economica', 2:'diagnosi contestualizzata', 3:'diagnosi strategica'};
 
@@ -26560,7 +26572,7 @@ function renderMETODO(){
   el.innerHTML = `
   <section>
     <div class="bh"><div>
-      <h2>Diagnosi del metodo</h2>
+      <h2>Diagnosi Planet One</h2>
       <div class="sub">Il Metodo Planet One applicato a questo locale: che cosa si rileva, perché conta, quali cause sono possibili, che cosa verificare, che cosa fare e come si misura. I benchmark sono riferimenti, gli scostamenti sono sintomi, le cause sono oggetto di analisi: le soluzioni agiscono sulle cause.</div>
     </div></div>
     <div class="dgstato">
@@ -26748,7 +26760,7 @@ function ruPanoramica(){
       <div class="sub">Dal motore del metodo: sintomi, non diagnosi.</div></div></div>
     ${cri.map(s=>`<div class="dgs dgs-${s.gravita>=2?'hot':'warn'}">
       <div class="dgsh"><b>${escH(s.titolo)}</b></div><div class="dgsp">${s.perche}</div></div>`).join('')}
-    <div class="runota">I suggerimenti e le verifiche stanno in <a href="#" onclick="gotoPage('metodo');return false;">Diagnosi del metodo</a>.</div>
+    <div class="runota">I suggerimenti e le verifiche stanno in <a href="#" onclick="gotoPage('metodo');return false;">Diagnosi Planet One</a>.</div>
   </section>`:''}`;
 }
 
@@ -26884,7 +26896,7 @@ function cnPanoramica(){
       ['Errori di inventario','ricontare le venti referenze che pesano di più'],
       ['Schede ricetta non aggiornate','verificare la data dell\'ultimo aggiornamento e i listini']
     ].map(([n,v])=>`<div class="cnc"><b>${n}</b><small>${v}</small></div>`).join('')}</div>
-    <div class="runota">Il metodo non somma queste cause e non ne sceglie una: le mette in fila con la verifica che le distingue. I suggerimenti stanno in <a href="#" onclick="gotoPage('metodo');return false;">Diagnosi del metodo</a>.</div>
+    <div class="runota">Il metodo non somma queste cause e non ne sceglie una: le mette in fila con la verifica che le distingue. I suggerimenti stanno in <a href="#" onclick="gotoPage('metodo');return false;">Diagnosi Planet One</a>.</div>
   </section>`:''}
 
   <div class="pfnota">I costi nascosti sono già dentro l'incidenza della materia prima: non si sommano una seconda volta al conto economico. Sono un approfondimento diagnostico trasversale, non un quinto centro di costo, e si monitorano anche quando la materia prima è in obiettivo.</div>`;
