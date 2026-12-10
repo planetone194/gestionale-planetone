@@ -1501,6 +1501,17 @@
   .cftab tr.cap td{border-top:1.5px solid var(--brand);background:#F6F4EF;font-weight:600;}
   .cftab tr.cap td.inc{font-weight:600;color:var(--ink);}
   .cfleg{font-size:12px;color:var(--ink2);margin-top:10px;line-height:1.5;}
+  /* V177 · le due colonne di proiezione della tabella delle simulazioni:
+     ci sono, ma non gridano. La settimana resta il dato; mese e anno sono
+     proiezioni, e si leggono come tali. */
+  .hrcmp.sei th.pro{color:var(--ink2);font-weight:600;}
+  .hrcmp.sei td.pro{font-family:var(--num);color:var(--ink2);white-space:nowrap;}
+  .hrcmp.sei td.pro.su{color:var(--ok);} .hrcmp.sei td.pro.giu{color:var(--bad);}
+  .hrcmp.sei td.pro.dm{color:#6B665D;}
+  .hrcmp.sei tr.gran td.pro{font-weight:700;}
+  @media (max-width:1100px){ .hrcmp.sei th.pro, .hrcmp.sei td.pro{display:none;} }
+  section.simnota{padding-top:14px;padding-bottom:14px;}
+  section.simnota .cfleg{margin-top:0;}
   /* V176 · A2/A3 · la quadratura: due fonti accostate, mai fuse */
   .quadru{border:1px solid var(--line);border-radius:11px;padding:13px 15px 12px;margin:14px 0 0;background:#FCFBF9;}
   .quadru .qtit{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.01em;margin-bottom:10px;}
@@ -4366,7 +4377,7 @@
     <button data-page="ver">Versioni precedenti</button>
   </nav>
   <!-- il numero di versione serve a capire a colpo d'occhio se il sito online è aggiornato -->
-  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v176</b></span><span class="savestate" id="savestate"></span>
+  <div class="side-foot"><span class="ver">Planet One Gestionale F&amp;B <b id="appver">v177</b></span><span class="savestate" id="savestate"></span>
     <span class="cloud"><i data-ico="nuvola" data-px="14"></i><span id="cloudstato">—</span><br><a id="cloudsync">Sincronizza</a> · <a id="clouduscita">Esci</a></span></div>
 </aside>
 <div class="main"><div class="wrap">
@@ -13006,6 +13017,22 @@ function simPareggio(oggi){
   for(let i=0;i<24;i++){ const c=(a+b)/2; if(marg(c)<oggi) a=c; else b=c; }
   return (a+b)/2;
 }
+/* V177 · prima si decide, poi si legge quanto vale. I comandi salgono sopra
+   il verdetto: si clicca e il numero è subito sotto, invece di stare in cima
+   alla pagina con una tabella in mezzo. Si riordina il DOM e non il codice,
+   perché le sezioni nascono dentro condizioni e un'uscita anticipata, e
+   spostare duecento righe di template è il modo migliore per rompere
+   qualcosa che funziona. */
+function simComandiSopra(body){
+  try{
+    const esito=body.querySelector('section.simesito'); if(!esito) return;
+    [...body.querySelectorAll('section')].forEach(c=>{
+      const t=c.querySelector('h2');
+      if(c!==esito && t && /Cosa spegniamo|turni dello scenario/i.test(t.textContent))
+        esito.parentNode.insertBefore(c, esito);
+    });
+  }catch(e){}
+}
 function renderSIM(){
   tieniIlFuoco();
   const body=document.getElementById('siBody');
@@ -13058,14 +13085,21 @@ function renderSIM(){
     const dMargPt=(isFinite(im(scen.tot))&&isFinite(im(vero.tot))) ? (im(scen.tot)-im(vero.tot))*100 : NaN;
     const cambiato = chiusi.length>0 || Object.keys(S.sim.aperti||{}).length>0 || (S.sim.righe||[]).length>0;
     /* meglio = +1 quando salire e' un miglioramento, −1 quando lo e' scendere */
-    const riga=(et, va, vb, fmt, meglio, nota)=>{
+    const sAnno=settimaneAnno();
+    /* `proi` dice se la differenza si può portare al mese e all'anno.
+       Una percentuale no: un'incidenza moltiplicata per 4,33 non vuol
+       dire niente, e scriverla sarebbe un numero falso. */
+    const riga=(et, va, vb, fmt, meglio, nota, proi)=>{
       const diff = (va==null||vb==null) ? null : vb-va;
       const cl = (diff==null||Math.abs(diff)<0.005) ? 'dm' : ((diff*meglio>0)?'su':'giu');
       const seg = diff==null ? '' : (diff>=0?'+':'−');
+      const cella=(k)=> (diff==null||proi===false) ? '<td class="dm pro">—</td>'
+        : `<td class="${cl} pro">${seg}${fmt(Math.abs(diff*k))}</td>`;
       return `<tr><td>${et}${nota?`<span class="pt">${nota}</span>`:''}</td>
         <td>${va==null?'—':fmt(va)}</td>
         <td>${vb==null?'—':fmt(vb)}</td>
-        <td class="${cl}">${diff==null?'—':seg+fmt(Math.abs(diff))}</td></tr>`;
+        <td class="${cl}">${diff==null?'—':seg+fmt(Math.abs(diff))}</td>
+        ${cella(SETT)}${cella(sAnno.n)}</tr>`;
     };
     const pct=(x)=>fmtP(x);
     const ore=(x)=>fmtNum(x)+' h';
@@ -13125,28 +13159,34 @@ function renderSIM(){
     </section>
 
     <section>
-      <div class="sechead"><div><h2>Da dove viene</h2>
-        <div class="sub">Voce per voce: che cosa fa il fatturato, che cosa fanno i costi, che cosa resta.</div></div></div>
-      <table class="hrcmp">
-        <tr><th>Settimana</th><th>Situazione attuale</th><th>Scenario</th><th>Differenza</th></tr>
-        <tr class="sez"><td colspan="4">Fatturato</td></tr>
+      <div class="sechead"><div><h2>Il dettaglio, voce per voce</h2>
+        <div class="sub">Da dove viene il numero qui sopra: che cosa fa il fatturato, che cosa fanno i costi, che cosa resta.
+          Le differenze sono portate anche al mese e all'anno — mese = settimana × ${fmtNum(SETT)},
+          anno = settimana × ${fmtNum(sAnno.n)}${sAnno.stagionale?' settimane di apertura':''} — e sono <b>proiezioni</b>, non consuntivi.</div></div></div>
+      <table class="hrcmp sei">
+        <tr><th>Settimana</th><th>Situazione attuale</th><th>Scenario</th><th>Differenza</th>
+          <th class="pro">al mese</th><th class="pro">all'anno</th></tr>
+        <tr class="sez"><td colspan="6">Fatturato</td></tr>
         ${riga('Ricavi', vero.tot.ric||null, scen.tot.ric||null, fmtE, 1,
                chiusi.length?'perso con i servizi chiusi, al netto di quello che si recupera':null)}
-        <tr class="sez"><td colspan="4">Costi</td></tr>
+        <tr class="sez"><td colspan="6">Costi</td></tr>
         ${riga('Ore di personale', vero.tot.ore, scen.tot.ore, ore, -1, 'ore <b>pianificate</b>, non presenze rilevate')}
         ${riga('Costo del personale', vero.tot.ru, scen.tot.ru, fmtE, -1)}
-        ${riga('Incidenza del personale', isFinite(iv(vero.tot))?iv(vero.tot):null, isFinite(iv(scen.tot))?iv(scen.tot):null, pct, -1)}
+        ${riga('Incidenza del personale', isFinite(iv(vero.tot))?iv(vero.tot):null, isFinite(iv(scen.tot))?iv(scen.tot):null, pct, -1, null, false)}
         ${riga('Materia prima', vero.tot.mp, scen.tot.mp, fmtE, -1, 'mantiene l\'incidenza attuale')}
         ${riga('Commissioni variabili', vero.tot.cmv||null, scen.tot.cmv||null, fmtE, -1, 'POS, delivery e portali: seguono i ricavi')}
         ${riga('Spese generali', vero.tot.sg, scen.tot.sg, fmtE, -1, 'struttura: ridistribuita, non eliminata')}
         ${riga('Marketing', vero.tot.mkTot||null, scen.tot.mkTot||null, fmtE, -1, (vero.qMkVar&&vero.qMkVar.q>0)?'quota variabile dichiarata al '+fmtNum(vero.qMkVar.q*100)+'%':'strutturale, salvo quota dichiarata')}
-        <tr class="sez"><td colspan="4">Quello che resta</td></tr>
+        <tr class="sez"><td colspan="6">Quello che resta</td></tr>
         ${riga('Margine operativo', vero.tot.ric?vero.tot.marg:null, scen.tot.ric?scen.tot.marg:null, fmtE, 1)}
-        ${riga('Marginalità', vero.tot.ric?vero.tot.marg/vero.tot.ric:null, scen.tot.ric?scen.tot.marg/scen.tot.ric:null, pct, 1)}
-        <tr class="gran"><td>Beneficio netto della settimana</td>
+        ${riga('Marginalità', vero.tot.ric?vero.tot.marg/vero.tot.ric:null, scen.tot.ric?scen.tot.marg/scen.tot.ric:null, pct, 1, null, false)}
+        ${riga('Servizi aperti nella settimana', vero.tot.servizi, scen.tot.servizi, (x)=>fmtNum(x), 1, null, false)}
+        <tr class="gran"><td>Beneficio netto</td>
           <td colspan="2" style="color:var(--ink2);font-family:var(--font);font-size:var(--t-sm)">differenza fra scenario e situazione attuale</td>
           <td class="${dMarg>=0?'su':'giu'}">${vero.tot.ric?`${dMarg>=0?'+':'−'}${fmtE(Math.abs(dMarg))}${
-            isFinite(dMargPt)?`<span class="pt">${dMargPt>=0?'+':'−'}${fmtNum(Math.abs(dMargPt))} pt</span>`:''}`:'—'}</td></tr>
+            isFinite(dMargPt)?`<span class="pt">${dMargPt>=0?'+':'−'}${fmtNum(Math.abs(dMargPt))} pt</span>`:''}`:'—'}</td>
+          <td class="${dMarg>=0?'su':'giu'} pro">${vero.tot.ric?`${dMarg>=0?'+':'−'}${fmtE(Math.abs(dMarg*SETT))}`:'—'}</td>
+          <td class="${dMarg>=0?'su':'giu'} pro">${vero.tot.ric?`${dMarg>=0?'+':'−'}${fmtE(Math.abs(dMarg*sAnno.n))}`:'—'}</td></tr>
       </table>
       <div class="hripo"><b>Che cosa stiamo ipotizzando.</b> Il risultato è <b>teorico</b> e vale a parità di tutto il resto.
         Le ore del servizio chiuso sono conteggiate come <b>interamente risparmiate</b>, valorizzate alle tariffe di chi le fa:
@@ -13254,7 +13294,7 @@ function renderSIM(){
   h+=`</section>`;
 
   if(!chiusi.length && !suoi && !Object.keys(S.sim.aperti||{}).length){
-    body.innerHTML=h;
+    body.innerHTML=h; simComandiSopra(body);
     renderChips(vero.m,'siChips'); frecce(); simLega(); return;
   }
 
@@ -13278,30 +13318,12 @@ function renderSIM(){
       <td class="tot sett m" style="color:${col}"><span class="e">${segno}${fmtE(Math.abs(dd*SETT))}</span></td>
       <td class="tot sett m" style="color:${col}"><span class="e">${segno}${fmtE(Math.abs(dd*settimaneAnno().n))}</span></td></tr>`;
   };
+  /* V177 · la seconda tabella è stata tolta: diceva le stesse cose della
+     prima con altri nomi. La sua nota — spese generali che si
+     ridistribuiscono, soglia di pareggio del recupero, trappola della
+     marginalità — è l'unica cosa che aveva di suo, e vive qui sotto. */
   const par=simPareggio(vero.tot.marg);
-  h+=`<section><h2>Il dettaglio, voce per voce</h2>
-    <div class="sub">Lo stesso confronto della testata, con l'incidenza di ogni voce e le differenze portate al mese e all'anno (${fmtNum(settimaneAnno().n)} settimane). Mese = settimana × ${fmtNum(SETT)}, anno = settimana × 52.</div>
-    <div class="tblwrap"><table class="srvtab">
-      <tr><th class="vc"></th><th>Oggi</th><th>Scenario</th><th class="sett">Diff. settimana</th><th class="sett m">Diff. mese</th><th class="sett m">Diff. anno</th></tr>
-      ${riga('Fatturato', vero.tot.ric, scen.tot.ric, false, true)}
-      ${riga('Risorse umane', vero.tot.ru, scen.tot.ru, true)}
-      ${riga('Materia prima', vero.tot.mp, scen.tot.mp, true)}
-      ${riga('Spese generali', vero.tot.sg, scen.tot.sg, true)}
-      ${riga('Totale costi', vero.tot.costi, scen.tot.costi, true)}
-      <tr class="marg">${riga('Margine', vero.tot.marg, scen.tot.marg, false).replace(/^<tr>|<\/tr>$/g,'')}</tr>
-      ${(()=>{ const dO=scen.tot.ore-vero.tot.ore, sgn=dO>=0?'+':'−';
-        return `<tr><td class="vc">Ore in turno</td>
-        <td class="tot"><span class="e">${fmtNum(vero.tot.ore)}</span><span class="i"></span></td>
-        <td class="tot"><span class="e">${fmtNum(scen.tot.ore)}</span><span class="i"></span></td>
-        <td class="tot sett"><span class="e">${sgn}${fmtNum(Math.abs(dO))}</span><span class="i"></span></td>
-        <td class="tot sett m"><span class="e">${sgn}${fmtNum(Math.abs(dO*SETT))}</span></td>
-        <td class="tot sett m"><span class="e">${sgn}${fmtNum(Math.abs(dO*settimaneAnno().n))}</span></td></tr>`; })()}
-      <tr><td class="vc">Servizi aperti</td>
-        <td class="tot"><span class="e">${vero.tot.servizi}</span><span class="i"></span></td>
-        <td class="tot"><span class="e">${scen.tot.servizi}</span><span class="i"></span></td>
-        <td class="tot sett"><span class="e">${scen.tot.servizi-vero.tot.servizi}</span><span class="i"></span></td>
-        <td class="tot sett m"></td><td class="tot sett m"></td></tr>
-    </table></div>
+  h+=`<section class="simnota">
     <div class="cfleg">${chiusi.length?`Le <b>spese generali</b> restano le stesse in euro: ${fmtE(vero.tot.sg)} alla settimana prima e ${fmtE(scen.tot.sg)} dopo. Quello che cambia è su quanti servizi si dividono — da ${vero.tot.servizi} a ${scen.tot.servizi} — quindi ogni servizio che resta aperto se ne carica una fetta più grande.`:'Qui non si chiude niente: cambia solo il monte ore, quindi fatturato, materia prima e spese generali restano dove sono e tutta la differenza passa dal personale.'}${
       !chiusi.length ? '' : par===null ? ' <b>Nota:</b> anche recuperando tutto il fatturato chiuso il margine non tornerebbe ai livelli di oggi.'
       : par>0 ? ` Perché chiudere sia indifferente, degli incassi che spegni dovrebbe recuperarsene <b>il ${fmtNum(par)}%</b> sugli altri servizi: sotto quella soglia chiudere conviene, sopra conviene tenere aperto.`
@@ -13330,7 +13352,7 @@ function renderSIM(){
       num(S.sim.recupero)>0?` Nello scenario si considera recuperato il ${fmtNum(num(S.sim.recupero))}% degli incassi chiusi, cioè ${fmtE(scen.recuperato)} alla settimana, ripartito sui servizi che restano aperti in proporzione a quello che già fanno.`:''}</div>
   </section>`;
 
-  body.innerHTML=h;
+  body.innerHTML=h; simComandiSopra(body);
   renderChips(vero.m,'siChips');
   frecce();
   simLega();
